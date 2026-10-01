@@ -22,6 +22,26 @@ AGENTS.md holds the Expo rules, the command list (`expo install`, `expo lint`, `
 - **Theming:** colors and fonts are defined in `src/constants/theme.ts` and read through `src/hooks/use-theme.ts`. UI is built on `themed-text` / `themed-view`, so avoid hard-coded colors. `src/global.css` only defines web font CSS variables. `animated-icon.module.css` is web-only.
 - `userInterfaceStyle` is `automatic`, so every screen must work in light and dark.
 
+## Project: Hệ thống ELCA (Stitch)
+
+This repo implements the mobile app designed in the Stitch project **"Hệ thống ELCA"** (`projects/508311047530453086`, mobile, light mode). Treat that project as the source of truth for UI. Use the Stitch MCP (`get_project`, `list_screens`, `get_screen`) to read screens before building them, and do not invent layouts.
+
+- **Domain:** family and elderly health care. Screens include "Trang chủ - ELCA Connect (Family)", health metrics, caregiver views and SOS. The Stitch project holds many screens and most are hidden, so list them rather than guessing.
+- **Design system:** "Clinic Warmth", asset `assets/5b1af7239e13494188b2297d98189d6e` (v2). Pass this id as `designSystem` when generating or editing screens. Port its tokens into `src/constants/theme.ts`.
+- **Tokens to mirror:**
+  - Background `mint-canvas` `#F4FAF9`; cards `#FFFFFF` with a 1px whisper border `rgba(42,157,143,0.12)`; text deep navy `#001b3c`, with no pure black.
+  - Primary teal `#00685d` (seed `#2a9d8f`), secondary `#2b6485`; success `#52B788`, warning `#F4A261`, emergency `#E63946`.
+  - Radius: inputs 8, buttons 12, cards 16. Spacing: horizontal padding 16, touch target 44.
+- **Typography:** Outfit only, for numbers and metrics too (v2 bans Geist Mono, Inter, Roboto and serifs). Elderly screens use body ≥ 18px and line height 1.8.
+- **Rules that change implementation:**
+  - Emergency red is only for SOS, falls and abnormal vitals, never for decoration.
+  - The SOS button is a circle of at least 72px with a pulse ring.
+  - Elderly screens have at most 3 tabs, 32px icons and text labels. Touch target is 56px.
+  - Loading uses skeleton shimmer, not spinners. Empty states use a teal outline icon plus a CTA.
+  - Layouts use flex and grid zones with no overlapping elements. Shadows are wide, navy-tinted and low-opacity (`rgba(29,53,87,0.06)`).
+- **Open conflict:** the project-level theme (`get_project`) still lists Geist Mono for metric labels, but the design system asset v2 is Outfit only. Follow v2 unless told otherwise.
+- Stitch output is HTML/CSS design, not React Native. Translate it to RN components (no CSS Grid, `box-shadow` or `clamp()`) and reuse `themed-text` / `themed-view` instead of copying markup.
+
 ## Skills
 
 Use these skills for frontend work:
