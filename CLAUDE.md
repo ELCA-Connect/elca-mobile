@@ -22,6 +22,19 @@ AGENTS.md holds the Expo rules, the command list (`expo install`, `expo lint`, `
 - **Theming:** colors and fonts are defined in `src/constants/theme.ts` and read through `src/hooks/use-theme.ts`. UI is built on `themed-text` / `themed-view`, so avoid hard-coded colors. `src/global.css` only defines web font CSS variables. `animated-icon.module.css` is web-only.
 - `userInterfaceStyle` is `automatic`, so every screen must work in light and dark.
 
+## Visual verification (Playwright CLI)
+
+`playwright-cli` (`@playwright/cli`, installed globally) drives a real browser from the shell. It runs on the **web build only** (react-native-web), so it checks layout, theme and navigation but not native-only behavior. Verify those on a device or emulator.
+
+1. Start the web target in the background: `npm run web`. Expo prints the URL, usually `http://localhost:8081`.
+2. Drive it:
+   - `playwright-cli open http://localhost:8081` opens the page. Add `--headed` to watch.
+   - `playwright-cli snapshot` returns element refs (cheap, prefer it over screenshots).
+   - `playwright-cli click <ref>` and `playwright-cli type "text"` interact with elements.
+   - `playwright-cli screenshot` captures the page for comparing against the Stitch screen.
+   - `playwright-cli close` ends the session. `playwright-cli list` and `-s=<name>` manage multiple sessions.
+3. Check each changed screen in light and dark (`userInterfaceStyle` is `automatic`) and at a mobile width (~390px, the width of the Stitch screens).
+
 ## Project: Hệ thống ELCA (Stitch)
 
 This repo implements the mobile app designed in the Stitch project **"Hệ thống ELCA"** (`projects/508311047530453086`, mobile, light mode). Treat that project as the source of truth for UI. Use the Stitch MCP (`get_project`, `list_screens`, `get_screen`) to read screens before building them, and do not invent layouts.
