@@ -12,7 +12,7 @@ AGENTS.md holds the Expo rules, the command list (`expo install`, `expo lint`, `
 - `npm run web | ios | android` start the dev server for one platform. `npm start` shows all targets.
 - There is **no test runner configured**. Jest is not installed, so there is no single-test command until it is added.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Do not run it casually.
-- `node scripts/check-auth-validation.mjs` and `node scripts/check-auth-mock.mjs` run the auth checks (plain Node, no test runner).
+- `npm run check:auth` runs the auth validation and mock-service checks. They are plain Node scripts that import the `.ts` sources directly, so they need Node 22.18 or later (24 is what the repo is developed on). There is no test runner.
 
 ## Architecture
 
@@ -20,11 +20,12 @@ AGENTS.md holds the Expo rules, the command list (`expo install`, `expo lint`, `
 - Path alias: `@/*` → `src/*`, and `@/assets/*` → `assets/*`.
 - `src/app/_layout.tsx` is the root. It loads Lexend, wraps the app in a React Navigation `ThemeProvider` built from `Colors`, plus `SessionProvider` and `AnimatedSplashOverlay`, and renders a `Stack` with two `Stack.Protected` groups: the `(auth)` screens when signed out, the `(app)` group when signed in.
 - `src/app/(app)/_layout.tsx` renders `AppTabs`. The tab bar is a component (`src/components/app-tabs`), not the `(tabs)` route-group convention.
-- Auth state lives in `src/hooks/use-session.tsx` (in memory only, no persistence yet). There is no auth API yet: screens call `src/services/auth.ts`, a mock with an in-memory account list (one demo account in the `accounts` array). To wire the real API, replace the bodies of its `signIn` / `signUp` / `signInWithGoogle` and keep their signatures.
+- Auth state lives in `src/hooks/use-session.tsx` (a boolean in memory, no persistence, no token). There is no auth API yet: screens call `src/services/auth.ts`, a mock with an in-memory account list (one demo account in the `accounts` array). The mock is not a production pattern: passwords are compared in plain text on the client and the Google path always succeeds. Wiring the real API means replacing the bodies of `signIn` / `signUp` / `signInWithGoogle`, extending `AuthResult` to carry the session token, passing it through `useAuthForm` into `useSession`, and storing it with `expo-secure-store`.
 - The two auth forms share `src/components/auth-form.tsx` and `src/hooks/use-auth-form.ts`; validation rules are pure functions in `src/utils/auth-validation.ts`.
 - **Platform split by file suffix:** `app-tabs.tsx` / `app-tabs.web.tsx`, `animated-icon.tsx` / `animated-icon.web.tsx`, `use-color-scheme.ts` / `use-color-scheme.web.ts`. When changing one variant, check whether its sibling needs the same change. Metro and TypeScript resolve the `.web` file only on web.
 - **Theming:** colors and fonts are defined in `src/constants/theme.ts` and read through `src/hooks/use-theme.ts`. UI is built on `themed-text` / `themed-view`, so avoid hard-coded colors. `src/global.css` only defines web font CSS variables. `animated-icon.module.css` is web-only.
 - `userInterfaceStyle` is `automatic`, so every screen must work in light and dark.
+- `app.json` sets `web.output: "static"`. Expo generates no HTML for routes behind `Stack.Protected`, and every route here is protected, so switch to `"single"` before exporting the web build. The dev server is not affected.
 
 ## Visual verification (Playwright CLI)
 
@@ -48,7 +49,7 @@ This repo implements the mobile app designed in the Stitch project **"Hệ thố
 - **Tokens to mirror:**
   - Background `mint-canvas` `#F4FAF9`; cards `#FFFFFF` with a 1px whisper border `rgba(42,157,143,0.12)`; text deep navy `#001b3c`, with no pure black.
   - Primary teal `#00685d` (seed `#2a9d8f`), secondary `#2b6485`; success `#52B788`, warning `#F4A261`, emergency `#E63946`.
-  - Radius: inputs 8, buttons 12, cards 16. Spacing: horizontal padding 16, touch target 44.
+  - Radius: inputs 8, buttons 12, cards 16. Spacing: horizontal padding 16, touch target 44. The auth screens use 24 (`Spacing.four`, the Stitch `gutter` token).
 - **Typography:** Lexend only, for numbers and metrics too. The Stitch design system v2 names Outfit, but Outfit has no Vietnamese glyphs (ơ, ư, ệ, ừ and most accented letters fall back to another face), so the app uses Lexend; read "Outfit" in Stitch output as Lexend. v2 still bans Geist Mono, Inter, Roboto and serifs. Elderly screens use body ≥ 18px and line height 1.8.
 - **Rules that change implementation:**
   - Emergency red is only for SOS, falls and abnormal vitals, never for decoration.
