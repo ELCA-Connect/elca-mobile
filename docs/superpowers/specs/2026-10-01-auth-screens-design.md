@@ -101,7 +101,7 @@ Stitch chỉ có light. Cột dark là giá trị suy ra từ nhóm token `inver
 | `outline` | `#6D7A77` | `#879391` | viền input; dark suy ra |
 | `border` | `rgba(42,157,143,0.12)` | `rgba(111,216,200,0.16)` | viền thẻ, đường kẻ |
 | `error` | `#BA1A1A` | `#FFB4AB` | lỗi nhập liệu; dark suy ra |
-| `placeholder` | `#6C757D` | `#879391` | slate-support |
+| `placeholder` | `#6C757D` | `#8F9B99` | slate-support; dark nâng lên để đạt 4.5:1 trên `#183153` |
 | `authHeader` | `#00685D` | `#005048` | vùng teal |
 
 Hằng số không đổi theo theme: chữ và họa tiết trên vùng teal là `#FFFFFF`.
@@ -170,7 +170,7 @@ Tất cả nằm trong `src/components/`, đọc màu qua `useTheme()`.
 `Button({ label, onPress, loading })`
 
 - Cao tối thiểu 52, bo 12, nền `primary`, chữ `onPrimary`. Ở cỡ chữ mặc định nút cao đúng 52; khi người dùng bật cỡ chữ hệ thống lớn, nút tự cao thêm để nhãn không bị cắt.
-- Nhấn: độ mờ 0.9. `loading`: khóa nút, độ mờ 0.6, nhãn đổi sang dạng "Đang…". Không dùng spinner.
+- Nhấn: độ mờ 0.9. `loading`: khóa nút, độ mờ 0.85 (đủ để nhãn đạt tương phản AA), nhãn đổi sang dạng "Đang…". Không dùng spinner.
 
 ### `google-button.tsx`
 
