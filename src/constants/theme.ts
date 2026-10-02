@@ -42,11 +42,14 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-/** Outfit only. Pick the weight with the family, never with `fontWeight`. */
+/**
+ * Lexend only. The Stitch design system names Outfit, but Outfit has no Vietnamese glyphs.
+ * Pick the weight with the family, never with `fontWeight`.
+ */
 export const Fonts = {
-  regular: 'Outfit_400Regular',
-  medium: 'Outfit_500Medium',
-  bold: 'Outfit_700Bold',
+  regular: 'Lexend_400Regular',
+  medium: 'Lexend_500Medium',
+  bold: 'Lexend_700Bold',
 } as const;
 
 export const Radius = {

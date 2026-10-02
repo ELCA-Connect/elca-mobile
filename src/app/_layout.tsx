@@ -1,9 +1,9 @@
 import {
-  Outfit_400Regular,
-  Outfit_500Medium,
-  Outfit_700Bold,
+  Lexend_400Regular,
+  Lexend_500Medium,
+  Lexend_700Bold,
   useFonts,
-} from '@expo-google-fonts/outfit';
+} from '@expo-google-fonts/lexend';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
@@ -33,7 +33,7 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const [fontsLoaded, fontError] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Lexend_400Regular, Lexend_500Medium, Lexend_700Bold });
 
   // The native splash stays up until AnimatedSplashOverlay mounts and hides it.
   if (!fontsLoaded && !fontError) return null;
