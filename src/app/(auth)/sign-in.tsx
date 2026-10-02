@@ -1,22 +1,107 @@
-import { Link } from 'expo-router';
-import { Pressable } from 'react-native';
+import { router } from 'expo-router';
+import { useRef } from 'react';
+import { Pressable, StyleSheet, type TextInput } from 'react-native';
 
+import { AuthFooterLink, AuthForm } from '@/components/auth-form';
+import { Button } from '@/components/button';
+import { GoogleButton } from '@/components/google-button';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { useSession } from '@/hooks/use-session';
+import { Fonts } from '@/constants/theme';
+import { useAuthForm } from '@/hooks/use-auth-form';
+import { useTheme } from '@/hooks/use-theme';
+import * as auth from '@/services/auth';
+import { validateSignIn, type SignInValues } from '@/utils/auth-validation';
 
 export default function SignInScreen() {
-  const { signIn } = useSession();
+  const theme = useTheme();
+  const form = useAuthForm<SignInValues>(
+    { identifier: '', password: '' },
+    validateSignIn,
+    ({ identifier, password }) => auth.signIn(identifier, password),
+  );
+  const identifierRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+
+  function submit() {
+    const invalid = form.submit();
+    if (invalid) (invalid === 'identifier' ? identifierRef : passwordRef).current?.focus();
+  }
 
   return (
-    <ThemedView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-      <ThemedText type="heading">Đăng nhập</ThemedText>
-      <Pressable accessibilityRole="button" onPress={signIn}>
-        <ThemedText type="linkPrimary">Vào app</ThemedText>
+    <AuthForm
+      headerHeight={240}
+      title="Đăng nhập"
+      error={form.formError}
+      actions={
+        <>
+          <Button
+            label={form.submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
+            loading={form.submitting}
+            onPress={submit}
+          />
+          <GoogleButton
+            disabled={form.submitting}
+            onPress={() => form.send(auth.signInWithGoogle)}
+          />
+          <AuthFooterLink
+            prompt="Chưa có tài khoản?"
+            label="Đăng ký"
+            onPress={() => router.replace('/sign-up')}
+          />
+        </>
+      }>
+      <TextField
+        ref={identifierRef}
+        label="Email hoặc số điện thoại"
+        icon="person"
+        placeholder="0901 234 567"
+        value={form.values.identifier}
+        error={form.errors.identifier}
+        editable={!form.submitting}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        autoComplete="username"
+        textContentType="username"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onChangeText={(text) => form.change('identifier', text)}
+        onSubmitEditing={() => passwordRef.current?.focus()}
+      />
+      <TextField
+        ref={passwordRef}
+        label="Mật khẩu"
+        icon="lock"
+        secure
+        value={form.values.password}
+        error={form.errors.password}
+        editable={!form.submitting}
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="done"
+        onChangeText={(text) => form.change('password', text)}
+        onSubmitEditing={submit}
+      />
+      {/* No reset-password screen yet (out of scope in the spec), so this link has no action. */}
+      <Pressable accessibilityRole="link" style={styles.forgot}>
+        <ThemedText style={[styles.forgotText, { color: theme.primary }]}>Quên mật khẩu?</ThemedText>
       </Pressable>
-      <Link href="/sign-up" replace>
-        <ThemedText type="linkPrimary">Đăng ký</ThemedText>
-      </Link>
-    </ThemedView>
+    </AuthForm>
   );
 }
+
+const styles = StyleSheet.create({
+  forgot: {
+    alignSelf: 'flex-end',
+    minHeight: 44,
+    justifyContent: 'center',
+    // Tightens the 16 field gap above the link.
+    marginTop: -8,
+  },
+  forgotText: {
+    fontFamily: Fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+});
