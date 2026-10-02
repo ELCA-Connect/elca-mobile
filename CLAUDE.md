@@ -14,6 +14,25 @@ AGENTS.md holds the Expo rules, the command list (`expo install`, `expo lint`, `
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Do not run it casually.
 - `npm run check:auth` runs the auth validation and mock-service checks. They are plain Node scripts that import the `.ts` sources directly, so they need Node 22.18 or later (24 is what the repo is developed on). There is no test runner.
 
+## Git workflow
+
+- **Never run `git commit` or `git push` unless the user explicitly asks for it in that conversation.** The user commits by hand. This applies to subagents too: do not tell a subagent to commit, and do not apply a skill's "commit" step on your own (override it and say so).
+- When a piece of work is done, leave the changes uncommitted and end with a suggested commit message in a fenced `text` block, so the user can copy it. Say which files belong in the commit; if the working tree holds unrelated changes, propose one message per logical commit and list the paths for each.
+- Message format (Conventional Commits, English, imperative, no trailing period):
+  - Subject: `<type>(<scope>): <summary>`, 72 characters or fewer. Scope is optional.
+  - Types: `feat`, `fix`, `refactor`, `style`, `docs`, `chore`, `test`, `build`.
+  - Scopes seen in this repo: `auth`, `theme`, `nav`, `assets`, `docs`.
+  - Body (optional, only when the why is not obvious): wrap at about 72 characters and explain the reason, not the diff.
+  - No `Co-Authored-By` line unless the user asks for one.
+- Example:
+
+  ```text
+  feat(auth): add sign-in screen with mock service
+
+  Form validates on submit and focuses the first invalid field. Requests go
+  through src/services/auth.ts until the real API exists.
+  ```
+
 ## Architecture
 
 - Expo SDK 57, React Native 0.86, React 19. Routes live in `src/app/` (Expo Router). `app.json` enables `typedRoutes` and the **React Compiler** (`reactCompiler: true`), so avoid manual `useMemo`/`useCallback` unless there is a measured reason.
