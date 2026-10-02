@@ -169,7 +169,7 @@ Tất cả nằm trong `src/components/`, đọc màu qua `useTheme()`.
 
 `Button({ label, onPress, loading })`
 
-- Cao 52, bo 12, nền `primary`, chữ `onPrimary`.
+- Cao tối thiểu 52, bo 12, nền `primary`, chữ `onPrimary`. Ở cỡ chữ mặc định nút cao đúng 52; khi người dùng bật cỡ chữ hệ thống lớn, nút tự cao thêm để nhãn không bị cắt.
 - Nhấn: độ mờ 0.9. `loading`: khóa nút, độ mờ 0.6, nhãn đổi sang dạng "Đang…". Không dùng spinner.
 
 ### `google-button.tsx`
@@ -182,7 +182,7 @@ Theo quy định thương hiệu của Google cho nút tự dựng:
 | Viền 1px | `#747775` | `#8E918F` |
 | Chữ | `#1F1F1F` | `#E3E3E3` |
 
-- Cao 52, bo 12. Chữ "G" 20×20, cách nhãn 10. Nhãn "Tiếp tục với Google" (Google cho phép dịch).
+- Cao tối thiểu 52 (tự cao thêm theo cỡ chữ hệ thống như nút chính), bo 12. Chữ "G" 20×20, cách nhãn 10. Nhãn "Tiếp tục với Google" (Google cho phép dịch).
 - Chữ "G" là ảnh cắt từ bộ asset chính thức (mục 9), không đổi màu, không đổi tỉ lệ.
 - **Lệch có chủ đích:** Google quy định font Google Sans Medium 14/20. Nút dùng Lexend Medium 17 theo design system ELCA. Cần xem lại trước khi gửi xác minh OAuth với Google.
 
@@ -279,9 +279,10 @@ Hàm kiểm tra là hàm thuần trong `src/utils/auth-validation.ts`.
 | Mật khẩu (đăng ký) | ít nhất 8 ký tự | "Mật khẩu cần ít nhất 8 ký tự" |
 
 - Kiểm tra khi bấm gửi. Sau lần gửi đầu, field đang lỗi được kiểm tra lại mỗi khi người dùng sửa.
-- Khi có lỗi, con trỏ nhảy vào field lỗi đầu tiên.
+- Khi có lỗi, con trỏ nhảy vào field lỗi đầu tiên, kể cả khi người dùng gửi bằng phím Enter ở field cuối. Bàn phím chỉ đóng khi form hợp lệ và đang được gửi.
 - Lỗi luôn có chữ, không chỉ dựa vào màu.
 - Đang gửi: nhãn nút đổi thành "Đang đăng nhập…" hoặc "Đang tạo tài khoản…", nút và các field bị khóa.
+- Yêu cầu bị lỗi thì form mở khóa lại và hiện dòng lỗi chung, để người dùng thử lại được. Lớp mock hiện không bao giờ lỗi; quy tắc này dành cho lúc thay bằng API thật.
 
 ### Dữ liệu mock
 
@@ -304,6 +305,7 @@ Chưa có API. `src/services/auth.ts` đứng thay API và là nơi duy nhất m
 | Đăng nhập sai email, số điện thoại hoặc mật khẩu | dòng lỗi chung của form | "Email, số điện thoại hoặc mật khẩu chưa đúng" |
 | Đăng ký với email đã có | lỗi dưới field Email | "Email này đã có tài khoản" |
 | Đăng ký với số điện thoại đã có | lỗi dưới field Số điện thoại | "Số điện thoại này đã có tài khoản" |
+| Yêu cầu bị lỗi (mất mạng, máy chủ không trả lời) | dòng lỗi chung của form | "Không kết nối được. Vui lòng thử lại." |
 
 - Dòng lỗi chung nằm ngay trên nút chính, căn giữa, màu `error`, được trình đọc màn hình đọc lên khi xuất hiện. Nó biến mất khi người dùng sửa bất kỳ field nào hoặc gửi lại.
 - Thông báo đăng nhập sai không nói rõ sai email hay sai mật khẩu, để không lộ tài khoản nào đang tồn tại.

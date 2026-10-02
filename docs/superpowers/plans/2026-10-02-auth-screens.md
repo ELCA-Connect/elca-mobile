@@ -2117,7 +2117,7 @@ git commit -m "feat: add sign-in screen"
 ```tsx
 import { router } from 'expo-router';
 import { useRef } from 'react';
-import type { TextInput } from 'react-native';
+import { Keyboard, type TextInput } from 'react-native';
 
 import { AuthFooterLink, AuthForm } from '@/components/auth-form';
 import { Button } from '@/components/button';
@@ -2132,16 +2132,18 @@ export default function SignUpScreen() {
     validateSignUp,
     auth.signUp,
   );
-  const refs = {
-    name: useRef<TextInput>(null),
-    email: useRef<TextInput>(null),
-    phone: useRef<TextInput>(null),
-    password: useRef<TextInput>(null),
-  };
+  const nameRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInput>(null);
+  const phoneRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
 
   function submit() {
     const invalid = form.submit();
-    if (invalid) refs[invalid].current?.focus();
+    if (!invalid) return Keyboard.dismiss();
+    if (invalid === 'name') nameRef.current?.focus();
+    else if (invalid === 'email') emailRef.current?.focus();
+    else if (invalid === 'phone') phoneRef.current?.focus();
+    else passwordRef.current?.focus();
   }
 
   return (
@@ -2164,7 +2166,7 @@ export default function SignUpScreen() {
         </>
       }>
       <TextField
-        ref={refs.name}
+        ref={nameRef}
         label="Họ và tên"
         icon="person"
         placeholder="Nguyễn Văn A"
@@ -2177,10 +2179,10 @@ export default function SignUpScreen() {
         returnKeyType="next"
         submitBehavior="submit"
         onChangeText={(text) => form.change('name', text)}
-        onSubmitEditing={() => refs.email.current?.focus()}
+        onSubmitEditing={() => emailRef.current?.focus()}
       />
       <TextField
-        ref={refs.email}
+        ref={emailRef}
         label="Email"
         icon="mail"
         placeholder="ten@email.com"
@@ -2193,10 +2195,10 @@ export default function SignUpScreen() {
         returnKeyType="next"
         submitBehavior="submit"
         onChangeText={(text) => form.change('email', text)}
-        onSubmitEditing={() => refs.phone.current?.focus()}
+        onSubmitEditing={() => phoneRef.current?.focus()}
       />
       <TextField
-        ref={refs.phone}
+        ref={phoneRef}
         label="Số điện thoại"
         icon="call"
         placeholder="0901 234 567"
@@ -2208,10 +2210,10 @@ export default function SignUpScreen() {
         returnKeyType="next"
         submitBehavior="submit"
         onChangeText={(text) => form.change('phone', text)}
-        onSubmitEditing={() => refs.password.current?.focus()}
+        onSubmitEditing={() => passwordRef.current?.focus()}
       />
       <TextField
-        ref={refs.password}
+        ref={passwordRef}
         label="Mật khẩu"
         icon="lock"
         secure
@@ -2223,6 +2225,10 @@ export default function SignUpScreen() {
         autoComplete="new-password"
         textContentType="newPassword"
         returnKeyType="done"
+        submitBehavior="submit"
+        // react-native-web 0.21 only reads the deprecated `blurOnSubmit`, so Enter would still
+        // blur this field on web. Native ignores it because `submitBehavior` wins.
+        blurOnSubmit={false}
         onChangeText={(text) => form.change('password', text)}
         onSubmitEditing={submit}
       />
