@@ -18,7 +18,7 @@ Bản này thay thế hai màn "Đăng nhập - ELCA Connect" và "Đăng ký - 
 - Cổng auth: chưa đăng nhập thì thấy màn auth, đăng nhập rồi thì thấy tab app.
 - Kiểm tra dữ liệu phía client và trạng thái đang gửi.
 - Dữ liệu mock thay cho API (mục 10): danh sách tài khoản mẫu trong bộ nhớ, đăng nhập sai báo lỗi, đăng ký trùng báo lỗi.
-- Port token Clinic Warmth vào `src/constants/theme.ts`, nạp font Outfit.
+- Port token Clinic Warmth vào `src/constants/theme.ts`, nạp font Lexend.
 
 **Ngoài phạm vi**
 
@@ -35,8 +35,9 @@ Bản này thay thế hai màn "Đăng nhập - ELCA Connect" và "Đăng ký - 
 | Bố cục | Vùng teal phía trên có đường sóng, nội dung trên nền mint phía dưới |
 | Họa tiết vùng teal | Kết hợp chữ thập y tế và trái tim, nét viền trắng mờ |
 | Input | Dạng khung, bo 8 |
-| Logo | Biểu tượng từ file ảnh, chữ "ELCA Connect" viết bằng Outfit |
+| Logo | Biểu tượng từ file ảnh, chữ "ELCA Connect" viết bằng Lexend |
 | Logo Google | Cắt từ bộ asset chính thức của Google |
+| Font | Lexend. Design system v2 ghi Outfit, nhưng Outfit không có chữ tiếng Việt; người dùng chọn Lexend ngày 2026-10-02 |
 | Dữ liệu | Mock trong `src/services/auth.ts`, chưa có API |
 | Trường đăng ký | Họ và tên, Email, Số điện thoại, Mật khẩu |
 | Bỏ so với mẫu | "Remember me", "Confirm password" |
@@ -113,13 +114,15 @@ Hằng số không đổi theo theme: chữ và họa tiết trên vùng teal l�
 
 ## 6. Typography
 
-Chỉ dùng Outfit, 3 độ đậm: 400, 500, 700.
+Chỉ dùng Lexend, 3 độ đậm: 400, 500, 700.
 
-- Cài `@expo-google-fonts/outfit` bằng `npx expo install`.
+Design system Clinic Warmth v2 trong Stitch ghi font là Outfit. Outfit trên Google Fonts chỉ có bộ chữ Latin và Latin mở rộng: thiếu `ơ`, `ư` và gần như toàn bộ chữ có dấu hỏi, ngã, nặng và dấu kép, nên các chữ đó hiện bằng font dự phòng khác hẳn. Lexend có dáng hình học gần Outfit, có đủ chữ tiếng Việt và được thiết kế để dễ đọc. Khi đọc thiết kế từ Stitch, coi "Outfit" là Lexend.
+
+- Cài `@expo-google-fonts/lexend` bằng `npx expo install`.
 - Nạp bằng `useFonts` trong root layout, giữ splash đến khi font xong. Cách này chạy được trên Expo Go và web.
-- `Fonts` trong `theme.ts` đổi thành một object dùng chung mọi nền tảng: `regular: 'Outfit_400Regular'`, `medium: 'Outfit_500Medium'`, `bold: 'Outfit_700Bold'`.
+- `Fonts` trong `theme.ts` đổi thành một object dùng chung mọi nền tảng: `regular: 'Lexend_400Regular'`, `medium: 'Lexend_500Medium'`, `bold: 'Lexend_700Bold'`.
 - Chọn độ đậm bằng `fontFamily`, không dùng `fontWeight` kèm font tùy biến (Android sẽ tự làm đậm giả).
-- `ThemedText` đổi các kiểu có sẵn sang `fontFamily` tương ứng và đổi màu `linkPrimary` sang token `primary`. Kiểu `code` chuyển sang Outfit Medium (design system v2 không dùng font mono), để các màn starter vẫn biên dịch được.
+- `ThemedText` đổi các kiểu có sẵn sang `fontFamily` tương ứng và đổi màu `linkPrimary` sang token `primary`. Kiểu `code` chuyển sang Lexend Medium (design system v2 không dùng font mono), để các màn starter vẫn biên dịch được.
 - `src/global.css` giữ nguyên. Các biến font web trong đó không còn được `Fonts` dùng tới.
 
 | Vai trò | Font | Cỡ / dòng |
@@ -181,7 +184,7 @@ Theo quy định thương hiệu của Google cho nút tự dựng:
 
 - Cao 52, bo 12. Chữ "G" 20×20, cách nhãn 10. Nhãn "Tiếp tục với Google" (Google cho phép dịch).
 - Chữ "G" là ảnh cắt từ bộ asset chính thức (mục 9), không đổi màu, không đổi tỉ lệ.
-- **Lệch có chủ đích:** Google quy định font Google Sans Medium 14/20. Nút dùng Outfit Medium 17 theo design system ELCA. Cần xem lại trước khi gửi xác minh OAuth với Google.
+- **Lệch có chủ đích:** Google quy định font Google Sans Medium 14/20. Nút dùng Lexend Medium 17 theo design system ELCA. Cần xem lại trước khi gửi xác minh OAuth với Google.
 
 ### `icon.tsx`
 
@@ -319,7 +322,7 @@ Chưa có API. `src/services/auth.ts` đứng thay API và là nơi duy nhất m
 Cài bằng `npx expo install`:
 
 - `react-native-svg`: sóng và họa tiết. Có sẵn trong Expo Go, chạy trên web.
-- `@expo-google-fonts/outfit`: font. `expo-font` đã có trong repo.
+- `@expo-google-fonts/lexend`: font. `expo-font` đã có trong repo.
 
 Không thêm thư viện nào khác.
 

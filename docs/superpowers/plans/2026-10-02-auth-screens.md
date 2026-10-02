@@ -2,21 +2,23 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Dựng 3 màn Chào mừng, Đăng nhập, Đăng ký theo spec đã duyệt, kèm cổng auth, lớp dữ liệu mock thay cho API, token Clinic Warmth và font Outfit.
+**Goal:** Dựng 3 màn Chào mừng, Đăng nhập, Đăng ký theo spec đã duyệt, kèm cổng auth, lớp dữ liệu mock thay cho API, token Clinic Warmth và font Lexend.
 
 **Architecture:** Root layout dùng `Stack` của Expo Router với hai nhóm `Stack.Protected`: 3 màn auth khi chưa đăng nhập, nhóm `(app)` chứa tab khi đã đăng nhập. Phiên đăng nhập là một React context giữ trong bộ nhớ. Chưa có API: mọi yêu cầu auth đi qua `src/services/auth.ts`, một lớp mock với danh sách tài khoản trong bộ nhớ, có chữ ký hàm giữ nguyên được khi thay bằng API thật. Hai màn form dùng chung khung `AuthForm` và hook `useAuthForm`; hàm kiểm tra dữ liệu và phần lõi của lớp mock là hàm thuần, có script `assert` chạy bằng Node.
 
-**Tech Stack:** Expo SDK 57, Expo Router (typed routes, React Compiler), React Native 0.86, React 19, `react-native-svg`, `@expo-google-fonts/outfit`, `expo-symbols`, `expo-image`.
+**Tech Stack:** Expo SDK 57, Expo Router (typed routes, React Compiler), React Native 0.86, React 19, `react-native-svg`, `@expo-google-fonts/lexend`, `expo-symbols`, `expo-image`.
 
 **Spec:** `docs/superpowers/specs/2026-10-01-auth-screens-design.md`
+
+> **Đổi font (2026-10-02):** Outfit không có chữ tiếng Việt, người dùng đã chọn Lexend. Mọi chỗ trong plan này đã đổi sang Lexend. Task 1 thực tế đã cài Outfit; Task 3B thay nó bằng Lexend.
 
 ## Global Constraints
 
 - Package manager là **npm**. Cài thư viện bằng `npx expo install <package>`, không dùng `npm install` trực tiếp.
-- Chỉ thêm 2 thư viện: `react-native-svg`, `@expo-google-fonts/outfit`. Không thêm thư viện nào khác.
+- Chỉ thêm 2 thư viện: `react-native-svg`, `@expo-google-fonts/lexend`. Không thêm thư viện nào khác.
 - React Compiler đang bật: không viết `useMemo` / `useCallback`.
 - Màu đọc qua `useTheme()` từ `src/constants/theme.ts`. Ngoại lệ duy nhất được hard-code: màu của nút Google (Google quy định) và màu trắng `#FFFFFF` trên vùng teal.
-- Font chỉ dùng Outfit. Chọn độ đậm bằng `fontFamily` (`Fonts.regular` / `Fonts.medium` / `Fonts.bold`), **không** dùng `fontWeight`.
+- Font chỉ dùng Lexend. Chọn độ đậm bằng `fontFamily` (`Fonts.regular` / `Fonts.medium` / `Fonts.bold`), **không** dùng `fontWeight`.
 - Màu lỗi là token `error` (`#BA1A1A` / `#FFB4AB`). Không dùng đỏ khẩn cấp `#E63946`.
 - Bo góc: input 8, nút 12. Lề ngang màn auth 24 (`Spacing.four`). Input và nút cao 52. Vùng bấm tối thiểu 44.
 - Trạng thái đang gửi đổi nhãn nút sang "Đang…", không dùng spinner.
@@ -78,7 +80,7 @@
 
 ---
 
-### Task 1: Token, font Outfit và ESLint
+### Task 1: Token, font Lexend và ESLint
 
 **Files:**
 - Modify: `package.json` (qua `npx expo install`)
@@ -104,10 +106,10 @@ Expected: commit thành công, `git status --short` không còn dòng nào.
 - [ ] **Step 2: Cài thư viện**
 
 ```bash
-npx expo install react-native-svg @expo-google-fonts/outfit
+npx expo install react-native-svg @expo-google-fonts/lexend
 ```
 
-Expected: `package.json` có thêm `react-native-svg` và `@expo-google-fonts/outfit` trong `dependencies`.
+Expected: `package.json` có thêm `react-native-svg` và `@expo-google-fonts/lexend` trong `dependencies`.
 
 - [ ] **Step 3: Thay toàn bộ `src/constants/theme.ts`**
 
@@ -156,11 +158,11 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-/** Outfit only. Pick the weight with the family, never with `fontWeight`. */
+/** Lexend only. Pick the weight with the family, never with `fontWeight`. */
 export const Fonts = {
-  regular: 'Outfit_400Regular',
-  medium: 'Outfit_500Medium',
-  bold: 'Outfit_700Bold',
+  regular: 'Lexend_400Regular',
+  medium: 'Lexend_500Medium',
+  bold: 'Lexend_700Bold',
 } as const;
 
 export const Radius = {
@@ -284,11 +286,11 @@ Bản này mới nạp font và đặt theme điều hướng. Cổng auth thêm
 
 ```tsx
 import {
-  Outfit_400Regular,
-  Outfit_500Medium,
-  Outfit_700Bold,
+  Lexend_400Regular,
+  Lexend_500Medium,
+  Lexend_700Bold,
   useFonts,
-} from '@expo-google-fonts/outfit';
+} from '@expo-google-fonts/lexend';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
@@ -301,7 +303,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const [fontsLoaded, fontError] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Lexend_400Regular, Lexend_500Medium, Lexend_700Bold });
 
   // The native splash stays up until AnimatedSplashOverlay mounts and hides it.
   if (!fontsLoaded && !fontError) return null;
@@ -353,13 +355,13 @@ playwright-cli resize 390 844
 playwright-cli screenshot
 ```
 
-Expected: màn starter "Welcome to Expo" hiện trên nền mint `#F4FAF9`, chữ màu navy, font là Outfit (chữ "a" và "g" tròn một tầng). Đổi sang dark bằng lệnh `run-code` ở phần ghi chú chung và chụp lại: nền `#0B213F`, chữ sáng.
+Expected: màn starter "Welcome to Expo" hiện trên nền mint `#F4FAF9`, chữ màu navy, font là Lexend (chữ "a" và "g" tròn một tầng). Đổi sang dark bằng lệnh `run-code` ở phần ghi chú chung và chụp lại: nền `#0B213F`, chữ sáng.
 
 - [ ] **Step 8: Commit**
 
 ```bash
 git add package.json package-lock.json eslint.config.js src/constants/theme.ts src/components/themed-text.tsx src/app/_layout.tsx
-git commit -m "feat: port Clinic Warmth tokens and load Outfit"
+git commit -m "feat: port Clinic Warmth tokens and load Lexend"
 ```
 
 ---
@@ -512,11 +514,11 @@ export default function SignUpScreen() {
 
 ```tsx
 import {
-  Outfit_400Regular,
-  Outfit_500Medium,
-  Outfit_700Bold,
+  Lexend_400Regular,
+  Lexend_500Medium,
+  Lexend_700Bold,
   useFonts,
-} from '@expo-google-fonts/outfit';
+} from '@expo-google-fonts/lexend';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
@@ -546,7 +548,7 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const [fontsLoaded, fontError] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Lexend_400Regular, Lexend_500Medium, Lexend_700Bold });
 
   // The native splash stays up until AnimatedSplashOverlay mounts and hides it.
   if (!fontsLoaded && !fontError) return null;
@@ -954,6 +956,144 @@ Expected: không có lỗi.
 ```bash
 git add scripts/check-auth-validation.mjs scripts/check-auth-mock.mjs src/utils/auth-validation.ts src/services/auth.ts
 git commit -m "feat: add auth validation and mock auth service with runnable checks"
+```
+
+---
+
+### Task 3B: Đổi font từ Outfit sang Lexend
+
+Thêm vào ngày 2026-10-02, sau khi Task 1 đến Task 3 đã xong. Font Outfit trên Google Fonts chỉ có bộ chữ Latin và Latin mở rộng: thiếu `ơ`, `ư` và gần như toàn bộ chữ có dấu hỏi, ngã, nặng và dấu kép (`ừ`, `ắ`, `ầ`, `ệ`…). Những chữ đó hiện bằng font dự phòng khác hẳn. Người dùng đã chọn Lexend thay thế.
+
+**Files:**
+- Modify: `package.json`, `package-lock.json` (qua lệnh cài và gỡ gói)
+- Modify: `src/constants/theme.ts` (khối `Fonts` và chú thích phía trên)
+- Modify: `src/app/_layout.tsx` (import font và lời gọi `useFonts`)
+
+**Interfaces:**
+- Consumes: `Fonts` và root layout từ Task 1.
+- Produces: `Fonts = { regular: 'Lexend_400Regular', medium: 'Lexend_500Medium', bold: 'Lexend_700Bold' }`. Tên key (`regular`, `medium`, `bold`) không đổi, nên mọi nơi dùng `Fonts.*` không phải sửa.
+
+- [ ] **Step 1: Cài Lexend, gỡ Outfit**
+
+```bash
+npx expo install @expo-google-fonts/lexend
+```
+
+```bash
+npm uninstall @expo-google-fonts/outfit
+```
+
+Expected: `package.json` có `@expo-google-fonts/lexend`, không còn `@expo-google-fonts/outfit`.
+
+- [ ] **Step 2: Xác nhận Lexend có đủ chữ tiếng Việt**
+
+```bash
+node .superpowers/sdd/2026-10-02-auth-screens/check-font-coverage.mjs node_modules/@expo-google-fonts/lexend/400Regular/Lexend_400Regular.ttf node_modules/@expo-google-fonts/lexend/500Medium/Lexend_500Medium.ttf node_modules/@expo-google-fonts/lexend/700Bold/Lexend_700Bold.ttf
+```
+
+Expected: 3 dòng, mỗi dòng kết thúc bằng `all Vietnamese letters present`, mã thoát 0. Nếu có dòng `MISSING …` thì dừng lại và báo BLOCKED, không sửa tiếp.
+
+- [ ] **Step 3: Sửa khối `Fonts` trong `src/constants/theme.ts`**
+
+Thay khối này:
+
+```ts
+/** Outfit only. Pick the weight with the family, never with `fontWeight`. */
+export const Fonts = {
+  regular: 'Outfit_400Regular',
+  medium: 'Outfit_500Medium',
+  bold: 'Outfit_700Bold',
+} as const;
+```
+
+bằng:
+
+```ts
+/**
+ * Lexend only. The Stitch design system names Outfit, but Outfit has no Vietnamese glyphs.
+ * Pick the weight with the family, never with `fontWeight`.
+ */
+export const Fonts = {
+  regular: 'Lexend_400Regular',
+  medium: 'Lexend_500Medium',
+  bold: 'Lexend_700Bold',
+} as const;
+```
+
+- [ ] **Step 4: Sửa import và `useFonts` trong `src/app/_layout.tsx`**
+
+Thay khối import font:
+
+```tsx
+import {
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_700Bold,
+  useFonts,
+} from '@expo-google-fonts/outfit';
+```
+
+bằng:
+
+```tsx
+import {
+  Lexend_400Regular,
+  Lexend_500Medium,
+  Lexend_700Bold,
+  useFonts,
+} from '@expo-google-fonts/lexend';
+```
+
+Và thay dòng:
+
+```tsx
+  const [fontsLoaded, fontError] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_700Bold });
+```
+
+bằng:
+
+```tsx
+  const [fontsLoaded, fontError] = useFonts({ Lexend_400Regular, Lexend_500Medium, Lexend_700Bold });
+```
+
+Không sửa gì khác trong hai file.
+
+- [ ] **Step 5: Xác nhận không còn tham chiếu Outfit trong mã nguồn**
+
+Tìm chuỗi `Outfit` (không phân biệt hoa thường) trong `src/` và `package.json`.
+
+Expected: không có kết quả nào.
+
+- [ ] **Step 6: Typecheck, lint và kiểm tra trên web**
+
+```bash
+npx tsc --noEmit
+```
+
+```bash
+npx expo lint
+```
+
+Expected: không có lỗi.
+
+Khởi động `npm run web` ở chế độ nền, rồi:
+
+```bash
+playwright-cli open http://localhost:8081
+playwright-cli resize 390 844
+playwright-cli run-code "async page => { await page.evaluate(() => document.fonts.ready); return await page.evaluate(() => ({ heading: getComputedStyle([...document.querySelectorAll('div')].find(el => el.textContent === 'Chào mừng')).fontFamily, covers: document.fonts.check('700 28px Lexend_700Bold', 'ừắầơưệ') })) }"
+playwright-cli screenshot
+```
+
+Expected: `heading` chứa `Lexend_700Bold`; `covers` là `true`. Trong ảnh chụp màn Chào mừng tạm, chữ "ừ" trong "mừng" và chữ "ắ", "ầ" trong "Bắt đầu" cùng một kiểu chữ với các chữ còn lại, không có chữ nào có chân. Lưu ảnh với tên `task3b-welcome.png`.
+
+Nếu lệnh `run-code` không tìm thấy phần tử (cấu trúc DOM khác), kiểm tra bằng cách tương đương và ghi lại cách đã dùng.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add package.json package-lock.json src/constants/theme.ts src/app/_layout.tsx
+git commit -m "feat: switch typeface from Outfit to Lexend for Vietnamese coverage"
 ```
 
 ---
@@ -2207,10 +2347,17 @@ Nếu không có trình giả lập hoặc máy thật: ghi rõ trong báo cáo 
 Trong mục `## Architecture`, thay gạch đầu dòng bắt đầu bằng "`src/app/_layout.tsx` is the root." bằng 3 dòng sau:
 
 ```markdown
-- `src/app/_layout.tsx` is the root. It loads Outfit, wraps the app in a React Navigation `ThemeProvider` built from `Colors`, plus `SessionProvider` and `AnimatedSplashOverlay`, and renders a `Stack` with two `Stack.Protected` groups: the `(auth)` screens when signed out, the `(app)` group when signed in.
+- `src/app/_layout.tsx` is the root. It loads Lexend, wraps the app in a React Navigation `ThemeProvider` built from `Colors`, plus `SessionProvider` and `AnimatedSplashOverlay`, and renders a `Stack` with two `Stack.Protected` groups: the `(auth)` screens when signed out, the `(app)` group when signed in.
 - `src/app/(app)/_layout.tsx` renders `AppTabs`. The tab bar is a component (`src/components/app-tabs`), not the `(tabs)` route-group convention.
 - Auth state lives in `src/hooks/use-session.tsx` (in memory only, no persistence yet). There is no auth API yet: screens call `src/services/auth.ts`, a mock with an in-memory account list (one demo account in the `accounts` array). To wire the real API, replace the bodies of its `signIn` / `signUp` / `signInWithGoogle` and keep their signatures.
 - The two auth forms share `src/components/auth-form.tsx` and `src/hooks/use-auth-form.ts`; validation rules are pure functions in `src/utils/auth-validation.ts`.
+```
+
+Trong mục `## Project: Hệ thống ELCA (Stitch)`, thay gạch đầu dòng bắt đầu bằng "**Typography:**" và gạch đầu dòng bắt đầu bằng "**Open conflict:**" bằng 2 dòng sau:
+
+```markdown
+- **Typography:** Lexend only, for numbers and metrics too. The Stitch design system v2 names Outfit, but Outfit has no Vietnamese glyphs (ơ, ư, ệ, ừ and most accented letters fall back to another face), so the app uses Lexend; read "Outfit" in Stitch output as Lexend. v2 still bans Geist Mono, Inter, Roboto and serifs. Elderly screens use body ≥ 18px and line height 1.8.
+- **Open conflict:** the project-level theme (`get_project`) still lists Geist Mono for metric labels and the design system asset v2 lists Outfit. Follow v2 with Lexend in place of Outfit unless told otherwise.
 ```
 
 Trong mục `## Commands`, thêm một dòng vào cuối danh sách:
@@ -2232,15 +2379,15 @@ Dùng Stitch MCP `generate_screen_from_text` cho dự án `508311047530453086`, 
 
 1. Tiêu đề màn "Chào mừng - ELCA Connect (v2)":
 
-   > Mobile welcome screen, 390px wide. Top 60% is a solid teal (#00685d) area with a sparse pattern of outlined white medical crosses and hearts at 22% opacity, in mixed sizes and slight rotations, about two crosses per heart. The teal area ends in a smooth wave: high on the left, dipping at two thirds of the width, rising slightly at the right edge. Below the wave, on mint background #F4FAF9 with 24px side padding: the ELCA heart logo mark 40px with the wordmark "ELCA" in deep navy #001b3c and "Connect" in teal; heading "Kết nối chăm sóc, gắn kết yêu thương" in Outfit Bold 28px; body text "Theo dõi sức khỏe, thuốc và cảnh báo của người thân ở một nơi." in Outfit 16px; at the bottom right the label "Bắt đầu" next to a 56px teal circular button with a white arrow. No navigation bar, no other elements.
+   > Mobile welcome screen, 390px wide. Top 60% is a solid teal (#00685d) area with a sparse pattern of outlined white medical crosses and hearts at 22% opacity, in mixed sizes and slight rotations, about two crosses per heart. The teal area ends in a smooth wave: high on the left, dipping at two thirds of the width, rising slightly at the right edge. Below the wave, on mint background #F4FAF9 with 24px side padding: the ELCA heart logo mark 40px with the wordmark "ELCA" in deep navy #001b3c and "Connect" in teal; heading "Kết nối chăm sóc, gắn kết yêu thương" in Lexend Bold 28px; body text "Theo dõi sức khỏe, thuốc và cảnh báo của người thân ở một nơi." in Lexend 16px; at the bottom right the label "Bắt đầu" next to a 56px teal circular button with a white arrow. No navigation bar, no other elements.
 
 2. Tiêu đề màn "Đăng nhập - ELCA Connect (v2)":
 
-   > Mobile sign-in screen, 390px wide. A 240px tall teal (#00685d) header with the same outlined cross and heart pattern and the same wave bottom edge; white ELCA logo mark and white "ELCA Connect" wordmark at the top left. On mint background #F4FAF9 with 24px side padding: title "Đăng nhập" in Outfit Bold 28px sitting in the trough at the left of the wave, with a short 36x4px teal bar under it. Two fields with labels above: "Email hoặc số điện thoại" with a person icon and placeholder "0901 234 567"; "Mật khẩu" with a lock icon and an eye toggle. Inputs are 52px tall, white, 8px radius, 1px #6D7A77 border. A right-aligned teal link "Quên mật khẩu?". Pinned at the bottom: a 52px teal primary button "Đăng nhập" with 12px radius; a 52px white button with a 1px #747775 border, the four-colour Google G and the text "Tiếp tục với Google"; a centred line "Chưa có tài khoản? Đăng ký" with "Đăng ký" in teal. No checkbox, no navigation bar, no toast.
+   > Mobile sign-in screen, 390px wide. A 240px tall teal (#00685d) header with the same outlined cross and heart pattern and the same wave bottom edge; white ELCA logo mark and white "ELCA Connect" wordmark at the top left. On mint background #F4FAF9 with 24px side padding: title "Đăng nhập" in Lexend Bold 28px sitting in the trough at the left of the wave, with a short 36x4px teal bar under it. Two fields with labels above: "Email hoặc số điện thoại" with a person icon and placeholder "0901 234 567"; "Mật khẩu" with a lock icon and an eye toggle. Inputs are 52px tall, white, 8px radius, 1px #6D7A77 border. A right-aligned teal link "Quên mật khẩu?". Pinned at the bottom: a 52px teal primary button "Đăng nhập" with 12px radius; a 52px white button with a 1px #747775 border, the four-colour Google G and the text "Tiếp tục với Google"; a centred line "Chưa có tài khoản? Đăng ký" with "Đăng ký" in teal. No checkbox, no navigation bar, no toast.
 
 3. Tiêu đề màn "Đăng ký - ELCA Connect (v2)":
 
-   > Mobile sign-up screen, 390px wide. A 160px tall teal (#00685d) header with the outlined cross and heart pattern, wave bottom edge, white ELCA logo mark and white "ELCA Connect" wordmark at the top left. On mint background #F4FAF9 with 24px side padding: title "Đăng ký" in Outfit Bold 28px with a short teal bar under it. Four fields with labels above, 16px apart: "Họ và tên" (person icon, placeholder "Nguyễn Văn A"), "Email" (mail icon, placeholder "ten@email.com"), "Số điện thoại" (phone icon, placeholder "0901 234 567"), "Mật khẩu" (lock icon, eye toggle, helper text "Ít nhất 8 ký tự" below). Inputs are 52px tall, white, 8px radius, 1px #6D7A77 border. Pinned at the bottom: a 52px teal primary button "Tạo tài khoản" with 12px radius; a centred line "Đã có tài khoản? Đăng nhập" with "Đăng nhập" in teal. No Google button, no navigation bar.
+   > Mobile sign-up screen, 390px wide. A 160px tall teal (#00685d) header with the outlined cross and heart pattern, wave bottom edge, white ELCA logo mark and white "ELCA Connect" wordmark at the top left. On mint background #F4FAF9 with 24px side padding: title "Đăng ký" in Lexend Bold 28px with a short teal bar under it. Four fields with labels above, 16px apart: "Họ và tên" (person icon, placeholder "Nguyễn Văn A"), "Email" (mail icon, placeholder "ten@email.com"), "Số điện thoại" (phone icon, placeholder "0901 234 567"), "Mật khẩu" (lock icon, eye toggle, helper text "Ít nhất 8 ký tự" below). Inputs are 52px tall, white, 8px radius, 1px #6D7A77 border. Pinned at the bottom: a 52px teal primary button "Tạo tài khoản" with 12px radius; a centred line "Đã có tài khoản? Đăng nhập" with "Đăng nhập" in teal. No Google button, no navigation bar.
 
 Sau khi tạo, gọi `list_screens` để xác nhận 3 màn mới có mặt. Stitch có thể không vẽ đúng đường sóng và họa tiết; khi lệch nhau, spec là chuẩn. Không xóa hai màn auth cũ trong Stitch; báo người dùng tên hai màn cũ để họ tự quyết định ẩn hay giữ.
 
