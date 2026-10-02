@@ -15,12 +15,14 @@ import { useTheme } from '@/hooks/use-theme';
 export default function WelcomeScreen() {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
 
   return (
     <ThemedView style={styles.screen}>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.scroll}>
+      {/* Keeps the status bar area teal when the header scrolls away. */}
+      <View style={{ height: top, backgroundColor: theme.authHeader }} />
+      <ScrollView bounces={false} contentContainerStyle={styles.scroll}>
         <AuthHeader />
 
         <View style={[styles.content, { paddingBottom: bottom + Spacing.three }]}>

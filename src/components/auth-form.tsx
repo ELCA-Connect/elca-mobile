@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import type { PropsWithChildren, ReactNode } from 'react';
+import { useEffect, type PropsWithChildren, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -27,11 +28,18 @@ type AuthFormProps = PropsWithChildren<{
 
 export function AuthForm({ headerHeight, title, error, actions, children }: AuthFormProps) {
   const theme = useTheme();
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
+
+  useEffect(() => {
+    // Android and web announce through the live region below; iOS needs an explicit announcement.
+    if (error && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
 
   return (
     <ThemedView style={styles.screen}>
       <StatusBar style="light" />
+      {/* Keeps the status bar area teal when the header scrolls away. */}
+      <View style={{ height: top, backgroundColor: theme.authHeader }} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.screen}>
@@ -76,9 +84,11 @@ type AuthFooterLinkProps = {
   prompt: string;
   label: string;
   onPress: () => void;
+  /** Locks the link while a request is pending. */
+  disabled?: boolean;
 };
 
-export function AuthFooterLink({ prompt, label, onPress }: AuthFooterLinkProps) {
+export function AuthFooterLink({ prompt, label, onPress, disabled = false }: AuthFooterLinkProps) {
   const theme = useTheme();
 
   return (
@@ -86,7 +96,13 @@ export function AuthFooterLink({ prompt, label, onPress }: AuthFooterLinkProps) 
       <ThemedText themeColor="textSecondary" style={styles.footerText}>
         {prompt}
       </ThemedText>
-      <Pressable accessibilityRole="link" hitSlop={12} onPress={onPress}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        hitSlop={12}
+        onPress={onPress}
+        style={styles.footerPress}>
         <ThemedText style={[styles.footerText, styles.footerLink, { color: theme.primary }]}>
           {label}
         </ThemedText>
@@ -147,6 +163,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontSize: 15,
     lineHeight: 22,
+  },
+  footerPress: {
+    // react-native-web ignores hitSlop, so the 44 target has to be real there.
+    minHeight: 44,
+    justifyContent: 'center',
   },
   footerLink: {
     fontFamily: Fonts.medium,

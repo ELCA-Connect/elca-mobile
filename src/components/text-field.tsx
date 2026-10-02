@@ -57,7 +57,8 @@ export function TextField({
         <Icon name={icon} color={theme.textSecondary} />
         <TextInput
           ref={ref}
-          accessibilityLabel={label}
+          accessibilityLabel={error ? `${label}. ${error}` : label}
+          aria-invalid={Boolean(error)}
           placeholderTextColor={theme.placeholder}
           secureTextEntry={hidden}
           style={[styles.input, { color: theme.text }, style]}
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   box: {
-    height: 52,
+    minHeight: 52,
     borderRadius: Radius.input,
     flexDirection: 'row',
     alignItems: 'center',
@@ -109,8 +110,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    height: '100%',
-    paddingVertical: 0,
+    alignSelf: 'stretch',
+    paddingVertical: 12,
     fontFamily: Fonts.regular,
     fontSize: 16,
     // The box border already shows focus; hide the browser's own outline on web.
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
   },
   toggle: {
     width: 44,
-    height: '100%',
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
   },

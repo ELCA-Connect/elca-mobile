@@ -35,7 +35,7 @@ export const Colors = {
     outline: '#879391',
     border: 'rgba(111,216,200,0.16)',
     error: '#FFB4AB',
-    placeholder: '#879391',
+    placeholder: '#8F9B99',
     authHeader: '#005048',
   },
 } as const;

@@ -22,7 +22,7 @@ export function Button({ label, onPress, loading = false }: ButtonProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: theme.primary, opacity: loading ? 0.6 : pressed ? 0.9 : 1 },
+        { backgroundColor: theme.primary, opacity: loading ? 0.85 : pressed ? 0.9 : 1 },
       ]}>
       <ThemedText style={[styles.label, { color: theme.onPrimary }]}>{label}</ThemedText>
     </Pressable>

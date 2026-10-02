@@ -6,9 +6,9 @@ import {
 } from '@expo-google-fonts/lexend';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Colors } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/hooks/use-session';
 
@@ -35,7 +35,11 @@ export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [fontsLoaded, fontError] = useFonts({ Lexend_400Regular, Lexend_500Medium, Lexend_700Bold });
 
-  // The native splash stays up until AnimatedSplashOverlay mounts and hides it.
+  useEffect(() => {
+    if (fontsLoaded || fontError) SplashScreen.hideAsync();
+  }, [fontsLoaded, fontError]);
+
+  // The native splash stays up until the fonts are ready (see the effect above).
   if (!fontsLoaded && !fontError) return null;
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -55,7 +59,6 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <SessionProvider>
-        <AnimatedSplashOverlay />
         <RootNavigator />
       </SessionProvider>
     </ThemeProvider>

@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ColorValue } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 
 // SF Symbols on iOS, Material Symbols (the set Stitch uses) on Android and web.
 const symbols = {
@@ -21,5 +21,9 @@ type IconProps = {
 };
 
 export function Icon({ name, size = 20, color }: IconProps) {
-  return <SymbolView name={symbols[name]} size={size} tintColor={color} />;
+  return (
+    <View aria-hidden>
+      <SymbolView name={symbols[name]} size={size} tintColor={color} />
+    </View>
+  );
 }

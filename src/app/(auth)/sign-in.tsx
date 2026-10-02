@@ -48,6 +48,7 @@ export default function SignInScreen() {
           <AuthFooterLink
             prompt="Chưa có tài khoản?"
             label="Đăng ký"
+            disabled={form.submitting}
             onPress={() => router.replace('/sign-up')}
           />
         </>
@@ -89,7 +90,11 @@ export default function SignInScreen() {
         onSubmitEditing={submit}
       />
       {/* No reset-password screen yet (out of scope in the spec), so this link has no action. */}
-      <Pressable accessibilityRole="link" style={styles.forgot}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityState={{ disabled: true }}
+        disabled
+        style={styles.forgot}>
         <ThemedText style={[styles.forgotText, { color: theme.primary }]}>Quên mật khẩu?</ThemedText>
       </Pressable>
     </AuthForm>

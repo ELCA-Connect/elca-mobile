@@ -18,15 +18,17 @@ export function useAuthForm<V extends Record<string, string>>(
   const [submitting, setSubmitting] = useState(false);
 
   function change(key: Key, value: string) {
-    const next = { ...values, [key]: value };
-    setValues(next);
+    setValues((current) => ({ ...current, [key]: value }));
     setFormError(undefined);
     // Only a field already showing an error is re-checked while the user types.
-    if (errors[key]) setErrors({ ...errors, [key]: validate(next)[key] });
+    setErrors((current) =>
+      current[key] ? { ...current, [key]: validate({ ...values, [key]: value })[key] } : current,
+    );
   }
 
   /** Sends a request without validating the form. Opens the auth gate on success. */
   async function send(pending: () => Promise<AuthResult>) {
+    if (submitting) return;
     setSubmitting(true);
     setFormError(undefined);
     let result: AuthResult;
@@ -42,8 +44,11 @@ export function useAuthForm<V extends Record<string, string>>(
     if (result.ok) return signIn();
 
     setSubmitting(false);
-    if (result.field) setErrors({ [result.field]: result.message } as FieldErrors<Key>);
-    else setFormError(result.message);
+    if (result.field && result.field in initial) {
+      setErrors({ [result.field]: result.message } as FieldErrors<Key>);
+    } else {
+      setFormError(result.message);
+    }
   }
 
   /** Validates, then submits. Returns the first invalid field, or undefined when submitted. */

@@ -44,6 +44,7 @@ export default function SignUpScreen() {
           <AuthFooterLink
             prompt="Đã có tài khoản?"
             label="Đăng nhập"
+            disabled={form.submitting}
             onPress={() => router.replace('/sign-in')}
           />
         </>

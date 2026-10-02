@@ -1,6 +1,5 @@
 import { Image } from 'expo-image';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
@@ -55,7 +54,6 @@ type AuthHeaderProps = {
 export function AuthHeader({ height, showBrand = false }: AuthHeaderProps) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const { top } = useSafeAreaInsets();
 
   return (
     <View
@@ -96,7 +94,7 @@ export function AuthHeader({ height, showBrand = false }: AuthHeaderProps) {
       </View>
 
       {showBrand ? (
-        <View accessible accessibilityLabel="ELCA Connect" style={[styles.brand, { top: top + 12 }]}>
+        <View accessible accessibilityLabel="ELCA Connect" style={styles.brand}>
           <Image
             source={require('@/assets/images/splash-icon.png')}
             tintColor={ON_HEADER}
@@ -130,6 +128,7 @@ const styles = StyleSheet.create({
   },
   brand: {
     position: 'absolute',
+    top: 12,
     left: Spacing.four,
     flexDirection: 'row',
     alignItems: 'center',
