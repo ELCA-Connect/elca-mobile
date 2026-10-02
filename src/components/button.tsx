@@ -31,7 +31,9 @@ export function Button({ label, onPress, loading = false }: ButtonProps) {
 
 const styles = StyleSheet.create({
   button: {
-    height: 52,
+    minHeight: 52,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: Radius.button,
     alignItems: 'center',
     justifyContent: 'center',
@@ -40,5 +42,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontSize: 17,
     lineHeight: 22,
+    textAlign: 'center',
   },
 });

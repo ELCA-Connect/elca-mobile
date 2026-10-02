@@ -29,7 +29,14 @@ export function useAuthForm<V extends Record<string, string>>(
   async function send(pending: () => Promise<AuthResult>) {
     setSubmitting(true);
     setFormError(undefined);
-    const result = await pending();
+    let result: AuthResult;
+    try {
+      result = await pending();
+    } catch {
+      setSubmitting(false);
+      setFormError('Không kết nối được. Vui lòng thử lại.');
+      return;
+    }
 
     // The gate unmounts this screen, so there is no state left to reset on success.
     if (result.ok) return signIn();

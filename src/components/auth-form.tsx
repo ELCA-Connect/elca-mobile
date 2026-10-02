@@ -135,6 +135,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    flexWrap: 'wrap',
+    // With wrapping on, the lines hug the top of the 44 row unless they are centred here too.
+    alignContent: 'center',
     gap: Spacing.one,
     minHeight: 44,
     // 4 + the 12 gap above = the 16 the spec asks for.

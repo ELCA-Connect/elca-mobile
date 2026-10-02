@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef } from 'react';
-import { Pressable, StyleSheet, type TextInput } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, type TextInput } from 'react-native';
 
 import { AuthFooterLink, AuthForm } from '@/components/auth-form';
 import { Button } from '@/components/button';
@@ -26,6 +26,7 @@ export default function SignInScreen() {
   function submit() {
     const invalid = form.submit();
     if (invalid) (invalid === 'identifier' ? identifierRef : passwordRef).current?.focus();
+    else Keyboard.dismiss();
   }
 
   return (
@@ -80,6 +81,10 @@ export default function SignInScreen() {
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="done"
+        submitBehavior="submit"
+        // react-native-web 0.21 only reads the deprecated `blurOnSubmit`, so Enter would still
+        // blur this field on web. Native ignores it because `submitBehavior` wins.
+        blurOnSubmit={false}
         onChangeText={(text) => form.change('password', text)}
         onSubmitEditing={submit}
       />
