@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthHeader } from '@/components/auth-header';
@@ -20,40 +20,42 @@ export default function WelcomeScreen() {
   return (
     <ThemedView style={styles.screen}>
       <StatusBar style="light" />
-      <AuthHeader />
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <AuthHeader />
 
-      <View style={[styles.content, { paddingBottom: bottom + Spacing.three }]}>
-        <View accessible accessibilityLabel="ELCA Connect" style={styles.logo}>
-          {/* The navy part of the colour mark disappears on the dark background, so tint it there. */}
-          <Image
-            source={require('@/assets/images/splash-icon.png')}
-            tintColor={dark ? theme.primary : null}
-            contentFit="contain"
-            style={styles.mark}
-          />
-          <ThemedText style={styles.wordmark}>
-            ELCA <ThemedText style={[styles.wordmark, { color: theme.primary }]}>Connect</ThemedText>
-          </ThemedText>
-        </View>
-
-        <ThemedText type="heading" accessibilityRole="header">
-          Kết nối chăm sóc, gắn kết yêu thương
-        </ThemedText>
-        <ThemedText type="body" themeColor="textSecondary">
-          Theo dõi sức khỏe, thuốc và cảnh báo của người thân ở một nơi.
-        </ThemedText>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Bắt đầu"
-          onPress={() => router.push('/sign-in')}
-          style={({ pressed }) => [styles.start, pressed && styles.pressed]}>
-          <ThemedText type="label">Bắt đầu</ThemedText>
-          <View style={[styles.circle, { backgroundColor: theme.primary }]}>
-            <Icon name="arrow-forward" size={24} color={theme.onPrimary} />
+        <View style={[styles.content, { paddingBottom: bottom + Spacing.three }]}>
+          <View accessible accessibilityLabel="ELCA Connect" style={styles.logo}>
+            {/* The navy part of the colour mark disappears on the dark background, so tint it there. */}
+            <Image
+              source={require('@/assets/images/splash-icon.png')}
+              tintColor={dark ? theme.primary : null}
+              contentFit="contain"
+              style={styles.mark}
+            />
+            <ThemedText style={styles.wordmark}>
+              ELCA <ThemedText style={[styles.wordmark, { color: theme.primary }]}>Connect</ThemedText>
+            </ThemedText>
           </View>
-        </Pressable>
-      </View>
+
+          <ThemedText type="heading" accessibilityRole="header">
+            Kết nối chăm sóc, gắn kết yêu thương
+          </ThemedText>
+          <ThemedText type="body" themeColor="textSecondary">
+            Theo dõi sức khỏe, thuốc và cảnh báo của người thân ở một nơi.
+          </ThemedText>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Bắt đầu"
+            onPress={() => router.push('/sign-in')}
+            style={({ pressed }) => [styles.start, pressed && styles.pressed]}>
+            <ThemedText type="label">Bắt đầu</ThemedText>
+            <View style={[styles.circle, { backgroundColor: theme.primary }]}>
+              <Icon name="arrow-forward" size={24} color={theme.onPrimary} />
+            </View>
+          </Pressable>
+        </View>
+      </ScrollView>
     </ThemedView>
   );
 }
@@ -61,6 +63,9 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  scroll: {
+    flexGrow: 1,
   },
   content: {
     paddingHorizontal: Spacing.four,

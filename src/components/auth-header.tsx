@@ -33,7 +33,7 @@ const PATTERN: PatternItem[] = [
   { d: CROSS, x: 0.06, y: 40, size: 60, rotate: -12, brandZone: true },
   { d: HEART, x: 0.43, y: 40, size: 40, rotate: 10, brandZone: true },
   { d: CROSS, x: 0.72, y: 46, size: 80, rotate: 18 },
-  { d: HEART, x: 0.58, y: 100, size: 30, rotate: -8 },
+  { d: HEART, x: 0.58, y: 100, size: 32, rotate: -8 },
   { d: CROSS, x: 0.27, y: 137, size: 43, rotate: -20 },
   { d: HEART, x: 0.52, y: 152, size: 65, rotate: -8 },
   { d: CROSS, x: 0.85, y: 188, size: 36, rotate: -10 },
