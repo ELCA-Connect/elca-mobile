@@ -1,9 +1,11 @@
 import type { SignUpValues } from '@/utils/auth-validation';
 
 // ponytail: mock data standing in for the auth API, which does not exist yet.
-// When it does, replace the bodies of signIn / signUp / signInWithGoogle with real
-// requests and delete everything above them. Keep their signatures: screens depend
-// only on those three functions.
+// Not a production pattern: passwords are compared in plain text on the client and the
+// Google path always succeeds. When the API exists, replace the bodies of
+// signIn / signUp / signInWithGoogle with real requests and delete `accounts`,
+// `matchAccount`, `registerAccount` and `respond`. Keep `AuthResult`; it will also need to
+// carry the session token, which means `useAuthForm` and `useSession` change with it.
 
 export type AuthResult =
   | { ok: true }

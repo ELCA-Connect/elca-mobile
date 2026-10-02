@@ -44,3 +44,7 @@ example
 
 # graphify
 graphify-out/
+
+# tooling scratch
+.playwright-cli/
+.superpowers/

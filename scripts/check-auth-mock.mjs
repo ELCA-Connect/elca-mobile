@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { matchAccount, registerAccount } from '../src/services/auth.ts';
+import { matchAccount, registerAccount, signIn, signInWithGoogle } from '../src/services/auth.ts';
 
 const wrong = { ok: false, message: 'Email, số điện thoại hoặc mật khẩu chưa đúng' };
 const list = () => [
@@ -56,5 +56,10 @@ assert.deepEqual(accounts[1], {
   password: '12345678',
 });
 assert.deepEqual(matchAccount(accounts, '0912345678', '12345678'), { ok: true });
+
+// The public async wrappers, against the real seeded demo account.
+assert.deepEqual(await signIn('demo@elca.vn', 'elca1234'), { ok: true });
+assert.deepEqual(await signIn('demo@elca.vn', 'sai-mat-khau'), wrong);
+assert.deepEqual(await signInWithGoogle(), { ok: true });
 
 console.log('auth-mock: ok');
