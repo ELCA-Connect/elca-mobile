@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useIsFocused } from 'expo-router';
-import { useLayoutEffect, type ReactNode } from 'react';
+import { useLayoutEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
@@ -88,11 +88,9 @@ type AuthHeaderProps = {
   /** Omit to let the header fill the remaining space. */
   height?: number;
   showBrand?: boolean;
-  /** Character artwork. Drawn over the pattern and behind the wave, so the wave hides its foot. */
-  children?: ReactNode;
 };
 
-export function AuthHeader({ height, showBrand = false, children }: AuthHeaderProps) {
+export function AuthHeader({ height, showBrand = false }: AuthHeaderProps) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const focused = useIsFocused();
@@ -133,7 +131,6 @@ export function AuthHeader({ height, showBrand = false, children }: AuthHeaderPr
             );
           })}
         </Svg>
-        {children}
         <Svg
           style={styles.wave}
           width="100%"

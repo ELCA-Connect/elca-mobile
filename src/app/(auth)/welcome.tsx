@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthCharacter } from '@/components/auth-character';
 import { AuthHeader } from '@/components/auth-header';
 import { Enter } from '@/components/enter';
 import { Icon } from '@/components/icon';
@@ -16,7 +15,6 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
 const MIN_HEADER = 240;
-const MAX_MASCOT = 400;
 
 export default function WelcomeScreen() {
   const theme = useTheme();
@@ -41,16 +39,7 @@ export default function WelcomeScreen() {
         bounces={false}
         contentContainerStyle={styles.scroll}
         onLayout={(event) => setViewport(event.nativeEvent.layout.height)}>
-        <AuthHeader height={headerHeight}>
-          {headerHeight === undefined ? null : (
-            <AuthCharacter
-              who="mascot"
-              height={Math.min(MAX_MASCOT, headerHeight - 96)}
-              align="center"
-              sink={56}
-            />
-          )}
-        </AuthHeader>
+        <AuthHeader height={headerHeight} />
 
         <View
           onLayout={(event) => setContent(event.nativeEvent.layout.height)}

@@ -22,8 +22,6 @@ import { useTheme } from '@/hooks/use-theme';
 type AuthFormProps = PropsWithChildren<{
   headerHeight: number;
   title: string;
-  /** Character shown in the header, e.g. <AuthCharacter />. */
-  character?: ReactNode;
   /** Form-level error, e.g. wrong credentials. Shown just above the buttons. */
   error?: string;
   /** Buttons pinned to the bottom of the screen. */
@@ -33,7 +31,6 @@ type AuthFormProps = PropsWithChildren<{
 export function AuthForm({
   headerHeight,
   title,
-  character,
   error,
   actions,
   children,
@@ -58,9 +55,7 @@ export function AuthForm({
           bounces={false}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled">
-          <AuthHeader height={headerHeight} showBrand>
-            {character}
-          </AuthHeader>
+          <AuthHeader height={headerHeight} showBrand />
 
           <View style={[styles.body, { paddingBottom: bottom + Spacing.three }]}>
             <Enter index={0} style={styles.title}>
