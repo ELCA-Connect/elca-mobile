@@ -45,7 +45,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "check:auth": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-auth-validation.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-auth-mock.mjs"
+    "check:api": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-api-request.mjs"
   },
   "private": true
 }
