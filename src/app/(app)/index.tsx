@@ -1,13 +1,18 @@
 import * as Device from 'expo-device';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
+import { Button } from '@/components/button';
 import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { getMe, type AppUser } from '@/services/api';
+import { signOut } from '@/services/session';
+import { ApiError } from '@/utils/api-request';
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -25,6 +30,33 @@ function getDevMenuHint() {
     <ThemedText type="small">
       press <ThemedText type="code">{shortcut}</ThemedText>
     </ThemedText>
+  );
+}
+
+// ponytail: temporary account row on the starter screen, so sign-in, /users/me and sign-out can
+// be checked end to end. Replace it when the home screen is built from the Stitch design.
+function Account() {
+  const [user, setUser] = useState<AppUser>();
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    getMe().then(setUser, (caught: unknown) =>
+      setError(
+        caught instanceof ApiError ? caught.message : 'Không kết nối được. Vui lòng thử lại.',
+      ),
+    );
+  }, []);
+
+  // Vietnamese order: family name first.
+  const name = user && ([user.lastName, user.firstName].filter(Boolean).join(' ') || user.email);
+
+  return (
+    <ThemedView type="backgroundElement" style={styles.stepContainer}>
+      <ThemedText type="small" themeColor={error ? 'error' : 'text'}>
+        {error ?? name ?? 'Đang tải…'}
+      </ThemedText>
+      <Button label="Đăng xuất" onPress={signOut} />
+    </ThemedView>
   );
 }
 
@@ -54,6 +86,8 @@ export default function HomeScreen() {
             hint={<ThemedText type="code">npm run reset-project</ThemedText>}
           />
         </ThemedView>
+
+        <Account />
 
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
