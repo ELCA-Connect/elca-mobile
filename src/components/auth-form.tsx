@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, type PropsWithChildren, type ReactNode } from 'react';
+import { Children, useEffect, type PropsWithChildren, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   KeyboardAvoidingView,
@@ -9,9 +9,11 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthHeader } from '@/components/auth-header';
+import { Enter } from '@/components/enter';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Fonts, Spacing } from '@/constants/theme';
@@ -20,13 +22,22 @@ import { useTheme } from '@/hooks/use-theme';
 type AuthFormProps = PropsWithChildren<{
   headerHeight: number;
   title: string;
+  /** Character shown in the header, e.g. <AuthCharacter />. */
+  character?: ReactNode;
   /** Form-level error, e.g. wrong credentials. Shown just above the buttons. */
   error?: string;
   /** Buttons pinned to the bottom of the screen. */
   actions: ReactNode;
 }>;
 
-export function AuthForm({ headerHeight, title, error, actions, children }: AuthFormProps) {
+export function AuthForm({
+  headerHeight,
+  title,
+  character,
+  error,
+  actions,
+  children,
+}: AuthFormProps) {
   const theme = useTheme();
   const { top, bottom } = useSafeAreaInsets();
 
@@ -47,32 +58,40 @@ export function AuthForm({ headerHeight, title, error, actions, children }: Auth
           bounces={false}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled">
-          <AuthHeader height={headerHeight} showBrand />
+          <AuthHeader height={headerHeight} showBrand>
+            {character}
+          </AuthHeader>
 
           <View style={[styles.body, { paddingBottom: bottom + Spacing.three }]}>
-            {/* Capped so a scaled-up title stays inside the trough on the left of the wave. */}
-            <ThemedText
-              type="heading"
-              accessibilityRole="header"
-              maxFontSizeMultiplier={1.3}
-              style={styles.title}>
-              {title}
-            </ThemedText>
-            <View style={[styles.bar, { backgroundColor: theme.primary }]} />
+            <Enter index={0} style={styles.title}>
+              {/* Capped so a scaled-up title stays inside the trough on the left of the wave. */}
+              <ThemedText type="heading" accessibilityRole="header" maxFontSizeMultiplier={1.3}>
+                {title}
+              </ThemedText>
+              <View style={[styles.bar, { backgroundColor: theme.primary }]} />
+            </Enter>
 
-            <View style={styles.fields}>{children}</View>
+            <View style={styles.fields}>
+              {Children.map(children, (child, i) => (
+                <Enter index={i + 1}>{child}</Enter>
+              ))}
+            </View>
             <View style={styles.spacer} />
             {error ? (
-              <ThemedText
-                type="caption"
-                themeColor="error"
-                role="alert"
-                accessibilityLiveRegion="polite"
-                style={styles.error}>
-                {error}
-              </ThemedText>
+              <Animated.View entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
+                <ThemedText
+                  type="caption"
+                  themeColor="error"
+                  role="alert"
+                  accessibilityLiveRegion="polite"
+                  style={styles.error}>
+                  {error}
+                </ThemedText>
+              </Animated.View>
             ) : null}
-            <View style={styles.actions}>{actions}</View>
+            <Enter index={Children.count(children) + 1} style={styles.actions}>
+              {actions}
+            </Enter>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

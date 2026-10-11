@@ -1,5 +1,14 @@
-import { useState, type Ref } from 'react';
+import { useEffect, useState, type Ref } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import Animated, {
+  FadeIn,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
@@ -39,11 +48,26 @@ export function TextField({
   const borderWidth = error || focused ? 2 : 1;
   const message = error || helper;
 
+  // Shakes once when an error appears. Skipped under "reduce motion".
+  const reduceMotion = useReducedMotion();
+  const shake = useSharedValue(0);
+  const hasError = Boolean(error);
+  useEffect(() => {
+    if (!hasError || reduceMotion) return;
+    shake.value = withSequence(
+      withTiming(-6, { duration: 40 }),
+      withTiming(6, { duration: 80 }),
+      withTiming(-6, { duration: 80 }),
+      withTiming(0, { duration: 40 }),
+    );
+  }, [hasError, reduceMotion, shake]);
+  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+
   return (
     <View style={styles.field}>
       <ThemedText type="label">{label}</ThemedText>
 
-      <View
+      <Animated.View
         style={[
           styles.box,
           {
@@ -53,6 +77,7 @@ export function TextField({
             paddingLeft: INSET - borderWidth,
             paddingRight: secure ? 0 : INSET - borderWidth,
           },
+          shakeStyle,
         ]}>
         <Icon name={icon} color={theme.textSecondary} />
         <TextInput
@@ -81,17 +106,20 @@ export function TextField({
             <Icon name={hidden ? 'visibility' : 'visibility-off'} color={theme.textSecondary} />
           </Pressable>
         ) : null}
-      </View>
+      </Animated.View>
 
       {message ? (
-        <ThemedText
-          type="caption"
-          themeColor={error ? 'error' : 'textSecondary'}
-          role={error ? 'alert' : undefined}
-          accessibilityLiveRegion={error ? 'polite' : 'none'}
-          style={styles.message}>
-          {message}
-        </ThemedText>
+        <Animated.View
+          entering={error ? FadeIn.duration(150).reduceMotion(ReduceMotion.System) : undefined}>
+          <ThemedText
+            type="caption"
+            themeColor={error ? 'error' : 'textSecondary'}
+            role={error ? 'alert' : undefined}
+            accessibilityLiveRegion={error ? 'polite' : 'none'}
+            style={styles.message}>
+            {message}
+          </ThemedText>
+        </Animated.View>
       ) : null}
     </View>
   );

@@ -20,12 +20,13 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="(auth)/welcome" />
-        <Stack.Screen name="(auth)/sign-in" />
-        <Stack.Screen name="(auth)/sign-up" />
+        {/* No stack animation between auth screens: AuthHeader slides the wave to its new height. */}
+        <Stack.Screen name="(auth)/welcome" options={{ animation: 'none' }} />
+        <Stack.Screen name="(auth)/sign-in" options={{ animation: 'none' }} />
+        <Stack.Screen name="(auth)/sign-up" options={{ animation: 'none' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(app)" />
+        <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
       </Stack.Protected>
     </Stack>
   );

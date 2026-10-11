@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useRef } from 'react';
 import { Keyboard, type TextInput } from 'react-native';
 
+import { AuthCharacter } from '@/components/auth-character';
 import { AuthFooterLink, AuthForm } from '@/components/auth-form';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
@@ -33,6 +34,7 @@ export default function SignUpScreen() {
     <AuthForm
       headerHeight={160}
       title="Đăng ký"
+      character={<AuthCharacter who="grandpa" height={150} align="right" sink={30} />}
       error={form.formError}
       actions={
         <>

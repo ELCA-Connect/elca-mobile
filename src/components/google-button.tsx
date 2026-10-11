@@ -41,7 +41,8 @@ export function GoogleButton({ onPress, disabled = false }: GoogleButtonProps) {
         {
           backgroundColor: colors.fill,
           borderColor: colors.stroke,
-          opacity: disabled ? 0.85 : pressed ? 0.9 : 1,
+          opacity: disabled ? 0.85 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}>
       <Image source={colors.logo} style={styles.logo} />

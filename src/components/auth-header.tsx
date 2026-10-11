@@ -1,5 +1,15 @@
 import { Image } from 'expo-image';
+import { useIsFocused } from 'expo-router';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  makeMutable,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
@@ -8,6 +18,35 @@ import { useTheme } from '@/hooks/use-theme';
 
 const ON_HEADER = '#FFFFFF';
 const WAVE_HEIGHT = 120;
+// Tall enough for the lowest pattern item; the header clips whatever it does not show.
+const PATTERN_HEIGHT = 500;
+const SLIDE_MS = 420;
+
+// Ease-out cubic with the progress clamped: on web the first frame can report a slightly
+// negative progress, which made the wave jump the wrong way for one frame.
+function easeOut(progress: number) {
+  'worklet';
+  const p = Math.min(1, Math.max(0, progress));
+  return 1 - Math.pow(1 - p, 3);
+}
+
+// One height shared by every AuthHeader. Each auth screen renders its own header, but they all
+// follow this value, and the focused screen slides it to its own height. The stack swaps auth
+// screens without an animation, so the wave reads as one surface sliding between screens.
+const sharedHeight = makeMutable(0);
+let targetHeight: number | undefined;
+
+// Kept outside the component on purpose: React Compiler treats module variables read inside a
+// component as constants, which broke "compare with the old value, then store the new one".
+function slideHeaderTo(next: number, animate: boolean) {
+  // Already there or on the way: React runs effects twice in development, and the second pass
+  // must not restart the slide.
+  if (targetHeight === next) return;
+  const first = targetHeight === undefined;
+  targetHeight = next;
+  sharedHeight.value =
+    first || !animate ? next : withTiming(next, { duration: SLIDE_MS, easing: easeOut });
+}
 
 // Both shapes are drawn on a 24x24 grid.
 const CROSS = 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z';
@@ -49,21 +88,32 @@ type AuthHeaderProps = {
   /** Omit to let the header fill the remaining space. */
   height?: number;
   showBrand?: boolean;
+  /** Character artwork. Drawn over the pattern and behind the wave, so the wave hides its foot. */
+  children?: ReactNode;
 };
 
-export function AuthHeader({ height, showBrand = false }: AuthHeaderProps) {
+export function AuthHeader({ height, showBrand = false, children }: AuthHeaderProps) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
+  const focused = useIsFocused();
+  const reduceMotion = useReducedMotion();
+
+  // Layout effect, so the very first header is sized before it is painted.
+  useLayoutEffect(() => {
+    if (focused && height !== undefined) slideHeaderTo(height, !reduceMotion);
+  }, [focused, height, reduceMotion]);
+
+  const heightStyle = useAnimatedStyle(() => ({ height: sharedHeight.value }));
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.header,
         { backgroundColor: theme.authHeader },
-        height === undefined ? styles.fill : { height },
+        height === undefined ? styles.fill : heightStyle,
       ]}>
       <View aria-hidden style={styles.decoration}>
-        <Svg width="100%" height="100%">
+        <Svg width="100%" height={PATTERN_HEIGHT}>
           {PATTERN.filter((item) => !(showBrand && item.brandZone)).map((item, index) => {
             const scale = item.size / 24;
             const half = item.size / 2;
@@ -83,6 +133,7 @@ export function AuthHeader({ height, showBrand = false }: AuthHeaderProps) {
             );
           })}
         </Svg>
+        {children}
         <Svg
           style={styles.wave}
           width="100%"
@@ -94,7 +145,11 @@ export function AuthHeader({ height, showBrand = false }: AuthHeaderProps) {
       </View>
 
       {showBrand ? (
-        <View accessible accessibilityLabel="ELCA Connect" style={styles.brand}>
+        <Animated.View
+          accessible
+          accessibilityLabel="ELCA Connect"
+          entering={FadeIn.duration(200).delay(150).reduceMotion(ReduceMotion.System)}
+          style={styles.brand}>
           <Image
             source={require('@/assets/images/splash-icon.png')}
             tintColor={ON_HEADER}
@@ -102,9 +157,9 @@ export function AuthHeader({ height, showBrand = false }: AuthHeaderProps) {
             style={styles.mark}
           />
           <ThemedText style={styles.wordmark}>ELCA Connect</ThemedText>
-        </View>
+        </Animated.View>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 
