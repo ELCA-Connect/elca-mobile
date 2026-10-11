@@ -1,11 +1,12 @@
 import { createURL } from 'expo-linking';
 
-// Source: docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, sections 1 and 2.1.
-// ponytail: one hard-coded environment. Read it from EXPO_PUBLIC_* when a second one exists.
-const realmUrl = 'https://elca-keycloak-production.up.railway.app/realms/elca';
+import { keycloakClientId, keycloakRealm, keycloakUrl } from '@/constants/env';
+
+// Flow: docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, section 2.1.
+const realmUrl = `${keycloakUrl}/realms/${keycloakRealm}`;
 
 // A public client: there is no client secret, and none may ever be added to the app.
-export const clientId = 'elca-mobile';
+export const clientId = keycloakClientId;
 export const scopes = ['openid', 'profile', 'email'];
 
 // Keycloak's endpoint paths are fixed per realm, so they are written out here instead of being

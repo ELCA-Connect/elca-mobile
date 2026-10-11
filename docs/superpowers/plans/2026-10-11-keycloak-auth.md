@@ -58,7 +58,8 @@ Những điều dưới đây đã được kiểm tra trực tiếp, người t
 
 | File | Việc | Trách nhiệm |
 | --- | --- | --- |
-| `src/constants/api.ts` | Tạo | `backendUrl`. |
+| `.env`, `.env.example` | Tạo | Bốn biến `EXPO_PUBLIC_*`; `.env` không commit. |
+| `src/constants/env.ts` | Tạo | Đọc `.env`: `backendUrl`, `keycloakUrl`, `keycloakRealm`, `keycloakClientId`. |
 | `src/constants/keycloak.ts` | Sửa | `clientId`, `scopes`, `discovery`, `redirectUri`. |
 | `src/utils/api-request.ts` | Tạo | Hàm thuần: `ApiError`, `unwrap`, `authorizedFetch`. |
 | `scripts/check-api-request.mjs` | Tạo | Kiểm tra `api-request.ts` bằng `assert`. |
@@ -83,13 +84,13 @@ Giữ lại dù tạm chưa ai dùng: `src/components/text-field.tsx` (form hồ
 
 **Files:**
 - Modify: `package.json`, `app.json` (qua `npx expo install`)
-- Create: `src/constants/api.ts`
-- Modify: `src/constants/keycloak.ts`
+- Create: `.env`, `.env.example`, `src/constants/env.ts`
+- Modify: `.gitignore`, `src/constants/keycloak.ts`
 
 **Interfaces:**
 - Consumes: không có.
 - Produces:
-  - `@/constants/api`: `backendUrl: string`
+  - `@/constants/env`: `backendUrl: string`, `keycloakUrl: string`, `keycloakRealm: string`, `keycloakClientId: string`
   - `@/constants/keycloak`: `clientId: string`, `scopes: string[]`, `discovery: { authorizationEndpoint: string; tokenEndpoint: string; endSessionEndpoint: string }`, `redirectUri: string`
 
 - [ ] **Step 1: Cài thư viện**
@@ -108,40 +109,19 @@ Mở `app.json`, dòng `scheme` phải là:
 "scheme": "elca",
 ```
 
-- [ ] **Step 3: Tạo `src/constants/api.ts`**
+- [ ] **Step 3: Tạo `.env`, `.env.example` và `src/constants/env.ts`**
 
-```ts
-// Source: docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, section 1.
-// ponytail: one hard-coded environment. Read it from EXPO_PUBLIC_* when a second one exists.
-export const backendUrl = 'https://elca-backend-production.up.railway.app';
-```
+> **Đổi ngày 2026-10-11:** theo yêu cầu người dùng, URL backend, URL Keycloak, realm và client id không còn viết cứng trong code mà đọc từ `.env`.
 
-- [ ] **Step 4: Thay toàn bộ nội dung `src/constants/keycloak.ts`**
+- `.env` (không commit, đã thêm vào `.gitignore`) chứa bốn biến `EXPO_PUBLIC_BACKEND_URL`, `EXPO_PUBLIC_KEYCLOAK_URL`, `EXPO_PUBLIC_KEYCLOAK_REALM`, `EXPO_PUBLIC_KEYCLOAK_CLIENT_ID` với giá trị ở mục Global Constraints.
+- `.env.example` (có commit) liệt kê cùng bốn khoá với giá trị mẫu.
+- `src/constants/env.ts` đọc từng biến bằng đúng cú pháp `process.env.EXPO_PUBLIC_…` (Expo chỉ inline dạng này) và ném lỗi rõ ràng khi thiếu. Nó export `backendUrl`, `keycloakUrl`, `keycloakRealm`, `keycloakClientId`.
 
-```ts
-import { createURL } from 'expo-linking';
+Biến `EXPO_PUBLIC_*` nằm nguyên văn trong bundle của app, nên không bao giờ đặt client secret hay mật khẩu vào đây.
 
-// Source: docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, sections 1 and 2.1.
-// ponytail: one hard-coded environment. Read it from EXPO_PUBLIC_* when a second one exists.
-const realmUrl = 'https://elca-keycloak-production.up.railway.app/realms/elca';
+- [ ] **Step 4: Viết lại `src/constants/keycloak.ts`**
 
-// A public client: there is no client secret, and none may ever be added to the app.
-export const clientId = 'elca-mobile';
-export const scopes = ['openid', 'profile', 'email'];
-
-// Keycloak's endpoint paths are fixed per realm, so they are written out here instead of being
-// fetched from `${realmUrl}/.well-known/openid-configuration` before every sign-in.
-export const discovery = {
-  authorizationEndpoint: `${realmUrl}/protocol/openid-connect/auth`,
-  tokenEndpoint: `${realmUrl}/protocol/openid-connect/token`,
-  endSessionEndpoint: `${realmUrl}/protocol/openid-connect/logout`,
-};
-
-// Must match "Valid redirect URIs" on the Keycloak client exactly. It is built from the `scheme`
-// in app.json, so it reads `elca://auth/callback` in a development or production build. Expo Go
-// returns an exp:// URL with a changing IP, which cannot be registered: test in a development build.
-export const redirectUri = createURL('auth/callback');
-```
+File dựng `realmUrl` từ `keycloakUrl` và `keycloakRealm` của `@/constants/env`, rồi export `clientId`, `scopes`, `discovery` (ba endpoint `auth`, `token`, `logout`) và `redirectUri = createURL(auth/callback)`. Nội dung chuẩn là file trong repo.
 
 `postLogoutRedirectUri` bị bỏ: đăng xuất ở Task 3 gọi thẳng endpoint logout, không mở trình duyệt.
 
@@ -159,7 +139,7 @@ Expected: cả hai sạch.
 
 - [ ] **Step 6: Đề xuất commit (không tự commit)**
 
-Files: `package.json`, `package-lock.json`, `app.json`, `src/constants/api.ts`, `src/constants/keycloak.ts`, `docs/ELCA_Connect_Frontend_API_Integration_Guide.docx`.
+Files: `package.json`, `package-lock.json`, `app.json`, `.gitignore`, `.env.example`, `src/constants/env.ts`, `src/constants/keycloak.ts`, `docs/ELCA_Connect_Frontend_API_Integration_Guide.docx`.
 
 ```text
 build(auth): add Keycloak config and auth session dependencies
@@ -470,7 +450,7 @@ is never refreshed. Errors keep the backend's field errors and trace id.
 
 **Interfaces:**
 - Consumes:
-  - `@/constants/api`: `backendUrl`
+  - `@/constants/env`: `backendUrl`
   - `@/constants/keycloak`: `clientId`, `scopes`, `discovery`, `redirectUri`
   - `@/utils/api-request`: `unwrap<T>(response: Response): Promise<T>`
 - Produces:
@@ -536,7 +516,7 @@ export const clear = async () => {
 ```ts
 import * as AuthSession from 'expo-auth-session';
 
-import { backendUrl } from '@/constants/api';
+import { backendUrl } from '@/constants/env';
 import { clientId, discovery, redirectUri, scopes } from '@/constants/keycloak';
 import * as tokenStore from '@/services/token-store';
 import { unwrap } from '@/utils/api-request';
@@ -979,7 +959,7 @@ all open Keycloak in the system browser.
 **Interfaces:**
 - Consumes (`@/services/session`): `getAccessToken(): Promise<string>`, `refresh(): Promise<string>`, `signOut(): Promise<void>`
 - Consumes (`@/utils/api-request`): `authorizedFetch(deps, fetcher, url, init?)`, `unwrap<T>(response)`, `type ApiInit`, `class ApiError`
-- Consumes (`@/constants/api`): `backendUrl`
+- Consumes (`@/constants/env`): `backendUrl`
 - Produces (`@/services/api`):
   - `api<T>(path: string, init?: ApiInit): Promise<T>`
   - `type AppUser = { id: string; email: string; firstName: string | null; lastName: string | null; phoneNumber: string | null; status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED'; createdAt: string; updatedAt: string }`
@@ -988,7 +968,7 @@ all open Keycloak in the system browser.
 - [ ] **Step 1: Tạo `src/services/api.ts`**
 
 ```ts
-import { backendUrl } from '@/constants/api';
+import { backendUrl } from '@/constants/env';
 import { getAccessToken, refresh, signOut } from '@/services/session';
 import { authorizedFetch, unwrap, type ApiInit } from '@/utils/api-request';
 
