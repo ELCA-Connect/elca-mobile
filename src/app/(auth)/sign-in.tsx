@@ -1,33 +1,33 @@
-import { router } from 'expo-router';
-import { useRef } from 'react';
-import { Keyboard, Pressable, StyleSheet, type TextInput } from 'react-native';
+import { useState } from 'react';
 
 import { AuthCharacter } from '@/components/auth-character';
 import { AuthFooterLink, AuthForm } from '@/components/auth-form';
 import { Button } from '@/components/button';
 import { GoogleButton } from '@/components/google-button';
-import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Fonts } from '@/constants/theme';
-import { useAuthForm } from '@/hooks/use-auth-form';
-import { useTheme } from '@/hooks/use-theme';
-import * as auth from '@/services/auth';
-import { validateSignIn, type SignInValues } from '@/utils/auth-validation';
+import { signIn, type SignInMode } from '@/services/session';
+import { ApiError } from '@/utils/api-request';
 
+// No fields here on purpose: passwords are typed on Keycloak's page in the system browser,
+// never in the app (docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, section 2.1).
 export default function SignInScreen() {
-  const theme = useTheme();
-  const form = useAuthForm<SignInValues>(
-    { identifier: '', password: '' },
-    validateSignIn,
-    ({ identifier, password }) => auth.signIn(identifier, password),
-  );
-  const identifierRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
 
-  function submit() {
-    const invalid = form.submit();
-    if (invalid) (invalid === 'identifier' ? identifierRef : passwordRef).current?.focus();
-    else Keyboard.dismiss();
+  async function start(mode: SignInMode) {
+    setPending(true);
+    setError(undefined);
+    try {
+      const result = await signIn(mode);
+      // The gate unmounts this screen on success, so there is no state left to reset.
+      if (result.ok) return;
+      setError(result.message);
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError ? caught.message : 'Không kết nối được. Vui lòng thử lại.',
+      );
+    }
+    setPending(false);
   }
 
   return (
@@ -35,85 +35,26 @@ export default function SignInScreen() {
       headerHeight={240}
       title="Đăng nhập"
       character={<AuthCharacter who="grandma" height={210} align="right" sink={46} />}
-      error={form.formError}
+      error={error}
       actions={
         <>
           <Button
-            label={form.submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
-            loading={form.submitting}
-            onPress={submit}
+            label={pending ? 'Đang đăng nhập…' : 'Đăng nhập'}
+            loading={pending}
+            onPress={() => start('login')}
           />
-          <GoogleButton
-            disabled={form.submitting}
-            onPress={() => form.send(auth.signInWithGoogle)}
-          />
+          <GoogleButton disabled={pending} onPress={() => start('google')} />
           <AuthFooterLink
             prompt="Chưa có tài khoản?"
             label="Đăng ký"
-            disabled={form.submitting}
-            onPress={() => router.replace('/sign-up')}
+            disabled={pending}
+            onPress={() => start('register')}
           />
         </>
       }>
-      <TextField
-        ref={identifierRef}
-        label="Email hoặc số điện thoại"
-        icon="person"
-        placeholder="0901 234 567"
-        value={form.values.identifier}
-        error={form.errors.identifier}
-        editable={!form.submitting}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        autoComplete="username"
-        textContentType="username"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onChangeText={(text) => form.change('identifier', text)}
-        onSubmitEditing={() => passwordRef.current?.focus()}
-      />
-      <TextField
-        ref={passwordRef}
-        label="Mật khẩu"
-        icon="lock"
-        secure
-        value={form.values.password}
-        error={form.errors.password}
-        editable={!form.submitting}
-        autoCapitalize="none"
-        autoComplete="current-password"
-        textContentType="password"
-        returnKeyType="done"
-        submitBehavior="submit"
-        // react-native-web 0.21 only reads the deprecated `blurOnSubmit`, so Enter would still
-        // blur this field on web. Native ignores it because `submitBehavior` wins.
-        blurOnSubmit={false}
-        onChangeText={(text) => form.change('password', text)}
-        onSubmitEditing={submit}
-      />
-      {/* No reset-password screen yet (out of scope in the spec), so this link has no action. */}
-      <Pressable
-        accessibilityRole="link"
-        accessibilityState={{ disabled: true }}
-        disabled
-        style={styles.forgot}>
-        <ThemedText style={[styles.forgotText, { color: theme.primary }]}>Quên mật khẩu?</ThemedText>
-      </Pressable>
+      <ThemedText type="body" themeColor="textSecondary">
+        Bạn sẽ đăng nhập trên trang bảo mật của ELCA. Ứng dụng không lưu mật khẩu của bạn.
+      </ThemedText>
     </AuthForm>
   );
 }
-
-const styles = StyleSheet.create({
-  forgot: {
-    alignSelf: 'flex-end',
-    minHeight: 44,
-    justifyContent: 'center',
-    // Tightens the 16 field gap above the link.
-    marginTop: -8,
-  },
-  forgotText: {
-    fontFamily: Fonts.medium,
-    fontSize: 15,
-    lineHeight: 22,
-  },
-});
