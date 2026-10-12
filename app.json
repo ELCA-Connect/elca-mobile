@@ -8,6 +8,7 @@
     "scheme": "elca",
     "userInterfaceStyle": "automatic",
     "android": {
+      "package": "com.elca.connect",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
