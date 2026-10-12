@@ -12,15 +12,39 @@ AGENTS.md holds the Expo rules, the command list (`expo install`, `expo lint`, `
 - `npm run web | ios | android` start the dev server for one platform. `npm start` shows all targets.
 - There is **no test runner configured**. Jest is not installed, so there is no single-test command until it is added.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Do not run it casually.
+- `npm run check:auth` runs the auth validation and mock-service checks. They are plain Node scripts that import the `.ts` sources directly, so they need Node 22.18 or later (24 is what the repo is developed on). There is no test runner.
+
+## Git workflow
+
+- **Never run `git commit` or `git push` unless the user explicitly asks for it in that conversation.** The user commits by hand. This applies to subagents too: do not tell a subagent to commit, and do not apply a skill's "commit" step on your own (override it and say so).
+- When a piece of work is done, leave the changes uncommitted and end with a suggested commit message in a fenced `text` block, so the user can copy it. Say which files belong in the commit; if the working tree holds unrelated changes, propose one message per logical commit and list the paths for each.
+- Message format (Conventional Commits, English, imperative, no trailing period):
+  - Subject: `<type>(<scope>): <summary>`, 72 characters or fewer. Scope is optional.
+  - Types: `feat`, `fix`, `refactor`, `style`, `docs`, `chore`, `test`, `build`.
+  - Scopes seen in this repo: `auth`, `theme`, `nav`, `assets`, `docs`.
+  - Body (optional, only when the why is not obvious): wrap at about 72 characters and explain the reason, not the diff.
+  - No `Co-Authored-By` line unless the user asks for one.
+- Example:
+
+  ```text
+  feat(auth): add sign-in screen with mock service
+
+  Form validates on submit and focuses the first invalid field. Requests go
+  through src/services/auth.ts until the real API exists.
+  ```
 
 ## Architecture
 
 - Expo SDK 57, React Native 0.86, React 19. Routes live in `src/app/` (Expo Router). `app.json` enables `typedRoutes` and the **React Compiler** (`reactCompiler: true`), so avoid manual `useMemo`/`useCallback` unless there is a measured reason.
 - Path alias: `@/*` → `src/*`, and `@/assets/*` → `assets/*`.
-- `src/app/_layout.tsx` is the root. It wraps the app in a React Navigation `ThemeProvider` chosen by `useColorScheme()`, plus `AnimatedSplashOverlay`, and renders `AppTabs`. The tab bar is a component (`src/components/app-tabs`), not the `(tabs)` route-group convention.
+- `src/app/_layout.tsx` is the root. It loads Lexend, wraps the app in a React Navigation `ThemeProvider` built from `Colors`, plus `SessionProvider`, hides the native splash once the fonts are ready, and renders a `Stack` with two `Stack.Protected` groups: the `(auth)` screens when signed out, the `(app)` group when signed in.
+- `src/app/(app)/_layout.tsx` renders `AppTabs`. The tab bar is a component (`src/components/app-tabs`), not the `(tabs)` route-group convention.
+- Auth state lives in `src/hooks/use-session.tsx` (a boolean in memory, no persistence, no token). There is no auth API yet: screens call `src/services/auth.ts`, a mock with an in-memory account list (one demo account in the `accounts` array). The mock is not a production pattern: passwords are compared in plain text on the client and the Google path always succeeds. Wiring the real API means replacing the bodies of `signIn` / `signUp` / `signInWithGoogle`, extending `AuthResult` to carry the session token, passing it through `useAuthForm` into `useSession`, and storing it with `expo-secure-store`.
+- The two auth forms share `src/components/auth-form.tsx` and `src/hooks/use-auth-form.ts`; validation rules are pure functions in `src/utils/auth-validation.ts`.
 - **Platform split by file suffix:** `app-tabs.tsx` / `app-tabs.web.tsx`, `animated-icon.tsx` / `animated-icon.web.tsx`, `use-color-scheme.ts` / `use-color-scheme.web.ts`. When changing one variant, check whether its sibling needs the same change. Metro and TypeScript resolve the `.web` file only on web.
 - **Theming:** colors and fonts are defined in `src/constants/theme.ts` and read through `src/hooks/use-theme.ts`. UI is built on `themed-text` / `themed-view`, so avoid hard-coded colors. `src/global.css` only defines web font CSS variables. `animated-icon.module.css` is web-only.
 - `userInterfaceStyle` is `automatic`, so every screen must work in light and dark.
+- `app.json` sets `web.output: "static"`. Expo generates no HTML for routes behind `Stack.Protected`, and every route here is protected, so switch to `"single"` before exporting the web build. The dev server is not affected.
 
 ## Visual verification (Playwright CLI)
 
@@ -44,15 +68,15 @@ This repo implements the mobile app designed in the Stitch project **"Hệ thố
 - **Tokens to mirror:**
   - Background `mint-canvas` `#F4FAF9`; cards `#FFFFFF` with a 1px whisper border `rgba(42,157,143,0.12)`; text deep navy `#001b3c`, with no pure black.
   - Primary teal `#00685d` (seed `#2a9d8f`), secondary `#2b6485`; success `#52B788`, warning `#F4A261`, emergency `#E63946`.
-  - Radius: inputs 8, buttons 12, cards 16. Spacing: horizontal padding 16, touch target 44.
-- **Typography:** Outfit only, for numbers and metrics too (v2 bans Geist Mono, Inter, Roboto and serifs). Elderly screens use body ≥ 18px and line height 1.8.
+  - Radius: inputs 8, buttons 12, cards 16. Spacing: horizontal padding 16, touch target 44. The auth screens use 24 (`Spacing.four`, the Stitch `gutter` token).
+- **Typography:** Lexend only, for numbers and metrics too. The Stitch design system v2 names Outfit, but Outfit has no Vietnamese glyphs (ơ, ư, ệ, ừ and most accented letters fall back to another face), so the app uses Lexend; read "Outfit" in Stitch output as Lexend. v2 still bans Geist Mono, Inter, Roboto and serifs. Elderly screens use body ≥ 18px and line height 1.8.
 - **Rules that change implementation:**
   - Emergency red is only for SOS, falls and abnormal vitals, never for decoration.
   - The SOS button is a circle of at least 72px with a pulse ring.
   - Elderly screens have at most 3 tabs, 32px icons and text labels. Touch target is 56px.
   - Loading uses skeleton shimmer, not spinners. Empty states use a teal outline icon plus a CTA.
   - Layouts use flex and grid zones with no overlapping elements. Shadows are wide, navy-tinted and low-opacity (`rgba(29,53,87,0.06)`).
-- **Open conflict:** the project-level theme (`get_project`) still lists Geist Mono for metric labels, but the design system asset v2 is Outfit only. Follow v2 unless told otherwise.
+- **Open conflict:** the project-level theme (`get_project`) still lists Geist Mono for metric labels and the design system asset v2 lists Outfit. Follow v2 with Lexend in place of Outfit unless told otherwise.
 - Stitch output is HTML/CSS design, not React Native. Translate it to RN components (no CSS Grid, `box-shadow` or `clamp()`) and reuse `themed-text` / `themed-view` instead of copying markup.
 
 ## Skills

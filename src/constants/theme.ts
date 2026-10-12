@@ -1,6 +1,6 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Clinic Warmth v2 tokens. Light values come from the Stitch design system;
+ * Stitch has no dark theme, so dark values are derived from its inverse-* tokens.
  */
 
 import '@/global.css';
@@ -9,47 +9,54 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#001B3C',
+    background: '#F4FAF9',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E0F2EF',
+    textSecondary: '#3D4947',
+    surface: '#FFFFFF',
+    primary: '#00685D',
+    onPrimary: '#FFFFFF',
+    outline: '#6D7A77',
+    border: 'rgba(42,157,143,0.12)',
+    error: '#BA1A1A',
+    placeholder: '#6C757D',
+    authHeader: '#00685D',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#ECF1FF',
+    background: '#0B213F',
+    backgroundElement: '#183153',
+    backgroundSelected: '#22406B',
+    textSecondary: '#BCC9C6',
+    surface: '#183153',
+    primary: '#6FD8C8',
+    onPrimary: '#00201C',
+    outline: '#879391',
+    border: 'rgba(111,216,200,0.16)',
+    error: '#FFB4AB',
+    placeholder: '#8F9B99',
+    authHeader: '#005048',
   },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+/**
+ * Lexend only. The Stitch design system names Outfit, but Outfit has no Vietnamese glyphs.
+ * Pick the weight with the family, never with `fontWeight`.
+ */
+export const Fonts = {
+  regular: 'Lexend_400Regular',
+  medium: 'Lexend_500Medium',
+  bold: 'Lexend_700Bold',
+} as const;
+
+export const Radius = {
+  input: 8,
+  button: 12,
+  card: 16,
+} as const;
 
 export const Spacing = {
   half: 2,
