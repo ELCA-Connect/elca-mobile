@@ -26,3 +26,33 @@ export type AppUser = {
 };
 
 export const getMe = () => api<AppUser>('/api/v1/users/me');
+
+export type ElderRole = 'OWNER' | 'EDITOR' | 'VIEWER';
+
+// The fields of ElderProfileResponse the app reads so far.
+export type ElderProfile = {
+  id: string;
+  fullName: string;
+  /** YYYY-MM-DD */
+  dateOfBirth: string | null;
+  status: 'ACTIVE' | 'ARCHIVED';
+  currentUserRole: ElderRole;
+};
+
+// ElderProfileMemberResponse.
+export type ElderMember = {
+  id: string;
+  appUserId: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  relationshipType: string | null;
+  memberRole: ElderRole;
+  status: 'ACTIVE' | 'REVOKED';
+};
+
+/** Every profile the user can open, as owner, editor or viewer. */
+export const getElderProfiles = () => api<ElderProfile[]>('/api/v1/elder-profiles');
+
+export const getElderMembers = (elderProfileId: string) =>
+  api<ElderMember[]>(`/api/v1/elder-profiles/${elderProfileId}/members`);

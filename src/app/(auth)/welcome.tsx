@@ -15,7 +15,7 @@ import { Fonts, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { signIn, type SignInMode } from '@/services/session';
-import { ApiError } from '@/utils/api-request';
+import { errorMessage } from '@/utils/api-request';
 
 // The only signed-out screen. No fields here on purpose: passwords are typed on Keycloak's page
 // in the system browser, never in the app
@@ -42,9 +42,7 @@ export default function WelcomeScreen() {
       if (result.ok) return;
       setError(result.message);
     } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : 'Không kết nối được. Vui lòng thử lại.',
-      );
+      setError(errorMessage(caught));
     }
     setPending(undefined);
   }

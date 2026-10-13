@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Fonts, Spacing } from '@/constants/theme';
+import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type EmptyStateProps = {
@@ -23,7 +23,7 @@ export function EmptyState({ icon, title, message }: EmptyStateProps) {
       <View style={[styles.badge, { backgroundColor: theme.backgroundSelected }]}>
         <Icon name={icon} size={40} color={theme.primary} />
       </View>
-      <ThemedText accessibilityRole="header" style={styles.title}>
+      <ThemedText type="subheading" accessibilityRole="header" style={styles.title}>
         {title}
       </ThemedText>
       <ThemedText type="body" themeColor="textSecondary" style={styles.message}>
@@ -49,9 +49,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.four,
   },
   title: {
-    fontFamily: Fonts.bold,
-    fontSize: 20,
-    lineHeight: 26,
     textAlign: 'center',
     marginBottom: Spacing.two,
   },

@@ -14,6 +14,8 @@ export type ThemedTextProps = TextProps & {
     | 'linkPrimary'
     | 'code'
     | 'heading'
+    | 'subheading'
+    | 'overline'
     | 'body'
     | 'label'
     | 'caption';
@@ -71,6 +73,19 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
     fontSize: 28,
     lineHeight: 34,
+  },
+  subheading: {
+    fontFamily: Fonts.bold,
+    fontSize: 20,
+    lineHeight: 26,
+  },
+  // Label above a group of rows.
+  overline: {
+    fontFamily: Fonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
   },
   body: {
     fontFamily: Fonts.regular,

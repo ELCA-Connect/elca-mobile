@@ -12,7 +12,7 @@ AGENTS.md holds the Expo rules, the command list (`expo install`, `expo lint`, `
 - `npm run web | ios | android` start the dev server for one platform. `npm start` shows all targets.
 - There is **no test runner configured**. Jest is not installed, so there is no single-test command until it is added.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Do not run it casually.
-- `npm run check:api` runs the API request checks (`scripts/check-api-request.mjs`). It is a plain Node script that imports the `.ts` source directly, so it needs Node 22.18 or later (24 is what the repo is developed on). There is no test runner.
+- `npm run check:api` runs the API request checks (`scripts/check-api-request.mjs`) and `npm run check:format` runs the name and age helpers' checks (`scripts/check-format.mjs`). They are plain Node scripts that import the `.ts` source directly, so they need Node 22.18 or later (24 is what the repo is developed on). There is no test runner.
 - Config comes from `.env` (not committed; copy `.env.example`). The four `EXPO_PUBLIC_*` values are read in `src/constants/env.ts`. They are inlined into the bundle, so never put a secret there.
 
 ## Git workflow
