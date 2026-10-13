@@ -36,6 +36,7 @@ export function TextField({
   helper,
   secure = false,
   readOnly = false,
+  multiline = false,
   ref,
   style,
   onFocus,
@@ -89,8 +90,14 @@ export function TextField({
           aria-invalid={Boolean(error)}
           placeholderTextColor={theme.placeholder}
           readOnly={readOnly}
+          multiline={multiline}
           secureTextEntry={hidden}
-          style={[styles.input, { color: readOnly ? theme.textSecondary : theme.text }, style]}
+          style={[
+            styles.input,
+            multiline && styles.multiline,
+            { color: readOnly ? theme.textSecondary : theme.text },
+            style,
+          ]}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);
@@ -152,6 +159,10 @@ const styles = StyleSheet.create({
     // the style is a non-auto one.
     outlineStyle: 'solid',
     outlineWidth: 0,
+  },
+  multiline: {
+    minHeight: 96,
+    textAlignVertical: 'top',
   },
   toggle: {
     width: 44,

@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +11,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { getMe, updateMe, type AppUser } from '@/services/api';
 import { ApiError, errorMessage } from '@/utils/api-request';
+import { leave } from '@/utils/navigation';
 import {
   PROFILE_FIELDS,
   profileChanges,
@@ -50,12 +50,6 @@ export default function EditProfileScreen() {
       )}
     </ThemedView>
   );
-}
-
-function leave() {
-  // On web the screen can be opened directly, with nothing to go back to.
-  if (router.canGoBack()) router.back();
-  else router.replace('/profile');
 }
 
 function Form({ user }: { user: AppUser }) {

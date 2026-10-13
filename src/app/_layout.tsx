@@ -44,6 +44,15 @@ export default function RootLayout() {
     },
   };
 
+  const formHeader = {
+    headerShown: true,
+    // Not shown next to the arrow, but it is what a screen reader calls the back button.
+    headerBackTitle: 'Hồ sơ',
+    headerBackButtonDisplayMode: 'minimal',
+    headerTintColor: colors.text,
+    headerTitleStyle: { fontFamily: Fonts.bold },
+  } as const;
+
   return (
     <ThemeProvider value={theme}>
       <Stack screenOptions={{ headerShown: false }}>
@@ -53,17 +62,12 @@ export default function RootLayout() {
         <Stack.Protected guard={signedIn === true}>
           <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
           {/* Pushed over the tabs, with the stack's own header for the title and the way back. */}
+          <Stack.Screen name="edit-profile" options={{ ...formHeader, title: 'Thông tin cá nhân' }} />
+          <Stack.Screen name="elder/new" options={{ ...formHeader, title: 'Thêm người thân' }} />
+          <Stack.Screen name="elder/[id]/edit" options={{ ...formHeader, title: 'Sửa hồ sơ' }} />
           <Stack.Screen
-            name="edit-profile"
-            options={{
-              headerShown: true,
-              title: 'Thông tin cá nhân',
-              // Not shown next to the arrow, but it is what a screen reader calls the back button.
-              headerBackTitle: 'Hồ sơ',
-              headerBackButtonDisplayMode: 'minimal',
-              headerTintColor: colors.text,
-              headerTitleStyle: { fontFamily: Fonts.bold },
-            }}
+            name="elder/[id]/invite"
+            options={{ ...formHeader, title: 'Mời người cùng theo dõi' }}
           />
         </Stack.Protected>
       </Stack>

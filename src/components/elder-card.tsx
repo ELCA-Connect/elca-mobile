@@ -1,13 +1,15 @@
+import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { Button } from '@/components/button';
 import { ErrorNotice } from '@/components/error-notice';
 import { Icon } from '@/components/icon';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   getElderMembers,
@@ -36,18 +38,23 @@ type ElderCardProps = {
 /** One elder profile and, when open, the people who share access to it. */
 export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps) {
   const theme = useTheme();
+  const focused = useIsFocused();
   const [members, setMembers] = useState<ElderMember[]>();
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
 
-  // Loaded the first time the card opens, then kept.
+  // Read when the card opens and again when the screen comes back into view, so a member invited
+  // on another screen shows up. The list already on screen stays until the new one arrives.
   useEffect(() => {
-    if (!expanded || members) return;
+    if (!expanded || !focused) return;
     getElderMembers(elder.id).then(
-      (list) => setMembers(list.filter((member) => member.status === 'ACTIVE')),
+      (list) => {
+        setMembers(list.filter((member) => member.status === 'ACTIVE'));
+        setError(undefined);
+      },
       (caught: unknown) => setError(errorMessage(caught)),
     );
-  }, [expanded, members, elder.id, attempt]);
+  }, [expanded, focused, elder.id, attempt]);
 
   function retry() {
     setError(undefined);
@@ -63,7 +70,7 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
     <View style={styles.header}>
       <Avatar name={elder.fullName} size={48} />
       <View style={styles.text}>
-        <ThemedText style={styles.name}>{elder.fullName}</ThemedText>
+        <ThemedText type="cardTitle">{elder.fullName}</ThemedText>
         <ThemedText type="caption" themeColor="textSecondary">
           {details}
         </ThemedText>
@@ -119,6 +126,29 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
               <MemberSkeleton />
               <MemberSkeleton />
             </View>
+          )}
+
+          {/* Only the owner may share the profile; the owner and editors may change it. */}
+          {elder.currentUserRole === 'OWNER' ? (
+            <Button
+              variant="outline"
+              label="Mời người cùng theo dõi"
+              onPress={() =>
+                router.push({ pathname: '/elder/[id]/invite', params: { id: elder.id } })
+              }
+            />
+          ) : null}
+          {elder.currentUserRole === 'VIEWER' ? null : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/elder/[id]/edit', params: { id: elder.id } })}
+              style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+              <Icon name="edit" size={24} color={theme.primary} />
+              <ThemedText type="label" style={styles.text}>
+                Sửa hồ sơ
+              </ThemedText>
+              <Icon name="chevron-right" size={24} color={theme.textSecondary} />
+            </Pressable>
           )}
         </View>
       ) : null}
@@ -195,11 +225,6 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
   },
-  name: {
-    fontFamily: Fonts.bold,
-    fontSize: 18,
-    lineHeight: 24,
-  },
   flipped: {
     transform: [{ rotate: '180deg' }],
   },
@@ -209,12 +234,18 @@ const styles = StyleSheet.create({
   group: {
     borderTopWidth: 1,
     padding: Spacing.three,
+    gap: Spacing.one,
+  },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+    minHeight: 48,
   },
   groupHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    marginBottom: Spacing.one,
   },
   member: {
     flexDirection: 'row',

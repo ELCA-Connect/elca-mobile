@@ -8,6 +8,7 @@ export type ThemedTextProps = TextProps & {
     | 'default'
     | 'heading'
     | 'subheading'
+    | 'cardTitle'
     | 'overline'
     | 'body'
     | 'label'
@@ -38,6 +39,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
     fontSize: 20,
     lineHeight: 26,
+  },
+  cardTitle: {
+    fontFamily: Fonts.bold,
+    fontSize: 18,
+    lineHeight: 24,
   },
   // Label above a group of rows.
   overline: {

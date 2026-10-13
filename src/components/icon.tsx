@@ -21,6 +21,8 @@ const symbols = {
   'monitor-heart': { ios: 'waveform.path.ecg', android: 'monitor_heart', web: 'monitor_heart' },
   'expand-more': { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
   'chevron-right': { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  check: { ios: 'checkmark', android: 'check', web: 'check' },
+  edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   group: { ios: 'person.2', android: 'group', web: 'group' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 

@@ -113,6 +113,12 @@ export default function ProfileScreen() {
                 </ThemedText>
               </ThemedView>
             ) : null}
+            {/* The screen's main action while the list is empty, a quieter one after that. */}
+            <Button
+              variant={data.elders.length === 0 ? 'primary' : 'outline'}
+              label="Thêm người thân"
+              onPress={() => router.push('/elder/new')}
+            />
           </>
         ) : null}
 
