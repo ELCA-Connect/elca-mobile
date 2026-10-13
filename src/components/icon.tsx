@@ -10,6 +10,15 @@ const symbols = {
   visibility: { ios: 'eye', android: 'visibility', web: 'visibility' },
   'visibility-off': { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
   'arrow-forward': { ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' },
+  home: { ios: 'house', android: 'home', web: 'home' },
+  'calendar-month': { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
+  'health-and-safety': {
+    ios: 'stethoscope',
+    android: 'health_and_safety',
+    web: 'health_and_safety',
+  },
+  assessment: { ios: 'chart.bar', android: 'assessment', web: 'assessment' },
+  'monitor-heart': { ios: 'waveform.path.ecg', android: 'monitor_heart', web: 'monitor_heart' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof symbols;
