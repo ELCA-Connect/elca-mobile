@@ -6,68 +6,28 @@ import { useTheme } from '@/hooks/use-theme';
 export type ThemedTextProps = TextProps & {
   type?:
     | 'default'
-    | 'title'
-    | 'small'
-    | 'smallBold'
-    | 'subtitle'
-    | 'link'
-    | 'linkPrimary'
-    | 'code'
     | 'heading'
     | 'subheading'
     | 'overline'
     | 'body'
     | 'label'
-    | 'caption';
+    | 'button'
+    | 'caption'
+    | 'micro';
   themeColor?: ThemeColor;
 };
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
-  const color = theme[themeColor ?? (type === 'linkPrimary' ? 'primary' : 'text')];
 
-  return <Text style={[{ color }, styles[type], style]} {...rest} />;
+  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
-  small: {
-    fontFamily: Fonts.medium,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  smallBold: {
-    fontFamily: Fonts.bold,
-    fontSize: 14,
-    lineHeight: 20,
-  },
   default: {
     fontFamily: Fonts.medium,
     fontSize: 16,
     lineHeight: 24,
-  },
-  title: {
-    fontFamily: Fonts.bold,
-    fontSize: 48,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontFamily: Fonts.bold,
-    fontSize: 32,
-    lineHeight: 44,
-  },
-  link: {
-    fontFamily: Fonts.regular,
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    fontFamily: Fonts.regular,
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  code: {
-    fontFamily: Fonts.medium,
-    fontSize: 12,
   },
   heading: {
     fontFamily: Fonts.bold,
@@ -97,9 +57,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
   },
+  button: {
+    fontFamily: Fonts.medium,
+    fontSize: 17,
+    lineHeight: 22,
+    textAlign: 'center',
+  },
   caption: {
     fontFamily: Fonts.regular,
     fontSize: 14,
     lineHeight: 20,
+  },
+  // Tags and tab labels.
+  micro: {
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+    lineHeight: 16,
   },
 });

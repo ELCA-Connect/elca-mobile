@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 // Keep the list in step with app-tabs.tsx.
@@ -53,7 +53,9 @@ function TabButton({
       <View style={[styles.pill, isFocused && { backgroundColor: theme.backgroundSelected }]}>
         <Icon name={icon} size={24} color={color} />
       </View>
-      <ThemedText style={[styles.label, { color }]}>{children}</ThemedText>
+      <ThemedText type="micro" style={{ color }}>
+        {children}
+      </ThemedText>
     </Pressable>
   );
 }
@@ -82,10 +84,5 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  label: {
-    fontFamily: Fonts.medium,
-    fontSize: 12,
-    lineHeight: 16,
   },
 });

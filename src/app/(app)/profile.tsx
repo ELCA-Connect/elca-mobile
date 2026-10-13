@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    gap: 12,
+    gap: Spacing.twoHalf,
     padding: Spacing.three,
   },
   rowText: {

@@ -22,6 +22,7 @@ export const Colors = {
     error: '#BA1A1A',
     placeholder: '#6C757D',
     authHeader: '#00685D',
+    onAuthHeader: '#FFFFFF',
   },
   dark: {
     text: '#ECF1FF',
@@ -37,6 +38,7 @@ export const Colors = {
     error: '#FFB4AB',
     placeholder: '#8F9B99',
     authHeader: '#005048',
+    onAuthHeader: '#FFFFFF',
   },
 } as const;
 
@@ -62,6 +64,8 @@ export const Spacing = {
   half: 2,
   one: 4,
   two: 8,
+  // Sits between two and three: the gap inside a group of buttons or a row.
+  twoHalf: 12,
   three: 16,
   four: 24,
   five: 32,
@@ -69,4 +73,3 @@ export const Spacing = {
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;

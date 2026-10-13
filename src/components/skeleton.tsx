@@ -13,7 +13,7 @@ type SkeletonProps = {
 // ponytail: a soft pulse, not a travelling shimmer. The shimmer needs a gradient, and no gradient
 // library is installed. Swap the keyframes when one is.
 const pulse = {
-  animationName: { from: { opacity: 1 }, to: { opacity: 0.45 } },
+  animationName: { from: { opacity: 1 }, to: { opacity: 0.6 } },
   animationDuration: '900ms',
   animationTimingFunction: 'ease-in-out',
   animationIterationCount: 'infinite',

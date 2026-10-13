@@ -3,7 +3,6 @@ import Svg, { G, Path } from 'react-native-svg';
 
 import { useTheme } from '@/hooks/use-theme';
 
-const ON_HEADER = '#FFFFFF';
 const WAVE_HEIGHT = 120;
 // Tall enough for the lowest pattern item; the header clips whatever it does not show.
 const PATTERN_HEIGHT = 500;
@@ -61,7 +60,7 @@ export function AuthHeader() {
                 <Path
                   d={item.d}
                   fill="none"
-                  stroke={ON_HEADER}
+                  stroke={theme.onAuthHeader}
                   strokeOpacity={0.22}
                   strokeWidth={2 / scale}
                   strokeLinejoin="round"

@@ -152,7 +152,7 @@ function MemberRow({ member, isSelf, divided }: MemberRowProps) {
                 styles.tag,
                 { backgroundColor: isSelf ? theme.primary : theme.backgroundSelected },
               ]}>
-              <ThemedText style={[styles.tagText, { color: isSelf ? theme.onPrimary : theme.text }]}>
+              <ThemedText type="micro" themeColor={isSelf ? 'onPrimary' : 'text'}>
                 {tag}
               </ThemedText>
             </View>
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: Spacing.twoHalf,
     padding: Spacing.three,
     minHeight: 80,
   },
@@ -219,8 +219,8 @@ const styles = StyleSheet.create({
   member: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
+    gap: Spacing.twoHalf,
+    paddingVertical: Spacing.twoHalf,
   },
   memberName: {
     flexDirection: 'row',
@@ -236,11 +236,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.half,
     borderRadius: Radius.input,
-  },
-  tagText: {
-    fontFamily: Fonts.medium,
-    fontSize: 12,
-    lineHeight: 16,
   },
   skeletonText: {
     flex: 1,

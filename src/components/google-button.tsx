@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Radius } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 // Colours are fixed by Google's sign-in branding guidelines, not by the ELCA theme.
@@ -50,7 +50,7 @@ export function GoogleButton({ onPress, loading = false, disabled = false }: Goo
         },
       ]}>
       <Image source={colors.logo} style={styles.logo} />
-      <ThemedText style={[styles.label, { color: colors.text }]}>
+      <ThemedText type="button" style={[styles.label, { color: colors.text }]}>
         {loading ? 'Đang đăng nhập…' : 'Tiếp tục với Google'}
       </ThemedText>
     </Pressable>
@@ -60,8 +60,8 @@ export function GoogleButton({ onPress, loading = false, disabled = false }: Goo
 const styles = StyleSheet.create({
   button: {
     minHeight: 52,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: Spacing.twoHalf,
+    paddingHorizontal: Spacing.three,
     borderRadius: Radius.button,
     borderWidth: 1,
     flexDirection: 'row',
@@ -75,9 +75,5 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    fontFamily: Fonts.medium,
-    fontSize: 17,
-    lineHeight: 22,
-    textAlign: 'center',
   },
 });

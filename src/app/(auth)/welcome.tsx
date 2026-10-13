@@ -11,7 +11,7 @@ import { Enter } from '@/components/enter';
 import { GoogleButton } from '@/components/google-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { signIn, type SignInMode } from '@/services/session';
@@ -67,9 +67,11 @@ export default function WelcomeScreen() {
                 contentFit="contain"
                 style={styles.mark}
               />
-              <ThemedText style={styles.wordmark}>
+              <ThemedText type="subheading">
                 ELCA{' '}
-                <ThemedText style={[styles.wordmark, { color: theme.primary }]}>Connect</ThemedText>
+                <ThemedText type="subheading" themeColor="primary">
+                  Connect
+                </ThemedText>
               </ThemedText>
             </View>
           </Enter>
@@ -143,7 +145,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
-    gap: 12,
+    gap: Spacing.twoHalf,
   },
   logo: {
     flexDirection: 'row',
@@ -155,20 +157,15 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
   },
-  wordmark: {
-    fontFamily: Fonts.bold,
-    fontSize: 20,
-    lineHeight: 26,
-  },
   actions: {
     // 12 + the 12 gap above = the 24 between the copy and the buttons.
-    marginTop: 12,
-    gap: 12,
+    marginTop: Spacing.twoHalf,
+    gap: Spacing.twoHalf,
   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: Spacing.twoHalf,
   },
   line: {
     flex: 1,

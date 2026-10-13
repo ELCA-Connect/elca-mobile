@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Radius } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ButtonProps = {
@@ -40,7 +40,7 @@ export function Button({
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}>
-      <ThemedText style={[styles.label, { color: outline ? theme.primary : theme.onPrimary }]}>
+      <ThemedText type="button" themeColor={outline ? 'primary' : 'onPrimary'}>
         {label}
       </ThemedText>
     </Pressable>
@@ -50,18 +50,12 @@ export function Button({
 const styles = StyleSheet.create({
   button: {
     minHeight: 52,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: Spacing.twoHalf,
+    paddingHorizontal: Spacing.three,
     borderRadius: Radius.button,
     // On both variants, so they are the same height.
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  label: {
-    fontFamily: Fonts.medium,
-    fontSize: 17,
-    lineHeight: 22,
-    textAlign: 'center',
   },
 });
