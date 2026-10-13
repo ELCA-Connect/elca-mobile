@@ -48,9 +48,7 @@ export default function RootLayout() {
     <ThemeProvider value={theme}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={!signedIn}>
-          {/* No stack animation between auth screens: AuthHeader slides the wave to its new height. */}
-          <Stack.Screen name="(auth)/welcome" options={{ animation: 'none' }} />
-          <Stack.Screen name="(auth)/sign-in" options={{ animation: 'none' }} />
+          <Stack.Screen name="(auth)/welcome" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn === true}>
           <Stack.Screen name="(app)" options={{ animation: 'fade' }} />

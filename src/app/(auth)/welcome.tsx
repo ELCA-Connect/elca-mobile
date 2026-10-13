@@ -1,49 +1,65 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthHeader } from '@/components/auth-header';
+import { Button } from '@/components/button';
 import { Enter } from '@/components/enter';
-import { Icon } from '@/components/icon';
+import { GoogleButton } from '@/components/google-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
+import { signIn, type SignInMode } from '@/services/session';
+import { ApiError } from '@/utils/api-request';
 
-const MIN_HEADER = 240;
-
+// The only signed-out screen. No fields here on purpose: passwords are typed on Keycloak's page
+// in the system browser, never in the app
+// (docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, section 2.1).
 export default function WelcomeScreen() {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
   const { top, bottom } = useSafeAreaInsets();
+  // The action in flight, so its own button can say what is happening.
+  const [pending, setPending] = useState<SignInMode>();
+  const [error, setError] = useState<string>();
 
-  // The header fills whatever the content leaves free. It needs that as a number, not as flex,
-  // so it can animate to and from the fixed header heights of the other auth screens.
-  const [viewport, setViewport] = useState<number>();
-  const [content, setContent] = useState<number>();
-  const headerHeight =
-    viewport === undefined || content === undefined
-      ? undefined
-      : Math.max(MIN_HEADER, viewport - content);
+  useEffect(() => {
+    // Android and web announce through the live region below; iOS needs an explicit announcement.
+    if (error && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
+
+  async function start(mode: SignInMode) {
+    setPending(mode);
+    setError(undefined);
+    try {
+      const result = await signIn(mode);
+      // The gate unmounts this screen on success, so there is no state left to reset.
+      if (result.ok) return;
+      setError(result.message);
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError ? caught.message : 'Không kết nối được. Vui lòng thử lại.',
+      );
+    }
+    setPending(undefined);
+  }
+
+  const busy = pending !== undefined;
 
   return (
     <ThemedView style={styles.screen}>
       <StatusBar style="light" />
       {/* Keeps the status bar area teal when the header scrolls away. */}
       <View style={{ height: top, backgroundColor: theme.authHeader }} />
-      <ScrollView
-        bounces={false}
-        contentContainerStyle={styles.scroll}
-        onLayout={(event) => setViewport(event.nativeEvent.layout.height)}>
-        <AuthHeader height={headerHeight} />
+      <ScrollView bounces={false} contentContainerStyle={styles.scroll}>
+        <AuthHeader />
 
-        <View
-          onLayout={(event) => setContent(event.nativeEvent.layout.height)}
-          style={[styles.content, { paddingBottom: bottom + Spacing.three }]}>
+        <View style={[styles.content, { paddingBottom: bottom + Spacing.three }]}>
           <Enter index={0}>
             <View accessible accessibilityLabel="ELCA Connect" style={styles.logo}>
               {/* The navy part of the colour mark disappears on the dark background, so tint it there. */}
@@ -71,17 +87,47 @@ export default function WelcomeScreen() {
             </ThemedText>
           </Enter>
 
-          <Enter index={3} style={styles.startWrap}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Bắt đầu"
-              onPress={() => router.push('/sign-in')}
-              style={({ pressed }) => [styles.start, pressed && styles.pressed]}>
-              <ThemedText type="label">Bắt đầu</ThemedText>
-              <View style={[styles.circle, { backgroundColor: theme.primary }]}>
-                <Icon name="arrow-forward" size={24} color={theme.onPrimary} />
-              </View>
-            </Pressable>
+          <Enter index={3} style={styles.actions}>
+            {error ? (
+              <Animated.View entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
+                <ThemedText
+                  type="caption"
+                  themeColor="error"
+                  role="alert"
+                  accessibilityLiveRegion="polite"
+                  style={styles.centered}>
+                  {error}
+                </ThemedText>
+              </Animated.View>
+            ) : null}
+            <Button
+              label={pending === 'login' ? 'Đang đăng nhập…' : 'Đăng nhập'}
+              loading={pending === 'login'}
+              disabled={busy}
+              onPress={() => start('login')}
+            />
+            <Button
+              variant="outline"
+              label={pending === 'register' ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
+              loading={pending === 'register'}
+              disabled={busy}
+              onPress={() => start('register')}
+            />
+            <View style={styles.divider}>
+              <View style={[styles.line, { backgroundColor: theme.border }]} />
+              <ThemedText type="caption" themeColor="textSecondary">
+                hoặc
+              </ThemedText>
+              <View style={[styles.line, { backgroundColor: theme.border }]} />
+            </View>
+            <GoogleButton
+              loading={pending === 'google'}
+              disabled={busy}
+              onPress={() => start('google')}
+            />
+            <ThemedText type="caption" themeColor="textSecondary" style={styles.centered}>
+              Bạn sẽ đăng nhập trên trang bảo mật của ELCA. Ứng dụng không lưu mật khẩu.
+            </ThemedText>
           </Enter>
         </View>
       </ScrollView>
@@ -116,25 +162,21 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
   },
-  startWrap: {
-    alignSelf: 'flex-end',
-    // 20 + the 12 gap above = the 32 the spec asks for.
-    marginTop: 20,
+  actions: {
+    // 12 + the 12 gap above = the 24 between the copy and the buttons.
+    marginTop: 12,
+    gap: 12,
   },
-  start: {
+  divider: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 56,
   },
-  circle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
+  line: {
+    flex: 1,
+    height: 1,
   },
-  pressed: {
-    transform: [{ scale: 0.98 }],
+  centered: {
+    textAlign: 'center',
   },
 });

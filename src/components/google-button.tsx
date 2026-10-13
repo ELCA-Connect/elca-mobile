@@ -24,29 +24,35 @@ const palette = {
 
 type GoogleButtonProps = {
   onPress: () => void;
+  /** Locks the button at full strength and swaps the label. */
+  loading?: boolean;
+  /** Locks and dims the button, e.g. while another action is in flight. */
   disabled?: boolean;
 };
 
-export function GoogleButton({ onPress, disabled = false }: GoogleButtonProps) {
+export function GoogleButton({ onPress, loading = false, disabled = false }: GoogleButtonProps) {
   const colors = palette[useColorScheme() === 'dark' ? 'dark' : 'light'];
+  const locked = loading || disabled;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: locked, busy: loading }}
+      disabled={locked}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         {
           backgroundColor: colors.fill,
           borderColor: colors.stroke,
-          opacity: disabled ? 0.85 : 1,
+          opacity: disabled && !loading ? 0.45 : pressed ? 0.85 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}>
       <Image source={colors.logo} style={styles.logo} />
-      <ThemedText style={[styles.label, { color: colors.text }]}>Tiếp tục với Google</ThemedText>
+      <ThemedText style={[styles.label, { color: colors.text }]}>
+        {loading ? 'Đang đăng nhập…' : 'Tiếp tục với Google'}
+      </ThemedText>
     </Pressable>
   );
 }
