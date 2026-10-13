@@ -9,7 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { useSignedIn } from '@/hooks/use-session';
 import { restore } from '@/services/session';
 
@@ -52,6 +52,19 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={signedIn === true}>
           <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
+          {/* Pushed over the tabs, with the stack's own header for the title and the way back. */}
+          <Stack.Screen
+            name="edit-profile"
+            options={{
+              headerShown: true,
+              title: 'Thông tin cá nhân',
+              // Not shown next to the arrow, but it is what a screen reader calls the back button.
+              headerBackTitle: 'Hồ sơ',
+              headerBackButtonDisplayMode: 'minimal',
+              headerTintColor: colors.text,
+              headerTitleStyle: { fontFamily: Fonts.bold },
+            }}
+          />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

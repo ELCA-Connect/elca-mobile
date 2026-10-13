@@ -1,5 +1,6 @@
+import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -23,19 +24,25 @@ import { displayName } from '@/utils/format';
 export default function ProfileScreen() {
   const theme = useTheme();
   const { top } = useSafeAreaInsets();
+  const focused = useIsFocused();
   const [data, setData] = useState<{ user: AppUser; elders: ElderProfile[] }>();
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   // undefined: nothing chosen yet, so the first profile is open. null: all closed.
   const [openId, setOpenId] = useState<string | null>();
 
+  // Read again every time the screen comes back into view, so an edit made on another screen
+  // shows up. What is already on screen stays there while the new answer is on its way.
   useEffect(() => {
+    if (!focused) return;
     Promise.all([getMe(), getElderProfiles()]).then(
-      ([user, elders]) =>
-        setData({ user, elders: elders.filter((elder) => elder.status === 'ACTIVE') }),
+      ([user, elders]) => {
+        setData({ user, elders: elders.filter((elder) => elder.status === 'ACTIVE') });
+        setError(undefined);
+      },
       (caught: unknown) => setError(errorMessage(caught)),
     );
-  }, [attempt]);
+  }, [focused, attempt]);
 
   function retry() {
     setError(undefined);
@@ -53,11 +60,28 @@ export default function ProfileScreen() {
           Hồ sơ cá nhân
         </ThemedText>
 
-        {error ? <ErrorNotice message={error} onRetry={retry} /> : null}
-        {!error && !data ? <Loading /> : null}
-        {!error && data ? (
+        {/* A failed refresh keeps showing what was loaded before. */}
+        {!data && error ? <ErrorNotice message={error} onRetry={retry} /> : null}
+        {!data && !error ? <Loading /> : null}
+        {data ? (
           <>
             <Identity user={data.user} />
+
+            <ThemedText type="overline" themeColor="textSecondary" accessibilityRole="header">
+              Tài khoản
+            </ThemedText>
+            <ThemedView type="surface" style={[styles.list, { borderColor: theme.border }]}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/edit-profile')}
+                style={({ pressed }) => [styles.listRow, pressed && styles.pressed]}>
+                <Icon name="person" size={24} color={theme.primary} />
+                <ThemedText type="label" style={styles.rowText}>
+                  Thông tin cá nhân
+                </ThemedText>
+                <Icon name="chevron-right" size={24} color={theme.textSecondary} />
+              </Pressable>
+            </ThemedView>
 
             <ThemedText type="overline" themeColor="textSecondary" accessibilityRole="header">
               Người thân được chăm sóc
@@ -157,6 +181,21 @@ const styles = StyleSheet.create({
   },
   centered: {
     textAlign: 'center',
+  },
+  list: {
+    borderRadius: Radius.card,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+    paddingHorizontal: Spacing.three,
+    minHeight: 56,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   card: {
     alignItems: 'center',

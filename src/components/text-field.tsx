@@ -12,12 +12,12 @@ import Animated, {
 
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Fonts, Radius } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type TextFieldProps = TextInputProps & {
   label: string;
-  icon: IconName;
+  icon?: IconName;
   error?: string;
   helper?: string;
   /** Password field: hides the text and adds a show/hide toggle. */
@@ -28,12 +28,14 @@ export type TextFieldProps = TextInputProps & {
 // Inner padding shrinks as the border grows so the content does not shift on focus.
 const INSET = 15;
 
+/** Pass `readOnly` for a value the user can read and copy but not change: it gets a lock. */
 export function TextField({
   label,
   icon,
   error,
   helper,
   secure = false,
+  readOnly = false,
   ref,
   style,
   onFocus,
@@ -45,7 +47,8 @@ export function TextField({
   const [hidden, setHidden] = useState(secure);
 
   const borderColor = error ? theme.error : focused ? theme.primary : theme.outline;
-  const borderWidth = error || focused ? 2 : 1;
+  // A read-only box is a tinted block with no border, so it does not look like a place to type.
+  const borderWidth = readOnly ? 0 : error || focused ? 2 : 1;
   const message = error || helper;
 
   // Shakes once when an error appears. Skipped under "reduce motion".
@@ -71,7 +74,7 @@ export function TextField({
         style={[
           styles.box,
           {
-            backgroundColor: theme.surface,
+            backgroundColor: readOnly ? theme.backgroundSelected : theme.surface,
             borderColor,
             borderWidth,
             paddingLeft: INSET - borderWidth,
@@ -79,14 +82,15 @@ export function TextField({
           },
           shakeStyle,
         ]}>
-        <Icon name={icon} color={theme.textSecondary} />
+        {icon ? <Icon name={icon} color={theme.textSecondary} /> : null}
         <TextInput
           ref={ref}
           accessibilityLabel={error ? `${label}. ${error}` : label}
           aria-invalid={Boolean(error)}
           placeholderTextColor={theme.placeholder}
+          readOnly={readOnly}
           secureTextEntry={hidden}
-          style={[styles.input, { color: theme.text }, style]}
+          style={[styles.input, { color: readOnly ? theme.textSecondary : theme.text }, style]}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);
@@ -97,6 +101,7 @@ export function TextField({
           }}
           {...rest}
         />
+        {readOnly ? <Icon name="lock" color={theme.textSecondary} /> : null}
         {secure ? (
           <Pressable
             accessibilityRole="button"
@@ -139,7 +144,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     alignSelf: 'stretch',
-    paddingVertical: 12,
+    paddingVertical: Spacing.twoHalf,
     fontFamily: Fonts.regular,
     fontSize: 16,
     // The box border already shows focus; hide the browser's own outline on web.

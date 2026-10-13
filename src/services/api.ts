@@ -27,6 +27,16 @@ export type AppUser = {
 
 export const getMe = () => api<AppUser>('/api/v1/users/me');
 
+/** UpdateProfileRequest: send only the fields that change. Email and password belong to Keycloak. */
+export const updateMe = (
+  changes: Partial<Record<'firstName' | 'lastName' | 'phoneNumber', string>>,
+) =>
+  api<AppUser>('/api/v1/users/me', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  });
+
 export type ElderRole = 'OWNER' | 'EDITOR' | 'VIEWER';
 
 // The fields of ElderProfileResponse the app reads so far.

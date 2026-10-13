@@ -20,6 +20,7 @@ const symbols = {
   assessment: { ios: 'chart.bar', android: 'assessment', web: 'assessment' },
   'monitor-heart': { ios: 'waveform.path.ecg', android: 'monitor_heart', web: 'monitor_heart' },
   'expand-more': { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
+  'chevron-right': { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   group: { ios: 'person.2', android: 'group', web: 'group' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
