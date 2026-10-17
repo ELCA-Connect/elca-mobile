@@ -9,7 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { useSignedIn } from '@/hooks/use-session';
 import { restore } from '@/services/session';
 
@@ -44,16 +44,31 @@ export default function RootLayout() {
     },
   };
 
+  const formHeader = {
+    headerShown: true,
+    // Not shown next to the arrow, but it is what a screen reader calls the back button.
+    headerBackTitle: 'Hồ sơ',
+    headerBackButtonDisplayMode: 'minimal',
+    headerTintColor: colors.text,
+    headerTitleStyle: { fontFamily: Fonts.bold },
+  } as const;
+
   return (
     <ThemeProvider value={theme}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={!signedIn}>
-          {/* No stack animation between auth screens: AuthHeader slides the wave to its new height. */}
-          <Stack.Screen name="(auth)/welcome" options={{ animation: 'none' }} />
-          <Stack.Screen name="(auth)/sign-in" options={{ animation: 'none' }} />
+          <Stack.Screen name="(auth)/welcome" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn === true}>
           <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
+          {/* Pushed over the tabs, with the stack's own header for the title and the way back. */}
+          <Stack.Screen name="edit-profile" options={{ ...formHeader, title: 'Thông tin cá nhân' }} />
+          <Stack.Screen name="elder/new" options={{ ...formHeader, title: 'Thêm người thân' }} />
+          <Stack.Screen name="elder/[id]/edit" options={{ ...formHeader, title: 'Sửa hồ sơ' }} />
+          <Stack.Screen
+            name="elder/[id]/invite"
+            options={{ ...formHeader, title: 'Mời người cùng theo dõi' }}
+          />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

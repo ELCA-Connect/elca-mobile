@@ -45,7 +45,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "check:api": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-api-request.mjs"
+    "check:api": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-api-request.mjs",
+    "check:format": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-format.mjs",
+    "check:profile-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-profile-form.mjs",
+    "check:elder-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-elder-form.mjs"
   },
   "private": true
 }

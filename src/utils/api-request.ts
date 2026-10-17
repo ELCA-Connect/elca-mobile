@@ -51,6 +51,11 @@ export class ApiError extends Error {
   }
 }
 
+/** The text to show for a failed call: ApiError's own message, or a fallback for a network failure. */
+export function errorMessage(error: unknown) {
+  return error instanceof ApiError ? error.message : 'Không kết nối được. Vui lòng thử lại.';
+}
+
 /** Returns `data` from the `{ success, code, message, data, errors, traceId }` envelope, or throws ApiError. */
 export async function unwrap<T>(response: Response): Promise<T> {
   // An error page from a proxy is not JSON, but its status is still usable.
