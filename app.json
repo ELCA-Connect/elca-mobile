@@ -35,6 +35,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9ac21a02-6cea-466e-bd29-0ef665fbc2a3"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.elca.connect",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     }
   }
 }
