@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hồ sơ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00685D}a:hover{color:#004E46}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1500px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C">
+
+  <header style="display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 8px 0 16px; flex: none; background: #FFFFFF; border-bottom: 1px solid rgba(42,157,143,0.12)">
+    <h1 style="flex: 1; margin: 0; font-weight: 700; font-size: 20px; line-height: 26px">Hồ sơ cá nhân</h1>
+    <a href="Notifications.dc.html" aria-label="Thông báo, 3 chưa đọc" style="position: relative; width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: #00685D">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      <span aria-hidden="true" style="position: absolute; top: 8px; right: 6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #00685D; border: 2px solid #FFFFFF; color: #FFFFFF; font-weight: 700; font-size: 11px; line-height: 14px; text-align: center">3</span>
+    </a>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 24px 16px">
+
+    <section style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0">
+      <div aria-hidden="true" style="width: 88px; height: 88px; border-radius: 44px; background: #E0F2EF; border: 3px solid #FFFFFF; box-shadow: 0 8px 24px rgba(29,53,87,0.08); display: flex; align-items: center; justify-content: center; color: #00685D; font-weight: 700; font-size: 32px">NN</div>
+      <div style="font-weight: 700; font-size: 28px; line-height: 34px; text-align: center">Nguyễn Văn Nam</div>
+      <div style="font-weight: 400; font-size: 16px; line-height: 26px; color: #3D4947">nam.nguyen@email.com</div>
+    </section>
+
+    <h2 style="margin: 0; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.5px; text-transform: uppercase; color: #3D4947">Tài khoản</h2>
+    <div style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; overflow: hidden">
+      <a href="EditProfile.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 56px; text-decoration: none; color: #001B3C">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+        <span style="flex: 1; font-weight: 500; font-size: 16px; line-height: 22px">Thông tin cá nhân</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+      </a>
+      <a href="NotificationDevices.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 56px; border-top: 1px solid rgba(42,157,143,0.12); text-decoration: none; color: #001B3C">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
+        <span style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-weight: 500; font-size: 16px; line-height: 22px">Thông báo &amp; thiết bị</span>
+          <span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">2 thiết bị đang nhận thông báo</span>
+        </span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+      </a>
+    </div>
+
+    <h2 style="margin: 0; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.5px; text-transform: uppercase; color: #3D4947">Người thân được chăm sóc</h2>
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; overflow: hidden">
+      <button type="button" aria-expanded="true" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; min-height: 80px; box-sizing: border-box; background: transparent; border: 0; text-align: left; color: #001B3C; cursor: pointer">
+        <span aria-hidden="true" style="width: 48px; height: 48px; flex: none; border-radius: 24px; background: #E0F2EF; display: flex; align-items: center; justify-content: center; color: #00685D; font-weight: 700; font-size: 17px">LL</span>
+        <span style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-weight: 700; font-size: 18px; line-height: 24px">Lê Thị Lan</span>
+          <span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">68 tuổi · Chủ hồ sơ</span>
+        </span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+      </button>
+
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-top: 1px solid rgba(42,157,143,0.12)">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <h3 style="margin: 0; flex: 1; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.5px; text-transform: uppercase; color: #3D4947">Nhóm chăm sóc &amp; theo dõi</h3>
+          <span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">3 người</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0">
+          <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: #E0F2EF; display: flex; align-items: center; justify-content: center; color: #00685D; font-weight: 700; font-size: 14px">NN</span>
+          <div style="flex: 1; display: flex; flex-direction: column">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; row-gap: 2px">
+              <span style="font-weight: 500; font-size: 16px; line-height: 22px">Nguyễn Văn Nam</span>
+              <span style="padding: 2px 8px; border-radius: 8px; background: #00685D; color: #FFFFFF; font-weight: 500; font-size: 12px; line-height: 16px">Bạn</span>
+            </div>
+            <span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Chủ hồ sơ</span>
+          </div>
+        </div>
+        <a href="MemberEdit.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(42,157,143,0.12); text-decoration: none; color: #001B3C">
+          <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: #E0F2EF; display: flex; align-items: center; justify-content: center; color: #00685D; font-weight: 700; font-size: 14px">NM</span>
+          <div style="flex: 1; display: flex; flex-direction: column">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; row-gap: 2px">
+              <span style="font-weight: 500; font-size: 16px; line-height: 22px">Nguyễn Thị Mai</span>
+              <span style="padding: 2px 8px; border-radius: 8px; background: #E0F2EF; color: #001B3C; font-weight: 500; font-size: 12px; line-height: 16px">Con gái</span>
+            </div>
+            <span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Được chỉnh sửa</span>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D7A77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        </a>
+        <a href="MemberEdit.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(42,157,143,0.12); text-decoration: none; color: #001B3C">
+          <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: #E0F2EF; display: flex; align-items: center; justify-content: center; color: #00685D; font-weight: 700; font-size: 14px">TA</span>
+          <div style="flex: 1; display: flex; flex-direction: column">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; row-gap: 2px">
+              <span style="font-weight: 500; font-size: 16px; line-height: 22px">Trần Minh Anh</span>
+              <span style="padding: 2px 8px; border-radius: 8px; background: #E0F2EF; color: #001B3C; font-weight: 500; font-size: 12px; line-height: 16px">Điều dưỡng</span>
+            </div>
+            <span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Chỉ xem</span>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D7A77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        </a>
+
+        <a href="Invite.dc.html" style="margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; border: 1px solid #00685D; color: #00685D; font-weight: 500; font-size: 17px; line-height: 22px; text-decoration: none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"></circle><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"></path><path d="M19 8v6M22 11h-6"></path></svg>
+          Mời người cùng theo dõi
+        </a>
+        <a href="ElderDetail.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; text-decoration: none; color: #001B3C">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+          <span style="flex: 1; font-weight: 500; font-size: 16px; line-height: 22px">Xem hồ sơ chi tiết</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        </a>
+        <a href="ElderEdit.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; text-decoration: none; color: #001B3C">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="m13.5 6.5 4 4"></path></svg>
+          <span style="flex: 1; font-weight: 500; font-size: 16px; line-height: 22px">Sửa hồ sơ</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        </a>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; overflow: hidden">
+      <button type="button" aria-expanded="false" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; min-height: 80px; box-sizing: border-box; background: transparent; border: 0; text-align: left; color: #001B3C; cursor: pointer">
+        <span aria-hidden="true" style="width: 48px; height: 48px; flex: none; border-radius: 24px; background: #E0F2EF; display: flex; align-items: center; justify-content: center; color: #00685D; font-weight: 700; font-size: 17px">NP</span>
+        <span style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-weight: 700; font-size: 18px; line-height: 24px">Nguyễn Văn Phúc</span>
+          <span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">82 tuổi · Được chỉnh sửa</span>
+        </span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </button>
+    </section>
+
+    <a href="ElderNew.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; border: 1px solid #00685D; color: #00685D; font-weight: 500; font-size: 17px; line-height: 22px; text-decoration: none">Thêm người thân</a>
+    <a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; border: 1px solid #00685D; color: #00685D; font-weight: 500; font-size: 17px; line-height: 22px; text-decoration: none">Đăng xuất</a>
+  </main>
+
+  <nav aria-label="Tab chính" style="display: flex; height: 80px; flex: none; box-sizing: border-box; padding: 12px 0 16px; background: #FFFFFF; border-top: 1px solid rgba(42,157,143,0.12)">
+    <a href="Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Trang chủ</span>
+    </a>
+    <a href="Schedule.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Lịch trình</span>
+    </a>
+    <a href="Care.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v6M9 11h6"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Chăm sóc</span>
+    </a>
+    <a href="Reports.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 17v-4M12 17V7M16 17v-7"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Báo cáo</span>
+    </a>
+    <a href="Profile.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #00685D">
+      <span style="width: 64px; height: 32px; border-radius: 16px; background: #E0F2EF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Hồ sơ</span>
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

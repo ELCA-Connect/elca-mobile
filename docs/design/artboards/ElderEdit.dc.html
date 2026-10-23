@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sửa hồ sơ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00685D}a:hover{color:#004E46}
+input,textarea,button{font-family:inherit}
+input:focus,textarea:focus{outline:none}
+input::placeholder,textarea::placeholder{color:#6C757D}
+</style>
+</helmet>
+<div style="width: 390px; height: 3220px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C">
+
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 4px; flex: none">
+    <a href="ElderDetail.dc.html" aria-label="Quay lại hồ sơ" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #001B3C">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-weight: 700; font-size: 18px; line-height: 24px">Sửa hồ sơ</h1>
+  </header>
+
+  <form style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 34px">
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <span style="font-weight: 700; font-size: 16px; line-height: 22px">Hồ sơ đã điền</span>
+        <span style="font-weight: 700; font-size: 16px; line-height: 22px; color: #00685D">19/20 mục</span>
+      </div>
+      <div role="progressbar" aria-label="Đã điền 19 trên 20 mục" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 4px; background: #E0F2EF; overflow: hidden"><div style="width: 95%; height: 100%; background: #00685D"></div></div>
+      <span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Người chăm sóc đọc hồ sơ này khi cần hỗ trợ bà.</span>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); overflow: hidden">
+      <button type="button" aria-expanded="true" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 64px; box-sizing: border-box; background: transparent; border: 0; text-align: left; color: #001B3C; cursor: pointer">
+        <span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: #E0F2EF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><circle cx="8" cy="12" r="2"></circle><path d="M13 10h5M13 14h3"></path></svg></span>
+        <span style="flex: 1; font-weight: 700; font-size: 18px; line-height: 24px">Thông tin cơ bản</span>
+        <span style="padding: 1px 8px; border-radius: 999px; background: #E7F5EE; color: #1E6B47; font-weight: 500; font-size: 12px; line-height: 16px">5/5</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 24px; padding: 16px; border-top: 1px solid rgba(42,157,143,0.12)">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="fullName" style="font-weight: 500; font-size: 16px; line-height: 22px">Họ và tên (bắt buộc)</label>
+          <div style="display: flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <input id="fullName" type="text" value="Lê Thị Lan" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="dob" style="font-weight: 500; font-size: 16px; line-height: 22px">Ngày sinh</label>
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <input id="dob" type="text" inputmode="numeric" value="12/05/1958" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+            <span style="font-weight: 500; font-size: 14px; color: #00685D">68 tuổi</span>
+          </div>
+          <p style="margin: -2px 0 0; font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Ngày/tháng/năm, ví dụ 02/03/1958.</p>
+        </div>
+        <div role="radiogroup" aria-label="Giới tính" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-weight: 500; font-size: 16px; line-height: 22px">Giới tính</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">Nam</button>
+            <button type="button" role="radio" aria-checked="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #00685D; background: #E0F2EF; color: #00685D; font-weight: 500; font-size: 16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Nữ</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">Khác</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="phone" style="font-weight: 500; font-size: 16px; line-height: 22px">Số điện thoại</label>
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <input id="phone" type="tel" value="0912345678" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="address" style="font-weight: 500; font-size: 16px; line-height: 22px">Địa chỉ</label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="address" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none">Căn hộ 402, Sunrise City, Nguyễn Hữu Thọ, Quận 7, TP.HCM</textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); overflow: hidden">
+      <button type="button" aria-expanded="true" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 64px; box-sizing: border-box; background: transparent; border: 0; text-align: left; color: #001B3C; cursor: pointer">
+        <span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: #E0F2EF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v6M9 11h6"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 18px; line-height: 24px">Sức khỏe</span><span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Không bắt buộc</span></span>
+        <span style="padding: 1px 8px; border-radius: 999px; background: #E7F5EE; color: #1E6B47; font-weight: 500; font-size: 12px; line-height: 16px">6/6</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 24px; padding: 16px; border-top: 1px solid rgba(42,157,143,0.12)">
+        <div role="radiogroup" aria-label="Nhóm máu" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-weight: 500; font-size: 16px; line-height: 22px">Nhóm máu</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">A+</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">A-</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">B+</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">B-</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">AB+</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">AB-</button>
+            <button type="button" role="radio" aria-checked="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #00685D; background: #E0F2EF; color: #00685D; font-weight: 500; font-size: 16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>O+</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">O-</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; gap: 12px">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <label for="height" style="font-weight: 500; font-size: 16px; line-height: 22px">Chiều cao (cm)</label>
+              <div style="display: flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+                <input id="height" type="text" inputmode="decimal" value="155" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+              </div>
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <label for="weight" style="font-weight: 500; font-size: 16px; line-height: 22px">Cân nặng (kg)</label>
+              <div style="display: flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+                <input id="weight" type="text" inputmode="decimal" value="52" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+              </div>
+            </div>
+          </div>
+          <span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #E7F5EE; color: #1E6B47; font-weight: 500; font-size: 12px; line-height: 16px">BMI 21,6 • Bình thường</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="chronic" style="font-weight: 500; font-size: 16px; line-height: 22px">Bệnh mạn tính</label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="chronic" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none">Tăng huyết áp, tiểu đường type 2</textarea>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="allergies" style="display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 16px; line-height: 22px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3561B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4M12 17h.01"></path></svg>
+            Dị ứng
+          </label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="allergies" placeholder="Thuốc, thức ăn hoặc thứ khác" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none">Penicillin, không dung nạp lactose</textarea>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="history" style="font-weight: 500; font-size: 16px; line-height: 22px">Tiền sử bệnh</label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="history" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none">Thay khớp gối năm 2019. Té ngã 1 lần (11/2023).</textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); overflow: hidden">
+      <button type="button" aria-expanded="true" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 64px; box-sizing: border-box; background: transparent; border: 0; text-align: left; color: #001B3C; cursor: pointer">
+        <span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: #E6EFF5; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B6485" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 18px; line-height: 24px">Sinh hoạt và chăm sóc</span><span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Không bắt buộc</span></span>
+        <span style="padding: 1px 8px; border-radius: 999px; background: #EEF1F0; color: #3D4947; font-weight: 500; font-size: 12px; line-height: 16px">5/6</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 24px; padding: 16px; border-top: 1px solid rgba(42,157,143,0.12)">
+        <div role="radiogroup" aria-label="Khả năng vận động" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-weight: 500; font-size: 16px; line-height: 22px">Khả năng vận động</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">Tự đi lại</button>
+            <button type="button" role="radio" aria-checked="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #00685D; background: #E0F2EF; color: #00685D; font-weight: 500; font-size: 16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Cần hỗ trợ</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">Dùng xe lăn</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">Nằm tại giường</button>
+          </div>
+        </div>
+        <div role="radiogroup" aria-label="Mức độ tự lập" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-weight: 500; font-size: 16px; line-height: 22px">Mức độ tự lập</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">Tự lập</button>
+            <button type="button" role="radio" aria-checked="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #00685D; background: #E0F2EF; color: #00685D; font-weight: 500; font-size: 16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Phụ thuộc một phần</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #6D7A77; background: #FFFFFF; color: #001B3C; font-weight: 500; font-size: 16px">Phụ thuộc hoàn toàn</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="diet" style="font-weight: 500; font-size: 16px; line-height: 22px">Ăn uống</label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="diet" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none">Ăn nhạt, ít đường</textarea>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="sleep" style="font-weight: 500; font-size: 16px; line-height: 22px">Giấc ngủ</label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="sleep" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none">Ngủ trưa 1 tiếng, tối ngủ lúc 21 giờ</textarea>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="care" style="font-weight: 500; font-size: 16px; line-height: 22px">Yêu cầu chăm sóc</label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="care" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none">Nhắc uống thuốc huyết áp sau bữa tối</textarea>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="behavior" style="font-weight: 500; font-size: 16px; line-height: 22px">Hành vi cần lưu ý</label>
+          <div style="display: flex; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <textarea id="behavior" style="flex: 1; min-height: 96px; border: 0; background: transparent; padding: 12px 0; font-size: 16px; line-height: 22px; color: #001B3C; resize: none"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); overflow: hidden">
+      <button type="button" aria-expanded="true" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 64px; box-sizing: border-box; background: transparent; border: 0; text-align: left; color: #001B3C; cursor: pointer">
+        <span aria-hidden="true" style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: #E0F2EF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 18px; line-height: 24px">Liên hệ khẩn cấp</span><span style="font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Không bắt buộc</span></span>
+        <span style="padding: 1px 8px; border-radius: 999px; background: #E7F5EE; color: #1E6B47; font-weight: 500; font-size: 12px; line-height: 16px">3/3</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+      </button>
+      <div style="display: flex; flex-direction: column; gap: 24px; padding: 16px; border-top: 1px solid rgba(42,157,143,0.12)">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="ecName" style="font-weight: 500; font-size: 16px; line-height: 22px">Họ và tên</label>
+          <div style="display: flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <input id="ecName" type="text" value="Nguyễn Văn Nam" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="ecPhone" style="font-weight: 500; font-size: 16px; line-height: 22px">Số điện thoại</label>
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <input id="ecPhone" type="tel" value="0901234567" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="ecRel" style="font-weight: 500; font-size: 16px; line-height: 22px">Quan hệ với người thân</label>
+          <div style="display: flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 8px; border: 1px solid #6D7A77; background: #FFFFFF">
+            <input id="ecRel" type="text" value="Con trai" placeholder="Ví dụ: Con gái" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 12px 0; font-size: 16px; color: #001B3C">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="flex-grow: 1"></div>
+    <a href="ElderDetail.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; border: 1px solid #00685D; background: #00685D; color: #FFFFFF; font-weight: 500; font-size: 17px; line-height: 22px; text-decoration: none">Lưu hồ sơ</a>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
