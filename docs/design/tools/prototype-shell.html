@@ -1,0 +1,244 @@
+<title>ELCA Mobile Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Layout: screen list on the left, one phone frame in the middle; on a phone the frame fills the screen under a slim bar. */
+:root {
+  --bg: #E8F1EF;
+  --panel: #FFFFFF;
+  --fg: #001B3C;
+  --muted: #3D4947;
+  --line: rgba(42,157,143,0.18);
+  --accent: #00685D;
+  --accent-soft: #E0F2EF;
+  --bezel: #10233D;
+  --font: 'Lexend', 'Segoe UI', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #081626; --panel: #10233D; --fg: #ECF1FF; --muted: #BCC9C6;
+    --line: rgba(111,216,200,0.18); --accent: #6FD8C8; --accent-soft: #163A4A; --bezel: #02080F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #081626; --panel: #10233D; --fg: #ECF1FF; --muted: #BCC9C6;
+  --line: rgba(111,216,200,0.18); --accent: #6FD8C8; --accent-soft: #163A4A; --bezel: #02080F;
+  color-scheme: dark;
+}
+
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); }
+.app { height: 100%; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+
+.panel { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding-block: 24px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px; }
+.brand { display: flex; flex-direction: column; gap: 4px; }
+.brand strong { font-size: 18px; line-height: 24px; }
+.brand span { font-size: 13px; line-height: 18px; color: var(--muted); }
+.now { display: flex; align-items: center; gap: 8px; }
+.back { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.back:disabled { opacity: 0.4; cursor: default; }
+.now-label { display: flex; flex-direction: column; min-width: 0; }
+.now-label small { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.now-label b { font-size: 15px; font-weight: 500; }
+.group h2 { margin: 0 0 6px; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.group a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--fg); text-decoration: none; font-size: 14px; line-height: 20px; }
+.group a:hover { background: var(--accent-soft); }
+.group a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.note { margin: 0; font-size: 12px; line-height: 18px; color: var(--muted); }
+.note a { color: var(--accent); }
+
+.stage { min-width: 0; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: hidden; }
+.phone { position: relative; width: 410px; max-width: 100%; height: min(864px, 100%); box-sizing: border-box; border: 10px solid var(--bezel); border-radius: 48px; overflow: hidden; background: #F4FAF9; box-shadow: 0 30px 60px rgba(0,27,60,0.22); }
+.viewport { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.topbar { display: none; }
+
+.toast { position: absolute; left: 16px; right: 16px; bottom: 100px; z-index: 20; padding: 12px 16px; border-radius: 12px; background: #001B3C; color: #FFFFFF; font: 500 14px/20px var(--font); text-align: center; box-shadow: 0 12px 24px rgba(0,27,60,0.3); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Artboards were drawn at a fixed 390 x N; here they size to the frame and scroll. */
+.screen > div { width: 100% !important; height: auto !important; min-height: 100%; }
+.screen > div > header { position: sticky; top: 0; z-index: 5; }
+.screen > div > header:not([style*="background"]) { background: #F4FAF9; }
+.screen nav[aria-label="Tab chính"] { position: sticky; bottom: 0; z-index: 5; }
+.screen a { color: #00685D; }
+.screen a:hover { color: #004E46; }
+.screen input, .screen textarea, .screen select, .screen button { font-family: inherit; }
+.screen input:focus, .screen textarea:focus { outline: none; }
+.screen div:has(> input:focus), .screen div:has(> textarea:focus) { border-color: #00685D !important; box-shadow: 0 0 0 1px #00685D; }
+.screen input::placeholder, .screen textarea::placeholder { color: #6C757D; }
+.screen :focus-visible { outline: 3px solid rgba(0,104,93,0.55); outline-offset: 2px; }
+.screen button { cursor: pointer; }
+@keyframes elca-pulse { 0% { transform: scale(1); opacity: .45 } 100% { transform: scale(1.5); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .screen * { animation: none !important; } }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .panel { display: none; }
+  .topbar { display: flex; align-items: center; gap: 8px; background: var(--panel); border-bottom: 1px solid var(--line); padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .topbar select { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 500 15px var(--font); }
+  .stage { padding: 0; }
+  .phone { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+}
+</style>
+
+<div class="app">
+  <aside class="panel" aria-label="Danh sách màn hình">
+    <div class="brand">
+      <strong>ELCA Mobile</strong>
+      <span><!--COUNT--> màn hình, bấm thử như ứng dụng thật</span>
+    </div>
+    <div class="now">
+      <button type="button" class="back" data-back aria-label="Quay lại màn hình trước" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+      </button>
+      <div class="now-label"><small>Đang xem</small><b data-now>Welcome</b></div>
+    </div>
+    <nav aria-label="Màn hình">
+<!--NAV-->
+    </nav>
+    <p class="note">Dữ liệu mẫu. Nút bấm chỉ đổi trạng thái trên màn hình, không gửi gì lên máy chủ. Bản vẽ gốc nằm trên <a href="https://claude.ai/artifact/Cr5cCtddiqAYTxy4BNoRf6" target="_blank" rel="noopener">canvas ELCA Mobile UI</a>.</p>
+  </aside>
+
+  <div class="topbar">
+    <button type="button" class="back" data-back aria-label="Quay lại màn hình trước" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+    </button>
+    <label for="screen-select" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Chọn màn hình</label>
+    <select id="screen-select"><!--OPTIONS--></select>
+  </div>
+
+  <main class="stage">
+    <div class="phone">
+      <div class="viewport" data-viewport>
+<!--SCREENS-->
+      </div>
+      <div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const screens = new Map([...document.querySelectorAll('.screen')].map((s) => [s.dataset.screen, s]));
+  const viewport = document.querySelector('[data-viewport]');
+  const select = document.getElementById('screen-select');
+  const nowLabel = document.querySelector('[data-now]');
+  const backs = document.querySelectorAll('[data-back]');
+  const toastEl = document.querySelector('[data-toast]');
+  const history = [];
+  let current = null;
+  let toastTimer;
+
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+  }
+
+  function show(id, remember = true) {
+    if (!screens.has(id)) id = 'Main';
+    if (id === current) return;
+    if (current) {
+      screens.get(current).hidden = true;
+      if (remember) history.push(current);
+    }
+    current = id;
+    const screen = screens.get(id);
+    screen.hidden = false;
+    viewport.scrollTop = 0;
+    nowLabel.textContent = screen.dataset.label;
+    select.value = id;
+    backs.forEach((b) => { b.disabled = history.length === 0; });
+    document.querySelectorAll('[data-go]').forEach((a) => {
+      if (a.dataset.go === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    try { window.history.replaceState(null, '', '#' + id); } catch (e) { /* the frame may refuse it */ }
+  }
+
+  function back() {
+    if (history.length) show(history.pop(), false);
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    event.preventDefault();
+    const id = link.getAttribute('href').slice(1);
+    if (id) show(id);
+    else toast('Bản mẫu: chức năng này chưa có màn hình.');
+  });
+  backs.forEach((b) => b.addEventListener('click', back));
+  select.addEventListener('change', () => show(select.value));
+
+  // Single choice: copy the chosen and unchosen looks the artboard was drawn with.
+  const CHECK = 'M20 6 9 17l-5-5';
+  const isCheck = (el) => el && el.tagName === 'svg' && el.querySelector(`path[d="${CHECK}"]`);
+  function looks(items, on) {
+    const chosen = items.find(on);
+    const other = items.find((el) => !on(el));
+    if (!chosen || !other) return null;
+    const svg = [...chosen.children].find(isCheck);
+    return { on: chosen.style.cssText, off: other.style.cssText, check: svg ? svg.cloneNode(true) : null, first: svg === chosen.firstElementChild };
+  }
+  function paint(el, selected, look) {
+    el.style.cssText = selected ? look.on : look.off;
+    [...el.children].filter(isCheck).forEach((svg) => svg.remove());
+    if (selected && look.check) {
+      const svg = look.check.cloneNode(true);
+      if (look.first) el.prepend(svg); else el.append(svg);
+    }
+  }
+
+  viewport.addEventListener('click', (event) => {
+    const choice = event.target.closest('[role="radio"], [role="tab"]');
+    if (choice) {
+      const group = choice.closest('[role="radiogroup"], [role="tablist"]');
+      const attr = choice.getAttribute('role') === 'tab' ? 'aria-selected' : 'aria-checked';
+      const items = [...group.querySelectorAll(`[role="${choice.getAttribute('role')}"]`)];
+      group._look = group._look || looks(items, (el) => el.getAttribute(attr) === 'true');
+      items.forEach((el) => {
+        el.setAttribute(attr, String(el === choice));
+        if (group._look) paint(el, el === choice, group._look);
+      });
+      return;
+    }
+
+    const toggle = event.target.closest('button[aria-pressed]');
+    if (toggle) {
+      const group = toggle.parentElement;
+      const items = [...group.querySelectorAll(':scope > button[aria-pressed]')];
+      group._look = group._look || looks(items, (el) => el.getAttribute('aria-pressed') === 'true');
+      const pressed = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(pressed));
+      if (group._look) paint(toggle, pressed, group._look);
+      return;
+    }
+
+    const opener = event.target.closest('button[aria-expanded]');
+    if (opener) {
+      const panel = opener.nextElementSibling;
+      if (!panel) { toast('Bản mẫu: phần này chưa có nội dung.'); return; }
+      const open = opener.getAttribute('aria-expanded') !== 'true';
+      opener.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      const chevron = [...opener.querySelectorAll('path')].find((p) => /^m6 (15 6-6|9 6 6) 6/.test(p.getAttribute('d')));
+      if (chevron) chevron.setAttribute('d', open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6');
+      return;
+    }
+
+    const button = event.target.closest('button');
+    if (button && !button.closest('label')) {
+      const name = button.getAttribute('aria-label') || button.textContent.trim().replace(/\s+/g, ' ');
+      toast(`“${name}”: bản mẫu, chưa gửi dữ liệu.`);
+    }
+  });
+  viewport.addEventListener('submit', (event) => event.preventDefault());
+
+  show(location.hash.slice(1), false);
+})();
+</script>

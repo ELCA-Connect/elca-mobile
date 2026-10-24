@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00685D}a:hover{color:#004E46}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1500px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C">
+
+  <header style="display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 8px 0 16px; flex: none; background: #FFFFFF; border-bottom: 1px solid rgba(42,157,143,0.12)">
+    <button type="button" aria-label="Đổi người thân đang xem" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; border: 0; background: transparent; text-align: left; color: #001B3C; cursor: pointer">
+      <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: #E0F2EF; display: flex; align-items: center; justify-content: center; color: #00685D; font-weight: 700; font-size: 15px">LL</span>
+      <span style="min-width: 0; display: flex; flex-direction: column">
+        <span style="display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 16px; line-height: 22px">Lê Thị Lan
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </span>
+        <span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">68 tuổi • Chủ hồ sơ</span>
+      </span>
+    </button>
+    <a href="Notifications.dc.html" aria-label="Thông báo, 3 chưa đọc" style="position: relative; width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: #00685D">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      <span aria-hidden="true" style="position: absolute; top: 8px; right: 6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #00685D; border: 2px solid #FFFFFF; color: #FFFFFF; font-weight: 700; font-size: 11px; line-height: 14px; text-align: center">3</span>
+    </a>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 24px">
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-weight: 700; font-size: 28px; line-height: 34px">Báo cáo</h1>
+      <p style="margin: 0; font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">Tuân thủ thuốc và lịch khám của Lê Thị Lan</p>
+    </div>
+
+    <div role="tablist" aria-label="Khoảng thời gian" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: #E0F2EF">
+      <button type="button" role="tab" aria-selected="true" style="min-height: 44px; border: 0; border-radius: 8px; background: #FFFFFF; color: #00685D; font-weight: 500; font-size: 14px; box-shadow: 0 2px 8px rgba(29,53,87,0.06)">7 ngày qua</button>
+      <button type="button" role="tab" aria-selected="false" style="min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: #3D4947; font-weight: 500; font-size: 14px">30 ngày qua</button>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 8px">
+        <div style="display: flex; flex-direction: column">
+          <span style="font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: 0.8px; text-transform: uppercase; color: #3D4947">Tuân thủ thuốc</span>
+          <span style="font-weight: 700; font-size: 44px; line-height: 52px; color: #00685D">85%</span>
+        </div>
+        <span style="margin-bottom: 8px; font-weight: 400; font-size: 14px; line-height: 20px; color: #3D4947">17/20 liều đã uống</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <span style="padding: 10px; border-radius: 12px; background: #E0F2EF; display: flex; flex-direction: column; align-items: center"><span style="font-weight: 700; font-size: 20px; line-height: 26px; color: #00685D">17</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Đã uống</span></span>
+        <span style="padding: 10px; border-radius: 12px; background: #FDEFE3; display: flex; flex-direction: column; align-items: center"><span style="font-weight: 700; font-size: 20px; line-height: 26px; color: #A3561B">2</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Bị lỡ</span></span>
+        <span style="padding: 10px; border-radius: 12px; background: #EEF1F0; display: flex; flex-direction: column; align-items: center"><span style="font-weight: 700; font-size: 20px; line-height: 26px; color: #3D4947">1</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Bỏ qua</span></span>
+      </div>
+
+      <div role="img" aria-label="Từng liều trong 7 ngày: thứ 4 lỡ liều 07:00, thứ 5 bỏ qua liều 12:30, hôm nay lỡ liều 12:30 và còn liều 20:00" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding-top: 4px">
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="font-weight: 500; font-size: 12px; color: #3D4947">T7</span></span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="font-weight: 500; font-size: 12px; color: #3D4947">CN</span></span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="font-weight: 500; font-size: 12px; color: #3D4947">T2</span></span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="font-weight: 500; font-size: 12px; color: #3D4947">T3</span></span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 100%; height: 14px; border-radius: 4px; background: #F4A261"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="font-weight: 500; font-size: 12px; color: #3D4947">T4</span></span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #B4BDBB"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="font-weight: 500; font-size: 12px; color: #3D4947">T5</span></span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 100%; height: 14px; border-radius: 4px; background: #00685D"></span><span style="width: 100%; height: 14px; border-radius: 4px; background: #F4A261"></span><span style="width: 100%; height: 14px; box-sizing: border-box; border-radius: 4px; border: 2px dashed #B9E2DC"></span><span style="font-weight: 700; font-size: 12px; color: #00685D">Nay</span></span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">
+        <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #00685D"></span>Đã uống</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #F4A261"></span>Bị lỡ</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #B4BDBB"></span>Bỏ qua</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; box-sizing: border-box; border-radius: 3px; border: 2px dashed #B9E2DC"></span>Chưa đến giờ</span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 8px 0 0; font-weight: 700; font-size: 18px; line-height: 24px">Theo từng thuốc</h2>
+      <div style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); padding: 4px 16px">
+        <a href="MedicationDetail.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; text-decoration: none; color: #001B3C">
+          <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 500; font-size: 16px; line-height: 22px">Amlodipine 5 mg</span><span style="font-weight: 700; font-size: 16px; color: #00685D">6/6</span></span>
+          <span role="img" aria-label="100%" style="height: 8px; border-radius: 4px; background: #E0F2EF; overflow: hidden"><span style="display: block; width: 100%; height: 100%; background: #00685D"></span></span>
+        </a>
+        <a href="MedicationDetail.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid rgba(42,157,143,0.12); text-decoration: none; color: #001B3C">
+          <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 500; font-size: 16px; line-height: 22px">Metformin 500 mg</span><span style="font-weight: 700; font-size: 16px; color: #00685D">6/7</span></span>
+          <span role="img" aria-label="86%" style="height: 8px; border-radius: 4px; background: #E0F2EF; overflow: hidden"><span style="display: block; width: 86%; height: 100%; background: #00685D"></span></span>
+        </a>
+        <a href="MedicationDetail.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid rgba(42,157,143,0.12); text-decoration: none; color: #001B3C">
+          <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 500; font-size: 16px; line-height: 22px">Vitamin tổng hợp</span><span style="font-weight: 700; font-size: 16px; color: #A3561B">5/7</span></span>
+          <span role="img" aria-label="71%" style="height: 8px; border-radius: 4px; background: #E0F2EF; overflow: hidden"><span style="display: block; width: 71%; height: 100%; background: #F4A261"></span></span>
+        </a>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 8px 0 0; font-weight: 700; font-size: 18px; line-height: 24px">Liều bị lỡ &amp; bỏ qua</h2>
+      <div style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); padding: 4px 16px">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0">
+          <span style="width: 52px; flex: none; font-weight: 700; font-size: 14px; line-height: 20px; color: #3D4947">Nay<br><span style="font-weight: 400">12:30</span></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500; font-size: 15px; line-height: 20px">Vitamin tổng hợp</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Không ai xác nhận</span></span>
+          <span style="padding: 1px 8px; border-radius: 999px; background: #FDEFE3; color: #8A4A0F; font-weight: 500; font-size: 12px; line-height: 16px">Bị lỡ</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(42,157,143,0.12)">
+          <span style="width: 52px; flex: none; font-weight: 700; font-size: 14px; line-height: 20px; color: #3D4947">T5<br><span style="font-weight: 400">12:30</span></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500; font-size: 15px; line-height: 20px">Vitamin tổng hợp</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">“Bà bị buồn nôn” • Nguyễn Văn Nam</span></span>
+          <span style="padding: 1px 8px; border-radius: 999px; background: #EEF1F0; color: #3D4947; font-weight: 500; font-size: 12px; line-height: 16px">Bỏ qua</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(42,157,143,0.12)">
+          <span style="width: 52px; flex: none; font-weight: 700; font-size: 14px; line-height: 20px; color: #3D4947">T4<br><span style="font-weight: 400">07:00</span></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500; font-size: 15px; line-height: 20px">Metformin 500 mg</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Không ai xác nhận</span></span>
+          <span style="padding: 1px 8px; border-radius: 999px; background: #FDEFE3; color: #8A4A0F; font-weight: 500; font-size: 12px; line-height: 16px">Bị lỡ</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 8px 0 0; font-weight: 700; font-size: 18px; line-height: 24px">Lịch khám</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <a href="Appointments.dc.html" style="padding: 12px 8px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #001B3C"><span style="font-weight: 700; font-size: 22px; line-height: 28px; color: #00685D">2</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Sắp tới</span></a>
+        <a href="Appointments.dc.html" style="padding: 12px 8px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #001B3C"><span style="font-weight: 700; font-size: 22px; line-height: 28px">1</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Đã khám</span></a>
+        <a href="Appointments.dc.html" style="padding: 12px 8px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #001B3C"><span style="font-weight: 700; font-size: 22px; line-height: 28px">0</span><span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Đã hủy</span></a>
+      </div>
+      <a href="AppointmentDetail.dc.html" style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #001B3C">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E6B47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-weight: 500; font-size: 15px; line-height: 20px">Khám mắt định kỳ</span>
+          <span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Đã khám 19/10 • BV Mắt TP.HCM</span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D7A77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+      </a>
+    </section>
+  </main>
+
+  <nav aria-label="Tab chính" style="display: flex; height: 80px; flex: none; box-sizing: border-box; padding: 12px 0 16px; background: #FFFFFF; border-top: 1px solid rgba(42,157,143,0.12)">
+    <a href="Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Trang chủ</span>
+    </a>
+    <a href="Schedule.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Lịch trình</span>
+    </a>
+    <a href="Care.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v6M9 11h6"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Chăm sóc</span>
+    </a>
+    <a href="Reports.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #00685D">
+      <span style="width: 64px; height: 32px; border-radius: 16px; background: #E0F2EF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 17v-4M12 17V7M16 17v-7"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Báo cáo</span>
+    </a>
+    <a href="Profile.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
+      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg></span>
+      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Hồ sơ</span>
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4299 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ELCA Connect API",
+    "description": "API phục vụ ứng dụng chăm sóc người lớn tuổi ELCA Connect.\nHệ thống sử dụng Keycloak JWT Bearer Token để xác thực.\n",
+    "contact": {
+      "name": "ELCA Connect Development Team"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://elca-backend-production.up.railway.app",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Người dùng",
+      "description": "Quản lý hồ sơ người dùng trong hệ thống ELCA Connect.\nTài khoản xác thực được quản lý bởi Keycloak,\ncòn thông tin nghiệp vụ của người dùng được lưu trong app_user.\n"
+    },
+    {
+      "name": "Appointment Reminders",
+      "description": "Quản lý các mốc nhắc lịch khám"
+    },
+    {
+      "name": "Notification Inbox",
+      "description": "Quản lý thông báo trong ứng dụng của người dùng"
+    },
+    {
+      "name": "Medication Management",
+      "description": "Quản lý danh sách thuốc của hồ sơ người lớn tuổi"
+    },
+    {
+      "name": "Thành viên quản lý hồ sơ",
+      "description": "Quản lý các thành viên gia đình được chia sẻ quyền truy cập\nvào một hồ sơ người lớn tuổi.\nBao gồm xem danh sách, thêm thành viên, thay đổi quyền và thu hồi quyền.\n"
+    },
+    {
+      "name": "Push Subscriptions",
+      "description": "Quản lý thiết bị nhận push notification"
+    },
+    {
+      "name": "Medication Intake",
+      "description": "Quản lý lịch sử uống thuốc"
+    },
+    {
+      "name": "Medical Appointments",
+      "description": "Quản lý lịch khám của người lớn tuổi"
+    },
+    {
+      "name": "Hồ sơ người lớn tuổi",
+      "description": "Quản lý hồ sơ người lớn tuổi mà thành viên gia đình có quyền truy cập.\nBao gồm tạo mới, xem danh sách, xem chi tiết, cập nhật và lưu trữ hồ sơ.\n"
+    },
+    {
+      "name": "Medication Schedules",
+      "description": "Quản lý lịch uống thuốc"
+    }
+  ],
+  "paths": {
+    "/api/v1/appointments/{appointmentId}/reminders": {
+      "get": {
+        "tags": [
+          "Appointment Reminders"
+        ],
+        "summary": "Lấy danh sách nhắc lịch khám",
+        "operationId": "getReminders",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "TRIGGERED",
+                "CANCELLED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAppointmentReminderResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Appointment Reminders"
+        ],
+        "summary": "Thay thế cấu hình nhắc lịch khám",
+        "operationId": "replaceReminders",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentReminderReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAppointmentReminderResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Appointment Reminders"
+        ],
+        "summary": "Hủy toàn bộ nhắc lịch khám đang chờ",
+        "operationId": "cancelPendingReminders",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/bootstrap": {
+      "post": {
+        "tags": [
+          "Người dùng"
+        ],
+        "summary": "Khởi tạo hồ sơ người dùng hiện tại",
+        "description": "Frontend gọi endpoint này sau khi người dùng đăng nhập,\nđăng ký hoặc đăng nhập bằng Google thông qua Keycloak thành công.\n\nHệ thống sẽ tạo app_user nếu chưa tồn tại hoặc trả về\napp_user hiện tại nếu đã được khởi tạo trước đó.\n\nThao tác có tính idempotent theo keycloak_subject,\nvì vậy frontend có thể gọi lại mà không tạo dữ liệu trùng lặp.\n",
+        "operationId": "bootstrap",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAppUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push-subscriptions": {
+      "get": {
+        "tags": [
+          "Push Subscriptions"
+        ],
+        "summary": "Lấy danh sách thiết bị của tài khoản hiện tại",
+        "operationId": "getMySubscriptions",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListPushSubscriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Push Subscriptions"
+        ],
+        "summary": "Đăng ký hoặc cập nhật FCM token",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePushSubscriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medications/{medicationId}/schedules": {
+      "get": {
+        "tags": [
+          "Medication Schedules"
+        ],
+        "summary": "Lấy danh sách lịch uống thuốc",
+        "operationId": "getAll",
+        "parameters": [
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE",
+                "ARCHIVED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMedicationScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Medication Schedules"
+        ],
+        "summary": "Tạo lịch uống thuốc",
+        "operationId": "createMedicationSchedule",
+        "parameters": [
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationScheduleCreationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/medication-intakes/{intakeId}/taken": {
+      "post": {
+        "tags": [
+          "Medication Intake"
+        ],
+        "summary": "Đánh dấu đã uống thuốc",
+        "operationId": "markTaken",
+        "parameters": [
+          {
+            "name": "intakeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationMarkTakenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationIntakeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medication-intakes/{intakeId}/skip": {
+      "post": {
+        "tags": [
+          "Medication Intake"
+        ],
+        "summary": "Đánh dấu bỏ qua lần uống thuốc",
+        "operationId": "skip",
+        "parameters": [
+          {
+            "name": "intakeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationSkipIntakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationIntakeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/elder-profiles": {
+      "get": {
+        "tags": [
+          "Hồ sơ người lớn tuổi"
+        ],
+        "summary": "Lấy danh sách hồ sơ người lớn tuổi",
+        "description": "Lấy tất cả hồ sơ người lớn tuổi mà người dùng hiện tại\nđang có quyền truy cập với vai trò OWNER, EDITOR hoặc VIEWER.\n",
+        "operationId": "getMyProfiles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListElderProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Hồ sơ người lớn tuổi"
+        ],
+        "summary": "Tạo hồ sơ người lớn tuổi",
+        "description": "Tạo một hồ sơ người lớn tuổi mới.\nNgười dùng hiện tại tự động trở thành chủ sở hữu (OWNER)\nvà có toàn quyền quản lý hồ sơ vừa tạo.\n",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateElderProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseElderProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/elder-profiles/{elderProfileId}/members": {
+      "get": {
+        "tags": [
+          "Thành viên quản lý hồ sơ"
+        ],
+        "summary": "Lấy danh sách thành viên quản lý hồ sơ",
+        "description": "Lấy danh sách các thành viên đang được cấp quyền truy cập\nvào hồ sơ người lớn tuổi cùng vai trò OWNER, EDITOR hoặc VIEWER.\n",
+        "operationId": "getMembers",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListElderProfileMemberResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Thành viên quản lý hồ sơ"
+        ],
+        "summary": "Thêm thành viên quản lý hồ sơ",
+        "description": "Chia sẻ hồ sơ người lớn tuổi cho một người dùng khác\nthông qua địa chỉ email và cấp quyền EDITOR hoặc VIEWER.\nChỉ OWNER của hồ sơ mới được phép thêm thành viên.\nNgười được thêm phải có hồ sơ app_user trong hệ thống.\n",
+        "operationId": "addMember",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddElderProfileMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseElderProfileMemberResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/elder-profiles/{elderProfileId}/medications": {
+      "get": {
+        "tags": [
+          "Medication Management"
+        ],
+        "summary": "Lấy danh sách thuốc",
+        "description": "Lấy danh sách thuốc của một hồ sơ người lớn tuổi.\nCó thể lọc theo trạng thái ACTIVE, INACTIVE hoặc ARCHIVED.\nNếu không truyền status thì lấy tất cả trạng thái.\n",
+        "operationId": "getAll_1",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE",
+                "ARCHIVED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageMedicationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Medication Management"
+        ],
+        "summary": "Tạo thuốc mới",
+        "description": "Tạo một thuốc mới cho hồ sơ người lớn tuổi.\nNgười thực hiện phải có quyền OWNER hoặc EDITOR.\n",
+        "operationId": "createMedication",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationCreationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/elder-profiles/{elderProfileId}/medications/{medicationId}/restore": {
+      "post": {
+        "tags": [
+          "Medication Management"
+        ],
+        "summary": "Khôi phục thuốc",
+        "description": "Khôi phục một thuốc đang có trạng thái ARCHIVED.\nSau khi khôi phục, thuốc được chuyển thành INACTIVE\nđể tránh tự động kích hoạt lại các lịch uống thuốc cũ.\n",
+        "operationId": "restore",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments": {
+      "get": {
+        "tags": [
+          "Medical Appointments"
+        ],
+        "summary": "Lấy danh sách lịch khám",
+        "operationId": "getAppointments",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHEDULED",
+                "COMPLETED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageMedicalAppointmentResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Medical Appointments"
+        ],
+        "summary": "Tạo lịch khám",
+        "operationId": "createAppointment",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicalAppointmentCreationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicalAppointmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/status": {
+      "patch": {
+        "tags": [
+          "Người dùng"
+        ],
+        "summary": "Thay đổi trạng thái người dùng",
+        "description": "Cho phép ADMIN thay đổi trạng thái nghiệp vụ của app_user\nthành ACTIVE, INACTIVE hoặc BLOCKED.\n\nKhi người dùng không ở trạng thái ACTIVE, hệ thống sẽ\ntừ chối quyền truy cập vào các API được bảo vệ.\n\nEndpoint chỉ thay đổi trạng thái trong cơ sở dữ liệu ứng dụng,\nkhông trực tiếp khóa tài khoản tương ứng trong Keycloak.\n",
+        "operationId": "changeStatus",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAppUserStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAppUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "tags": [
+          "Người dùng"
+        ],
+        "summary": "Lấy hồ sơ người dùng hiện tại",
+        "description": "Lấy thông tin app_user tương ứng với người dùng\nđang đăng nhập dựa trên subject trong JWT của Keycloak.\n\nEndpoint chỉ đọc hồ sơ đã tồn tại và không tự động\ntạo app_user mới.\n",
+        "operationId": "getCurrentUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAppUserResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Người dùng"
+        ],
+        "summary": "Cập nhật hồ sơ người dùng hiện tại",
+        "description": "Cập nhật một phần thông tin hồ sơ ứng dụng của người dùng\nđang đăng nhập, chẳng hạn họ tên hoặc số điện thoại.\n\nEndpoint này không thay đổi mật khẩu, email đăng nhập,\nMFA hoặc thông tin xác thực được Keycloak quản lý.\n",
+        "operationId": "updateProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAppUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{notificationId}/read": {
+      "patch": {
+        "tags": [
+          "Notification Inbox"
+        ],
+        "summary": "Đánh dấu một thông báo đã đọc",
+        "operationId": "markAsRead",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read-all": {
+      "patch": {
+        "tags": [
+          "Notification Inbox"
+        ],
+        "summary": "Đánh dấu toàn bộ thông báo đã đọc",
+        "operationId": "markAllAsRead",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseNotificationMarkAllReadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medications/{medicationId}/schedules/{scheduleId}": {
+      "get": {
+        "tags": [
+          "Medication Schedules"
+        ],
+        "summary": "Xem chi tiết lịch uống thuốc",
+        "operationId": "getById",
+        "parameters": [
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scheduleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Medication Schedules"
+        ],
+        "summary": "Lưu trữ lịch uống thuốc",
+        "operationId": "archive",
+        "parameters": [
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scheduleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Medication Schedules"
+        ],
+        "summary": "Cập nhật lịch uống thuốc",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scheduleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationScheduleUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/elder-profiles/{elderProfileId}": {
+      "get": {
+        "tags": [
+          "Hồ sơ người lớn tuổi"
+        ],
+        "summary": "Xem chi tiết hồ sơ người lớn tuổi",
+        "description": "Lấy thông tin chi tiết của một hồ sơ người lớn tuổi.\nNgười dùng phải là thành viên đang hoạt động của hồ sơ.\n",
+        "operationId": "getById_1",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseElderProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Hồ sơ người lớn tuổi"
+        ],
+        "summary": "Lưu trữ hồ sơ người lớn tuổi",
+        "description": "Chuyển hồ sơ người lớn tuổi sang trạng thái lưu trữ\nthay vì xóa vật lý khỏi cơ sở dữ liệu.\nChỉ OWNER của hồ sơ mới được thực hiện thao tác này.\nTham số version được dùng để kiểm soát cập nhật đồng thời.\n",
+        "operationId": "archive_1",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Hồ sơ người lớn tuổi"
+        ],
+        "summary": "Cập nhật hồ sơ người lớn tuổi",
+        "description": "Cập nhật một phần thông tin hồ sơ người lớn tuổi.\nChỉ những trường được gửi trong request mới được cập nhật;\ncác trường không được gửi lên sẽ giữ nguyên giá trị hiện tại.\nNgười dùng phải có quyền OWNER hoặc EDITOR.\n",
+        "operationId": "update_1",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateElderProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseElderProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/elder-profiles/{elderProfileId}/members/{memberId}": {
+      "delete": {
+        "tags": [
+          "Thành viên quản lý hồ sơ"
+        ],
+        "summary": "Thu hồi quyền truy cập của thành viên",
+        "description": "Thu hồi quyền truy cập hồ sơ người lớn tuổi của một thành viên.\nDữ liệu thành viên không bị xóa vật lý mà chuyển sang trạng thái REVOKED.\nChỉ OWNER được phép thực hiện và không thể thu hồi chính OWNER.\nTham số version được dùng để kiểm soát cập nhật đồng thời.\n",
+        "operationId": "revokeMember",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Thành viên quản lý hồ sơ"
+        ],
+        "summary": "Cập nhật quyền của thành viên",
+        "description": "Cập nhật vai trò truy cập hoặc mối quan hệ của một thành viên\nđối với hồ sơ người lớn tuổi.\nChỉ OWNER của hồ sơ mới được phép thực hiện.\nKhông thể cấp thêm vai trò OWNER bằng endpoint này.\n",
+        "operationId": "updateMember",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateElderProfileMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseElderProfileMemberResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/elder-profiles/{elderProfileId}/medications/{medicationId}": {
+      "get": {
+        "tags": [
+          "Medication Management"
+        ],
+        "summary": "Xem chi tiết thuốc",
+        "description": "Lấy thông tin chi tiết của một thuốc thuộc hồ sơ\nngười lớn tuổi. Người dùng phải có quyền xem hồ sơ.\n",
+        "operationId": "getById_2",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Medication Management"
+        ],
+        "summary": "Lưu trữ thuốc",
+        "description": "Xóa mềm thuốc bằng cách chuyển trạng thái thành ARCHIVED.\nThuốc vẫn được lưu trong cơ sở dữ liệu và có thể khôi phục.\nNgười thực hiện phải có quyền OWNER hoặc EDITOR.\n",
+        "operationId": "archive_2",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Medication Management"
+        ],
+        "summary": "Cập nhật thuốc",
+        "description": "Cập nhật một hoặc nhiều thông tin của thuốc.\nChỉ những trường được truyền trong request mới được cập nhật.\nCó thể cập nhật trạng thái ACTIVE hoặc INACTIVE.\nKhông được sử dụng endpoint này để chuyển thành ARCHIVED.\n",
+        "operationId": "update_2",
+        "parameters": [
+          {
+            "name": "elderProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "medicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{appointmentId}": {
+      "get": {
+        "tags": [
+          "Medical Appointments"
+        ],
+        "summary": "Xem chi tiết lịch khám",
+        "operationId": "getAppointmentById",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicalAppointmentResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Medical Appointments"
+        ],
+        "summary": "Cập nhật lịch khám",
+        "operationId": "updateAppointment",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicalAppointmentUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicalAppointmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{appointmentId}/complete": {
+      "patch": {
+        "tags": [
+          "Medical Appointments"
+        ],
+        "summary": "Đánh dấu lịch khám đã hoàn thành",
+        "operationId": "completeAppointment",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicalAppointmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{appointmentId}/cancel": {
+      "patch": {
+        "tags": [
+          "Medical Appointments"
+        ],
+        "summary": "Hủy lịch khám",
+        "operationId": "cancelAppointment",
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicalAppointmentCancelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicalAppointmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Notification Inbox"
+        ],
+        "summary": "Lấy danh sách thông báo của người dùng",
+        "operationId": "getMyNotifications",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "APPOINTMENT_REMINDER",
+                "MEDICATION_REMINDER",
+                "FALL_ALERT",
+                "SOS_ALERT",
+                "DEVICE_STATUS",
+                "SYSTEM"
+              ]
+            }
+          },
+          {
+            "name": "read",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{notificationId}": {
+      "get": {
+        "tags": [
+          "Notification Inbox"
+        ],
+        "summary": "Xem chi tiết một thông báo",
+        "operationId": "getMyNotification",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/unread-count": {
+      "get": {
+        "tags": [
+          "Notification Inbox"
+        ],
+        "summary": "Đếm số thông báo chưa đọc",
+        "operationId": "getUnreadCount",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseNotificationUnreadCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medication-intakes": {
+      "get": {
+        "tags": [
+          "Medication Intake"
+        ],
+        "summary": "Xem lịch sử uống thuốc theo thuốc",
+        "operationId": "getAll_2",
+        "parameters": [
+          {
+            "name": "medicationId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "TAKEN",
+                "MISSED",
+                "SKIPPED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageMedicationIntakeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medication-intakes/{intakeId}": {
+      "get": {
+        "tags": [
+          "Medication Intake"
+        ],
+        "summary": "Xem chi tiết một lần uống thuốc",
+        "operationId": "getById_3",
+        "parameters": [
+          {
+            "name": "intakeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMedicationIntakeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push-subscriptions/{deviceId}": {
+      "delete": {
+        "tags": [
+          "Push Subscriptions"
+        ],
+        "summary": "Ngừng nhận push trên một thiết bị",
+        "operationId": "unregister",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppointmentReminderReplaceRequest": {
+        "type": "object",
+        "properties": {
+          "offsetMinutes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "maxItems": 20,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "offsetMinutes"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseListAppointmentReminderResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppointmentReminderResponse"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AppointmentReminderResponse": {
+        "type": "object",
+        "properties": {
+          "reminderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "offsetMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "remindAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TRIGGERED",
+              "CANCELLED"
+            ]
+          },
+          "triggeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseAppUserResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AppUserResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AppUserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "BLOCKED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PushSubscriptionRegisterRequest": {
+        "type": "object",
+        "properties": {
+          "firebaseInstallationId": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "^\\S+$"
+          },
+          "deviceId": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "^\\S+$"
+          },
+          "deviceName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS",
+              "WEB"
+            ]
+          },
+          "appVersion": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "deviceId",
+          "firebaseInstallationId",
+          "platform"
+        ]
+      },
+      "ApiResponsePushSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PushSubscriptionResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "PushSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS",
+              "WEB"
+            ]
+          },
+          "appVersion": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE"
+            ]
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MedicationScheduleCreationRequest": {
+        "type": "object",
+        "properties": {
+          "doseAmount": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "doseUnit": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "scheduledTime": {
+            "type": "string"
+          },
+          "recurrenceType": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY"
+            ]
+          },
+          "daysOfWeek": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MONDAY",
+                "TUESDAY",
+                "WEDNESDAY",
+                "THURSDAY",
+                "FRIDAY",
+                "SATURDAY",
+                "SUNDAY"
+              ]
+            },
+            "maxItems": 7,
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "zoneId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0,
+            "pattern": ".*\\S.*"
+          }
+        },
+        "required": [
+          "doseAmount",
+          "doseUnit",
+          "recurrenceType",
+          "scheduledTime",
+          "startDate"
+        ]
+      },
+      "ApiResponseMedicationScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MedicationScheduleResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "MedicationScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "scheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationName": {
+            "type": "string"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "doseAmount": {
+            "type": "number"
+          },
+          "doseUnit": {
+            "type": "string"
+          },
+          "scheduledTime": {
+            "type": "string"
+          },
+          "recurrenceType": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY"
+            ]
+          },
+          "daysOfWeek": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MONDAY",
+                "TUESDAY",
+                "WEDNESDAY",
+                "THURSDAY",
+                "FRIDAY",
+                "SATURDAY",
+                "SUNDAY"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "zoneId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MedicationMarkTakenRequest": {
+        "type": "object",
+        "properties": {
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        }
+      },
+      "ApiResponseMedicationIntakeResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MedicationIntakeResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "MedicationIntakeResponse": {
+        "type": "object",
+        "properties": {
+          "intakeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationName": {
+            "type": "string"
+          },
+          "elderProfileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zoneId": {
+            "type": "string"
+          },
+          "doseAmount": {
+            "type": "number"
+          },
+          "doseUnit": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TAKEN",
+              "MISSED",
+              "SKIPPED",
+              "CANCELLED"
+            ]
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resolutionSource": {
+            "type": "string",
+            "enum": [
+              "FAMILY_MEMBER",
+              "DEVICE",
+              "SYSTEM"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MedicationSkipIntakeRequest": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        }
+      },
+      "CreateElderProfileRequest": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "gender": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "phoneNumber": {
+            "type": "string",
+            "pattern": "^$|^\\+?[0-9]{8,15}$"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "bloodType": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          },
+          "heightCm": {
+            "type": "number",
+            "maximum": 300,
+            "minimum": 0
+          },
+          "weightKg": {
+            "type": "number",
+            "maximum": 500,
+            "minimum": 0
+          },
+          "medicalHistory": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "chronicConditions": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "allergies": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "mobilityLevel": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT",
+              "NEEDS_ASSISTANCE",
+              "WHEELCHAIR",
+              "BEDRIDDEN"
+            ]
+          },
+          "independenceLevel": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT",
+              "PARTIALLY_DEPENDENT",
+              "FULLY_DEPENDENT"
+            ]
+          },
+          "dietaryNotes": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          },
+          "usualSleepNotes": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          },
+          "careRequirements": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "behaviorNotes": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          },
+          "emergencyContactName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "emergencyContactPhone": {
+            "type": "string",
+            "pattern": "^$|^\\+?[0-9]{8,15}$"
+          },
+          "emergencyContactRelationship": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "creatorRelationshipType": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "fullName"
+        ]
+      },
+      "ApiResponseElderProfileResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ElderProfileResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ElderProfileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "bloodType": {
+            "type": "string"
+          },
+          "heightCm": {
+            "type": "number"
+          },
+          "weightKg": {
+            "type": "number"
+          },
+          "medicalHistory": {
+            "type": "string"
+          },
+          "chronicConditions": {
+            "type": "string"
+          },
+          "allergies": {
+            "type": "string"
+          },
+          "mobilityLevel": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT",
+              "NEEDS_ASSISTANCE",
+              "WHEELCHAIR",
+              "BEDRIDDEN"
+            ]
+          },
+          "independenceLevel": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT",
+              "PARTIALLY_DEPENDENT",
+              "FULLY_DEPENDENT"
+            ]
+          },
+          "dietaryNotes": {
+            "type": "string"
+          },
+          "usualSleepNotes": {
+            "type": "string"
+          },
+          "careRequirements": {
+            "type": "string"
+          },
+          "behaviorNotes": {
+            "type": "string"
+          },
+          "emergencyContactName": {
+            "type": "string"
+          },
+          "emergencyContactPhone": {
+            "type": "string"
+          },
+          "emergencyContactRelationship": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "currentUserRole": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "EDITOR",
+              "VIEWER"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AddElderProfileMemberRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 320,
+            "minLength": 0
+          },
+          "memberRole": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "EDITOR",
+              "VIEWER"
+            ]
+          },
+          "relationshipType": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email",
+          "memberRole"
+        ]
+      },
+      "ApiResponseElderProfileMemberResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ElderProfileMemberResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ElderProfileMemberResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "relationshipType": {
+            "type": "string"
+          },
+          "memberRole": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "EDITOR",
+              "VIEWER"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MedicationCreationRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "strengthValue": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "strengthUnit": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "form": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "prescribedBy": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ApiResponseMedicationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MedicationResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "MedicationResponse": {
+        "type": "object",
+        "properties": {
+          "medicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "elderProfileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "strengthValue": {
+            "type": "number"
+          },
+          "strengthUnit": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "prescribedBy": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MedicalAppointmentCreationRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "appointmentType": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "doctorName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "specialty": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "facilityName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "facilityAddress": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "facilityPhone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0,
+            "pattern": "^\\+?[0-9]{8,15}$"
+          },
+          "appointmentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zoneId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "estimatedDurationMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1440,
+            "minimum": 5
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "appointmentAt",
+          "title",
+          "zoneId"
+        ]
+      },
+      "ApiResponseMedicalAppointmentResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MedicalAppointmentResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "MedicalAppointmentResponse": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "elderProfileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "appointmentType": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "specialty": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "facilityAddress": {
+            "type": "string"
+          },
+          "facilityPhone": {
+            "type": "string"
+          },
+          "appointmentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zoneId": {
+            "type": "string"
+          },
+          "estimatedDurationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancellationReason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ChangeAppUserStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "BLOCKED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0,
+            "pattern": "^(?=.*\\S).+$"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0,
+            "pattern": "^(?=.*\\S).+$"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "pattern": "^(\\+84|0)[0-9]{9}$"
+          }
+        }
+      },
+      "ApiResponseNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NotificationResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "elderProfileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "elderProfileName": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "APPOINTMENT_REMINDER",
+              "MEDICATION_REMINDER",
+              "FALL_ALERT",
+              "SOS_ALERT",
+              "DEVICE_STATUS",
+              "SYSTEM"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "WARNING",
+              "CRITICAL"
+            ]
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "APPOINTMENT_REMINDER",
+              "MEDICATION_INTAKE",
+              "FALL_EVENT",
+              "SOS_EVENT",
+              "DEVICE_EVENT",
+              "SYSTEM"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApiResponseNotificationMarkAllReadResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NotificationMarkAllReadResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationMarkAllReadResponse": {
+        "type": "object",
+        "properties": {
+          "updatedCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MedicationScheduleUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "doseAmount": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "doseUnit": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0,
+            "pattern": ".*\\S.*"
+          },
+          "scheduledTime": {
+            "type": "string"
+          },
+          "recurrenceType": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY"
+            ]
+          },
+          "daysOfWeek": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MONDAY",
+                "TUESDAY",
+                "WEDNESDAY",
+                "THURSDAY",
+                "FRIDAY",
+                "SATURDAY",
+                "SUNDAY"
+              ]
+            },
+            "maxItems": 7,
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "clearEndDate": {
+            "type": "boolean"
+          },
+          "zoneId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0,
+            "pattern": ".*\\S.*"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED"
+            ]
+          }
+        }
+      },
+      "UpdateElderProfileRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0,
+            "pattern": ".*\\S.*"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "gender": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "phoneNumber": {
+            "type": "string",
+            "pattern": "^$|^\\+?[0-9]{8,15}$"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "bloodType": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          },
+          "heightCm": {
+            "type": "number",
+            "maximum": 300,
+            "minimum": 0
+          },
+          "weightKg": {
+            "type": "number",
+            "maximum": 500,
+            "minimum": 0
+          },
+          "medicalHistory": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "chronicConditions": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "allergies": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "mobilityLevel": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT",
+              "NEEDS_ASSISTANCE",
+              "WHEELCHAIR",
+              "BEDRIDDEN"
+            ]
+          },
+          "independenceLevel": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT",
+              "PARTIALLY_DEPENDENT",
+              "FULLY_DEPENDENT"
+            ]
+          },
+          "dietaryNotes": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          },
+          "usualSleepNotes": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          },
+          "careRequirements": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "behaviorNotes": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          },
+          "emergencyContactName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "emergencyContactPhone": {
+            "type": "string",
+            "pattern": "^$|^\\+?[0-9]{8,15}$"
+          },
+          "emergencyContactRelationship": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "UpdateElderProfileMemberRequest": {
+        "type": "object",
+        "properties": {
+          "memberRole": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "EDITOR",
+              "VIEWER"
+            ]
+          },
+          "relationshipType": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "memberRole",
+          "version"
+        ]
+      },
+      "MedicationUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "strengthValue": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "strengthUnit": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "form": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "prescribedBy": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "ARCHIVED"
+            ]
+          }
+        }
+      },
+      "MedicalAppointmentUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0,
+            "pattern": ".*\\S.*"
+          },
+          "appointmentType": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "doctorName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "specialty": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "facilityName": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "facilityAddress": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "facilityPhone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0,
+            "pattern": "^\\+?[0-9]{8,15}$"
+          },
+          "appointmentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zoneId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0,
+            "pattern": ".*\\S.*"
+          },
+          "estimatedDurationMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1440,
+            "minimum": 5
+          },
+          "clearEstimatedDuration": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        }
+      },
+      "MedicalAppointmentCancelRequest": {
+        "type": "object",
+        "properties": {
+          "cancellationReason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        }
+      },
+      "ApiResponseListPushSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PushSubscriptionResponse"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponsePageNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageNotificationResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "PageNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PageableObject": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "paged": {
+            "type": "boolean"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unpaged": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SortObject": {
+        "type": "object",
+        "properties": {
+          "empty": {
+            "type": "boolean"
+          },
+          "sorted": {
+            "type": "boolean"
+          },
+          "unsorted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApiResponseNotificationUnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NotificationUnreadCountResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationUnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "unreadCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseListMedicationScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicationScheduleResponse"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponsePageMedicationIntakeResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageMedicationIntakeResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "PageMedicationIntakeResponse": {
+        "type": "object",
+        "properties": {
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicationIntakeResponse"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApiResponseListElderProfileResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ElderProfileResponse"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseListElderProfileMemberResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ElderProfileMemberResponse"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponsePageMedicationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageMedicationResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "PageMedicationResponse": {
+        "type": "object",
+        "properties": {
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicationResponse"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ApiResponsePageMedicalAppointmentResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageMedicalAppointmentResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "PageMedicalAppointmentResponse": {
+        "type": "object",
+        "properties": {
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicalAppointmentResponse"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApiResponseVoid": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {},
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Nhập Keycloak access token, không thêm chữ Bearer",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

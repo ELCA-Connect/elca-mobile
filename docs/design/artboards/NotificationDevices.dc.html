@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thông báo và thiết bị</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00685D}a:hover{color:#004E46}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C">
+
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 4px; flex: none">
+    <a href="Profile.dc.html" aria-label="Hồ sơ" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #001B3C">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-weight: 700; font-size: 18px; line-height: 24px">Thông báo &amp; thiết bị</h1>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 34px">
+    <p style="margin: 0 4px; font-weight: 400; font-size: 16px; line-height: 26px; color: #3D4947">Nhắc thuốc, nhắc lịch khám và cảnh báo khẩn cấp được gửi tới các thiết bị dưới đây.</p>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 8px 0 0; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.5px; text-transform: uppercase; color: #3D4947">Thiết bị này</h2>
+      <div style="background: #FFFFFF; border: 1px solid rgba(0,104,93,0.25); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); padding: 16px; display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: #E0F2EF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-weight: 700; font-size: 16px; line-height: 22px">iPhone của Nam</span>
+          <span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">iOS • Phiên bản 1.0.0</span>
+        </span>
+        <span style="display: flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: #E7F5EE; color: #1E6B47; font-weight: 500; font-size: 12px; line-height: 16px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #52B788"></span>Đang nhận</span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 8px 0 0; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.5px; text-transform: uppercase; color: #3D4947">Thiết bị khác</h2>
+      <div style="background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12); border-radius: 16px; box-shadow: 0 8px 24px rgba(29,53,87,0.06); overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px">
+          <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: #E6EFF5; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B6485" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+            <span style="font-weight: 700; font-size: 16px; line-height: 22px">Galaxy Tab A</span>
+            <span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Android • Dùng lần cuối 3 ngày trước</span>
+          </span>
+          <button type="button" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #6D7A77; background: transparent; color: #001B3C; font-weight: 500; font-size: 14px; cursor: pointer">Ngừng nhận</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px; border-top: 1px solid rgba(42,157,143,0.12)">
+          <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: #EEF1F0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3D4947" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+            <span style="font-weight: 500; font-size: 16px; line-height: 22px; color: #3D4947">Trình duyệt web</span>
+            <span style="font-weight: 400; font-size: 12px; line-height: 16px; color: #3D4947">Web • Đã ngừng nhận</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
