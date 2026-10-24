@@ -109,7 +109,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 |---|---|---|---|---|
 | `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Có, giữ nguyên |
 | `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
-| `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, medication-intakes, taken/skip | Đang EmptyState |
+| `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules (liều hôm nay thuộc E5) | Có (thuốc đang dùng; liều hôm nay chờ E5) |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Đang EmptyState |
 | `Care` | Chăm sóc | `(tabs)/care.tsx` | không | Có EmptyState, đổi theo artboard |
 | `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
@@ -123,9 +123,10 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `NotificationDevices` | Thông báo và thiết bị | **mới** `notification-devices.tsx` | `GET /push-subscriptions`, `DELETE .../{deviceId}` | Chưa có |
 | `Notifications` | Thông báo | **mới** `notifications/index.tsx` | `GET /notifications`, `PATCH .../read-all`, `PATCH .../{id}/read` | Chưa có |
 | `FallAlert` | Cảnh báo té ngã | **mới** `notifications/[id].tsx` (khi `severity=CRITICAL`) | `GET /notifications/{id}`, `PATCH .../read` | Chưa có |
-| `MedicationDetail` | Chi tiết thuốc | **mới** `elder/[id]/medications/[medicationId].tsx` | medication, schedules, intakes | Chưa có |
-| `MedicationForm` | Thêm / sửa thuốc | **mới** `elder/[id]/medications/new.tsx` | `POST/PATCH .../medications` | Chưa có |
-| `ScheduleForm` | Thêm / sửa lịch uống | **mới** `medications/[medicationId]/schedules/new.tsx` | `POST/PATCH /medications/{id}/schedules` | Chưa có |
+| `MedicationDetail` | Chi tiết thuốc | `elder/[id]/medications/[medicationId]/index.tsx` | medication, schedules, intakes | Có |
+| `MedicationForm` | Thêm / sửa thuốc | `elder/[id]/medications/new.tsx`, `elder/[id]/medications/[medicationId]/edit.tsx` | `POST/PATCH .../medications` | Có |
+| `ScheduleForm` | Thêm / sửa lịch uống | `elder/[id]/medications/[medicationId]/schedules/new.tsx`, `elder/[id]/medications/[medicationId]/schedules/[scheduleId].tsx` | `POST/PATCH/DELETE /medications/{id}/schedules` | Có |
+| Không có artboard | Thuốc tạm ngừng và đã lưu trữ | `elder/[id]/medications/index.tsx` | `GET .../medications` | Có |
 | `AppointmentDetail` | Chi tiết lịch khám | **mới** `appointments/[appointmentId].tsx` | appointment, reminders, complete, cancel | Chưa có |
 | `AppointmentForm` | Thêm / sửa lịch khám | **mới** `appointments/new.tsx?elderProfileId=` | `POST/PATCH /appointments`, `PUT .../reminders` | Chưa có |
 
@@ -197,7 +198,7 @@ Giữ như `profile.tsx` hiện tại, thêm:
 - Vòng pulse quanh icon chỉ chạy khi chưa đọc; tắt khi bật "reduce motion".
 
 ### Chi tiết thuốc, Thêm thuốc, Thêm lịch uống
-- **Thuốc:** `name` (bắt buộc, 200), `strengthValue` (≥ 0,01) + `strengthUnit` (30), `form` (50; chip gợi ý chỉ là cách điền nhanh, lưu dạng text), `purpose` (255), `instructions` (2000), `prescribedBy` (200), `notes` (2000).
+- **Thuốc:** `name` (bắt buộc, 200), `strengthValue` (≥ 0,01) + `strengthUnit` (30; bắt buộc khi có hàm lượng, xác minh trên backend 24/10/2026), `form` (50; chip gợi ý chỉ là cách điền nhanh, lưu dạng text), `purpose` (255), `instructions` (2000), `prescribedBy` (200), `notes` (2000).
 - **Chi tiết:** "Tạm ngừng thuốc" = `PATCH status=INACTIVE`; "Lưu trữ" = `DELETE`.
 - **Lịch uống:** `doseAmount` (≥ 0,01) + `doseUnit` (30), `scheduledTime`, `recurrenceType` DAILY / WEEKLY, `daysOfWeek` (chỉ hiện khi WEEKLY, bắt buộc chọn ít nhất 1), `startDate`, `endDate` (không bắt buộc), `zoneId` gửi `Asia/Ho_Chi_Minh`. Dòng tóm tắt cuối form đọc lại lựa chọn bằng câu.
 - "Lưu và đặt lịch uống" ở form thuốc: tạo thuốc xong mở luôn form lịch uống.

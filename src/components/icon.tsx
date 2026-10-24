@@ -3,6 +3,8 @@ import { View, type ColorValue } from 'react-native';
 
 // SF Symbols on iOS, Material Symbols (the set Stitch uses) on Android and web.
 const symbols = {
+  add: { ios: 'plus', android: 'add', web: 'add' },
+  schedule: { ios: 'clock', android: 'schedule', web: 'schedule' },
   person: { ios: 'person', android: 'person', web: 'person' },
   lock: { ios: 'lock', android: 'lock', web: 'lock' },
   mail: { ios: 'envelope', android: 'mail', web: 'mail' },
