@@ -24,7 +24,10 @@ export default function AppLayout() {
       <Stack.Screen name="edit-profile" options={{ ...formHeader, title: 'Thông tin cá nhân' }} />
       <Stack.Screen name="elder/new" options={{ ...formHeader, title: 'Thêm người thân' }} />
       {/* "Sửa" in the header is set by the screen, which knows the user's role. */}
-      <Stack.Screen name="elder/[id]/index" options={{ ...formHeader, title: 'Hồ sơ người thân' }} />
+      <Stack.Screen
+        name="elder/[id]/index"
+        options={{ ...formHeader, title: 'Hồ sơ người thân' }}
+      />
       <Stack.Screen name="elder/[id]/edit" options={{ ...formHeader, title: 'Sửa hồ sơ' }} />
       <Stack.Screen
         name="elder/[id]/members/[memberId]"
@@ -33,6 +36,30 @@ export default function AppLayout() {
       <Stack.Screen
         name="elder/[id]/invite"
         options={{ ...formHeader, title: 'Mời người cùng theo dõi' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/medications/[medicationId]/index"
+        options={{ ...formHeader, title: 'Chi tiết thuốc' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/medications/[medicationId]/schedules/new"
+        options={{ ...formHeader, title: 'Thêm lịch uống' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/medications/[medicationId]/schedules/[scheduleId]"
+        options={{ ...formHeader, title: 'Sửa lịch uống' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/medications/new"
+        options={{ ...formHeader, title: 'Thêm thuốc' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/medications/[medicationId]/edit"
+        options={{ ...formHeader, title: 'Sửa thuốc' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/medications/index"
+        options={{ ...formHeader, title: 'Thuốc tạm ngừng và lưu trữ' }}
       />
     </Stack>
   );

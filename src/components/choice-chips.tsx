@@ -43,6 +43,7 @@ export function ChoiceChips({
               key={option.value}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected, disabled }}
+              aria-checked={selected}
               disabled={disabled}
               onPress={() => onChange(selected && allowClear ? '' : option.value)}
               style={({ pressed }) => [

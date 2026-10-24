@@ -34,6 +34,12 @@ export function timeOf(dateTime: string | Date) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** dd/MM of a date-time, in the device's time zone: the day column of a dose history. */
+export function dayMonth(dateTime: string | Date) {
+  const date = new Date(dateTime);
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+}
+
 /** Vietnamese decimal comma: 0.5 gives "0,5". */
 export function decimal(value: number) {
   return String(value).replace('.', ',');
@@ -43,4 +49,10 @@ export function decimal(value: number) {
 export function weekdayShort(date: Date) {
   const day = date.getDay();
   return day === 0 ? 'CN' : `Th ${day + 1}`;
+}
+
+/** "Thứ 2" … "Thứ 7", "Chủ nhật". */
+export function weekdayLong(date: Date) {
+  const day = date.getDay();
+  return day === 0 ? 'Chủ nhật' : `Thứ ${day + 1}`;
 }

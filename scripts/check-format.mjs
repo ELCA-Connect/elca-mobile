@@ -1,9 +1,21 @@
 import assert from 'node:assert/strict';
 
-import { ageFrom, decimal, displayName, initials, timeOf, weekdayShort } from '../src/utils/format.ts';
+import {
+  ageFrom,
+  dayMonth,
+  decimal,
+  displayName,
+  initials,
+  timeOf,
+  weekdayLong,
+  weekdayShort,
+} from '../src/utils/format.ts';
 
 // Family name first, and the email when there is no name at all.
-assert.equal(displayName({ firstName: 'Nam', lastName: 'Nguyễn Văn', email: 'a@b.c' }), 'Nguyễn Văn Nam');
+assert.equal(
+  displayName({ firstName: 'Nam', lastName: 'Nguyễn Văn', email: 'a@b.c' }),
+  'Nguyễn Văn Nam',
+);
 assert.equal(displayName({ firstName: 'Nam', lastName: null, email: 'a@b.c' }), 'Nam');
 assert.equal(displayName({ firstName: null, lastName: null, email: 'a@b.c' }), 'a@b.c');
 
@@ -30,5 +42,9 @@ assert.equal(decimal(2), '2');
 assert.equal(weekdayShort(new Date(2026, 9, 25)), 'CN');
 assert.equal(weekdayShort(new Date(2026, 9, 26)), 'Th 2');
 assert.equal(weekdayShort(new Date(2026, 9, 24)), 'Th 7');
+
+assert.equal(dayMonth(new Date(2026, 9, 2, 20, 0)), '02/10');
+assert.equal(weekdayLong(new Date(2026, 9, 23)), 'Thứ 6');
+assert.equal(weekdayLong(new Date(2026, 9, 25)), 'Chủ nhật');
 
 console.log('format: ok');
