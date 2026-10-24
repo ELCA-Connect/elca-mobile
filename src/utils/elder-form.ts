@@ -44,7 +44,13 @@ export type ElderField = {
   createOnly?: boolean;
 };
 
-export type ElderSection = { title: string; optional: boolean; fields: ElderField[] };
+export type ElderSection = {
+  title: string;
+  optional: boolean;
+  /** Optional, but worth filling in: shown as "Nên điền". */
+  recommended?: boolean;
+  fields: ElderField[];
+};
 
 const options = (labels: Record<string, string>): Option[] =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
@@ -141,6 +147,7 @@ export const ELDER_SECTIONS: ElderSection[] = [
   {
     title: 'Liên hệ khẩn cấp',
     optional: true,
+    recommended: true,
     fields: [
       { key: 'emergencyContactName', label: 'Họ và tên', kind: 'text', max: 150 },
       { key: 'emergencyContactPhone', label: 'Số điện thoại', kind: 'phone' },
@@ -292,6 +299,32 @@ export function elderServerErrors(errors: { field: string; message: string }[]):
   return found;
 }
 
+/** How many of `fields` hold something: the "Hồ sơ đã điền x/y mục" count. */
+export function filledCount(values: ElderValues, fields: ElderField[]) {
+  return fields.filter((field) => values[field.key].trim() !== '').length;
+}
+
+/** The label a choice field shows for a stored value, e.g. NEEDS_ASSISTANCE gives "Cần hỗ trợ". */
+export function choiceLabel(key: ElderKey, value: string) {
+  const field = FIELDS.find((known) => known.key === key);
+  return field?.options?.find((option) => option.value === value)?.label ?? value;
+}
+
+/**
+ * BMI = kg / m², one decimal, with the WHO band. Undefined when either side is missing or not a
+ * positive number. Takes the form's text or the saved number.
+ */
+export function bmi(heightCm: string | number | null | undefined, weightKg: string | number | null | undefined) {
+  const height = parseNumber(String(heightCm ?? ''));
+  const weight = parseNumber(String(weightKg ?? ''));
+  if (!height || !weight) return undefined;
+
+  const value = Math.round((weight / (height / 100) ** 2) * 10) / 10;
+  const label =
+    value < 18.5 ? 'Thiếu cân' : value < 25 ? 'Bình thường' : value < 30 ? 'Thừa cân' : 'Béo phì';
+  return { value, label, normal: label === 'Bình thường' };
+}
+
 // --- Invite form
 
 export type InviteValues = { email: string; memberRole: 'EDITOR' | 'VIEWER'; relationshipType: string };
@@ -299,7 +332,7 @@ export type InviteErrors = Partial<Record<'email' | 'relationshipType', string>>
 
 export const INVITE_ROLES: Option[] = [
   { value: 'VIEWER', label: 'Chỉ xem', description: 'Xem hồ sơ và nhóm chăm sóc.' },
-  { value: 'EDITOR', label: 'Được chỉnh sửa', description: 'Xem và cập nhật hồ sơ.' },
+  { value: 'EDITOR', label: 'Được chỉnh sửa', description: 'Xem và cập nhật hồ sơ, thuốc, lịch khám.' },
 ];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -323,4 +356,26 @@ export function inviteBody(values: InviteValues) {
     memberRole: values.memberRole,
     ...(relationshipType ? { relationshipType } : {}),
   };
+}
+
+// --- Member permissions form (UpdateElderProfileMemberRequest)
+
+export type MemberValues = Pick<InviteValues, 'memberRole' | 'relationshipType'>;
+
+export function validateMember(values: MemberValues): InviteErrors {
+  return values.relationshipType.trim().length > 50 ? { relationshipType: 'Tối đa 50 ký tự.' } : {};
+}
+
+/**
+ * The PATCH body, or undefined when nothing changed. `memberRole` is required by the API, so it is
+ * always sent; an emptied relationship goes as '' to clear it.
+ */
+export function memberBody(
+  values: MemberValues,
+  saved: { memberRole: string; relationshipType: string | null },
+) {
+  const relationshipType = values.relationshipType.trim();
+  const sameRelationship = relationshipType === (saved.relationshipType ?? '');
+  if (values.memberRole === saved.memberRole && sameRelationship) return undefined;
+  return { memberRole: values.memberRole, ...(sameRelationship ? {} : { relationshipType }) };
 }

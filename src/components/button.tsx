@@ -7,7 +7,8 @@ import { useTheme } from '@/hooks/use-theme';
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'outline';
+  /** `danger`: an outline in the error colour, for archiving and revoking. */
+  variant?: 'primary' | 'outline' | 'danger';
   /** Locks the button at full strength. Pass the "Đang…" text as `label`; no spinner by design. */
   loading?: boolean;
   /** Locks and dims the button, e.g. while another action is in flight. */
@@ -23,7 +24,8 @@ export function Button({
 }: ButtonProps) {
   const theme = useTheme();
   const locked = loading || disabled;
-  const outline = variant === 'outline';
+  const outline = variant !== 'primary';
+  const tone = variant === 'danger' ? 'error' : 'primary';
 
   return (
     <Pressable
@@ -35,12 +37,12 @@ export function Button({
         styles.button,
         {
           backgroundColor: outline ? 'transparent' : theme.primary,
-          borderColor: theme.primary,
+          borderColor: theme[tone],
           opacity: disabled && !loading ? 0.45 : pressed ? 0.85 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}>
-      <ThemedText type="button" themeColor={outline ? 'primary' : 'onPrimary'}>
+      <ThemedText type="button" themeColor={outline ? tone : 'onPrimary'}>
         {label}
       </ThemedText>
     </Pressable>

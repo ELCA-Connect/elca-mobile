@@ -5,13 +5,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorNotice } from '@/components/error-notice';
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
+  canEdit,
   getElderMembers,
   type ElderMember,
   type ElderProfile,
@@ -117,6 +118,16 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
                 member={member}
                 isSelf={member.appUserId === userId}
                 divided={index > 0}
+                // Only the owner changes permissions, and never the owner's own.
+                onPress={
+                  elder.currentUserRole === 'OWNER' && member.memberRole !== 'OWNER'
+                    ? () =>
+                        router.push({
+                          pathname: '/elder/[id]/members/[memberId]',
+                          params: { id: elder.id, memberId: member.id },
+                        })
+                    : undefined
+                }
               />
             ))
           ) : error ? (
@@ -138,21 +149,38 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
               }
             />
           ) : null}
-          {elder.currentUserRole === 'VIEWER' ? null : (
-            <Pressable
-              accessibilityRole="button"
+          <Action
+            icon="person"
+            label="Xem hồ sơ chi tiết"
+            onPress={() => router.push({ pathname: '/elder/[id]', params: { id: elder.id } })}
+          />
+          {canEdit(elder.currentUserRole) ? (
+            <Action
+              icon="edit"
+              label="Sửa hồ sơ"
               onPress={() => router.push({ pathname: '/elder/[id]/edit', params: { id: elder.id } })}
-              style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
-              <Icon name="edit" size={24} color={theme.primary} />
-              <ThemedText type="label" style={styles.text}>
-                Sửa hồ sơ
-              </ThemedText>
-              <Icon name="chevron-right" size={24} color={theme.textSecondary} />
-            </Pressable>
-          )}
+            />
+          ) : null}
         </View>
       ) : null}
     </ThemedView>
+  );
+}
+
+function Action({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const theme = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+      <Icon name={icon} size={24} color={theme.primary} />
+      <ThemedText type="label" style={styles.text}>
+        {label}
+      </ThemedText>
+      <Icon name="chevron-right" size={24} color={theme.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -161,15 +189,18 @@ type MemberRowProps = {
   isSelf: boolean;
   /** Draws the line that separates this row from the one above. */
   divided: boolean;
+  /** Opens the member's permissions. Leave out when the viewer may not change them. */
+  onPress?: () => void;
 };
 
-function MemberRow({ member, isSelf, divided }: MemberRowProps) {
+function MemberRow({ member, isSelf, divided, onPress }: MemberRowProps) {
   const theme = useTheme();
   const name = displayName(member);
   const tag = isSelf ? 'Bạn' : member.relationshipType;
+  const rowStyle = [styles.member, divided && { borderTopWidth: 1, borderTopColor: theme.border }];
 
-  return (
-    <View style={[styles.member, divided && { borderTopWidth: 1, borderTopColor: theme.border }]}>
+  const content = (
+    <>
       <Avatar name={name} />
       <View style={styles.text}>
         <View style={styles.memberName}>
@@ -192,7 +223,19 @@ function MemberRow({ member, isSelf, divided }: MemberRowProps) {
           {ROLE_LABEL[member.memberRole]}
         </ThemedText>
       </View>
-    </View>
+    </>
+  );
+
+  if (!onPress) return <View style={rowStyle}>{content}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Đổi quyền hoặc thu hồi quyền truy cập"
+      onPress={onPress}
+      style={({ pressed }) => [rowStyle, pressed && styles.pressed]}>
+      {content}
+      <Icon name="chevron-right" size={24} color={theme.textSecondary} />
+    </Pressable>
   );
 }
 

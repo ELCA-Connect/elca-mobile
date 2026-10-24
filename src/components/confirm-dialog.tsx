@@ -1,0 +1,95 @@
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+
+import { Button } from '@/components/button';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+type ConfirmDialogProps = {
+  visible: boolean;
+  title: string;
+  message: string;
+  /** The destructive action, e.g. "Lưu trữ". */
+  confirmLabel: string;
+  /** The request is on its way: the confirm button reads "Đang…" and nothing can be closed. */
+  busy?: boolean;
+  /** Why the last attempt failed. Shown above the buttons. */
+  error?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+/**
+ * Asks before an action that cannot be undone from the app. In-app on purpose: `Alert.alert`
+ * does nothing on react-native-web.
+ */
+export function ConfirmDialog({
+  visible,
+  title,
+  message,
+  confirmLabel,
+  busy = false,
+  error,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
+  const theme = useTheme();
+  const cancel = () => {
+    if (!busy) onCancel();
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={cancel}>
+      <View style={styles.center}>
+        <Pressable
+          accessibilityLabel="Đóng"
+          onPress={cancel}
+          style={[StyleSheet.absoluteFill, { backgroundColor: theme.scrim }]}
+        />
+        <ThemedView type="surface" style={styles.dialog} accessibilityViewIsModal>
+          <ThemedText type="cardTitle" accessibilityRole="header">
+            {title}
+          </ThemedText>
+          <ThemedText type="body" themeColor="textSecondary">
+            {message}
+          </ThemedText>
+          {error ? (
+            <ThemedText type="caption" themeColor="error" role="alert" accessibilityLiveRegion="polite">
+              {error}
+            </ThemedText>
+          ) : null}
+          <View style={styles.actions}>
+            <Button
+              variant="danger"
+              label={busy ? 'Đang xử lý…' : confirmLabel}
+              loading={busy}
+              onPress={onConfirm}
+            />
+            <Button variant="outline" label="Hủy" disabled={busy} onPress={cancel} />
+          </View>
+        </ThemedView>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: Spacing.four,
+  },
+  dialog: {
+    gap: Spacing.twoHalf,
+    padding: Spacing.four,
+    borderRadius: Radius.card,
+    width: '100%',
+    maxWidth: 400,
+    alignSelf: 'center',
+  },
+  actions: {
+    gap: Spacing.two,
+    marginTop: Spacing.two,
+  },
+});

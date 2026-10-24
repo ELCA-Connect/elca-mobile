@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { addElderMember } from '@/services/api';
+import { addElderMember, getElderProfile, type ElderRole } from '@/services/api';
 import { ApiError, errorMessage } from '@/utils/api-request';
 import {
   INVITE_ROLES,
@@ -36,6 +36,12 @@ export default function InviteMemberScreen() {
   const [sending, setSending] = useState(false);
   const email = useRef<TextInput>(null);
   const relationship = useRef<TextInput>(null);
+  const [role, setRole] = useState<ElderRole>();
+
+  // Only the owner invites (BR-17). The form shows meanwhile: the card only links here for owners.
+  useEffect(() => {
+    getElderProfile(id).then((elder) => setRole(elder.currentUserRole), () => {});
+  }, [id]);
 
   function change(field: 'email' | 'relationshipType', text: string) {
     setValues({ ...values, [field]: text });
@@ -76,6 +82,10 @@ export default function InviteMemberScreen() {
       if (emailError || status === 404 || status === 409) email.current?.focus();
       setSending(false);
     }
+  }
+
+  if (role && role !== 'OWNER') {
+    return <Redirect href={{ pathname: '/elder/[id]', params: { id } }} />;
   }
 
   return (
