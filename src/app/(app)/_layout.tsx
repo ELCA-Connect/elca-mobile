@@ -1,5 +1,33 @@
-import AppTabs from '@/components/app-tabs';
+import { Stack } from 'expo-router';
 
+import { Fonts } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+// Every signed-in route lives in this folder, and the root layout guards the folder as a whole,
+// so a new screen here cannot be opened while signed out. Only header options are listed below.
 export default function AppLayout() {
-  return <AppTabs />;
+  const theme = useTheme();
+
+  const formHeader = {
+    headerShown: true,
+    // Not shown next to the arrow, but it is what a screen reader calls the back button.
+    headerBackTitle: 'Hồ sơ',
+    headerBackButtonDisplayMode: 'minimal',
+    headerTintColor: theme.text,
+    headerTitleStyle: { fontFamily: Fonts.bold },
+  } as const;
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      {/* Pushed over the tabs, with the stack's own header for the title and the way back. */}
+      <Stack.Screen name="edit-profile" options={{ ...formHeader, title: 'Thông tin cá nhân' }} />
+      <Stack.Screen name="elder/new" options={{ ...formHeader, title: 'Thêm người thân' }} />
+      <Stack.Screen name="elder/[id]/edit" options={{ ...formHeader, title: 'Sửa hồ sơ' }} />
+      <Stack.Screen
+        name="elder/[id]/invite"
+        options={{ ...formHeader, title: 'Mời người cùng theo dõi' }}
+      />
+    </Stack>
+  );
 }
