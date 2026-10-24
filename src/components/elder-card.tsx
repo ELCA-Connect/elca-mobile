@@ -20,7 +20,7 @@ import {
 import { errorMessage } from '@/utils/api-request';
 import { ageFrom, displayName } from '@/utils/format';
 
-const ROLE_LABEL: Record<ElderRole, string> = {
+export const ROLE_LABEL: Record<ElderRole, string> = {
   OWNER: 'Chủ hồ sơ',
   EDITOR: 'Được chỉnh sửa',
   VIEWER: 'Chỉ xem',

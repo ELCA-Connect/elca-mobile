@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { ApiError, authorizedFetch, unwrap } from '../src/utils/api-request.ts';
+import { ApiError, authorizedFetch, query, unwrap } from '../src/utils/api-request.ts';
 
 const url = 'https://api.test/api/v1/users/me';
 
@@ -121,5 +121,14 @@ await assert.rejects(
   });
   assert.deepEqual(seen, [{ 'Content-Type': 'application/json', Authorization: 'Bearer old' }]);
 }
+
+// Query strings: undefined is left out, arrays repeat the key, values are encoded.
+assert.equal(query({}), '');
+assert.equal(query({ status: undefined }), '');
+assert.equal(
+  query({ elderProfileId: 'a1', page: 0, read: false, sort: ['scheduledAt,desc', 'name'] }),
+  '?elderProfileId=a1&page=0&read=false&sort=scheduledAt%2Cdesc&sort=name',
+);
+assert.equal(query({ from: '2026-10-24T00:00:00+07:00' }), '?from=2026-10-24T00%3A00%3A00%2B07%3A00');
 
 console.log('api-request: ok');

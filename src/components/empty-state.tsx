@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -11,15 +11,16 @@ type EmptyStateProps = {
   icon: IconName;
   title: string;
   message: string;
+  /** The one thing to do about it, e.g. "Thêm người thân". */
+  action?: { label: string; onPress: () => void };
 };
 
-/** Full-screen placeholder for a tab that has nothing to show yet. */
-export function EmptyState({ icon, title, message }: EmptyStateProps) {
+/** Fills the space below the header of a tab that has nothing to show yet. */
+export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
   const theme = useTheme();
-  const { top } = useSafeAreaInsets();
 
   return (
-    <ThemedView style={[styles.screen, { paddingTop: top, paddingBottom: BottomTabInset }]}>
+    <ThemedView style={[styles.screen, { paddingBottom: BottomTabInset }]}>
       <View style={[styles.badge, { backgroundColor: theme.backgroundSelected }]}>
         <Icon name={icon} size={40} color={theme.primary} />
       </View>
@@ -29,6 +30,11 @@ export function EmptyState({ icon, title, message }: EmptyStateProps) {
       <ThemedText type="body" themeColor="textSecondary" style={styles.message}>
         {message}
       </ThemedText>
+      {action ? (
+        <View style={styles.action}>
+          <Button label={action.label} onPress={action.onPress} />
+        </View>
+      ) : null}
     </ThemedView>
   );
 }
@@ -55,5 +61,9 @@ const styles = StyleSheet.create({
   message: {
     textAlign: 'center',
     maxWidth: 320,
+  },
+  action: {
+    alignSelf: 'stretch',
+    marginTop: Spacing.four,
   },
 });

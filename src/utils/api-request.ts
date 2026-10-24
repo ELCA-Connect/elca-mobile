@@ -56,6 +56,18 @@ export function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : 'Không kết nối được. Vui lòng thử lại.';
 }
 
+/**
+ * `?a=1&sort=x&sort=y` from an object. Skips undefined values; an array repeats the key, the way
+ * Spring reads `sort`. Hand-rolled because React Native's URLSearchParams is incomplete.
+ */
+export function query(params: Record<string, string | number | boolean | string[] | undefined>) {
+  const pairs = Object.entries(params).flatMap(([key, value]) =>
+    value === undefined ? [] : [value].flat().map((item) => [key, String(item)]),
+  );
+  if (pairs.length === 0) return '';
+  return `?${pairs.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')}`;
+}
+
 /** Returns `data` from the `{ success, code, message, data, errors, traceId }` envelope, or throws ApiError. */
 export async function unwrap<T>(response: Response): Promise<T> {
   // An error page from a proxy is not JSON, but its status is still usable.

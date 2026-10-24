@@ -22,6 +22,7 @@ const symbols = {
   'expand-more': { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
   'chevron-right': { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
+  'check-circle': { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   group: { ios: 'person.2', android: 'group', web: 'group' },
 } as const satisfies Record<string, SymbolViewProps['name']>;

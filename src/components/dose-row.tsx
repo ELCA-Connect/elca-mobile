@@ -1,0 +1,138 @@
+import { StyleSheet, View } from 'react-native';
+
+import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
+import { StatusPill, type PillTone } from '@/components/status-pill';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Fonts, Radius, Spacing, cardShadow } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import type { IntakeStatus, MedicationIntake } from '@/services/api';
+import { decimal, timeOf } from '@/utils/format';
+
+// TAKEN has no pill: it is drawn as a check and text, as in the design.
+const PILLS: Record<Exclude<IntakeStatus, 'TAKEN'>, { label: string; tone: PillTone }> = {
+  PENDING: { label: 'Sắp tới', tone: 'primary' },
+  MISSED: { label: 'Bị lỡ', tone: 'warning' },
+  SKIPPED: { label: 'Bỏ qua', tone: 'neutral' },
+  CANCELLED: { label: 'Đã hủy', tone: 'neutral' },
+};
+
+type DoseRowProps = {
+  intake: MedicationIntake;
+  /** Follows the dose, e.g. "Uống lúc 07:12 • Nguyễn Văn Nam" or the medication's instructions. */
+  detail?: string;
+  /** Leave both out for a viewer: the buttons are then not shown at all. */
+  onTaken?: () => void;
+  onSkip?: () => void;
+  /** Locks the buttons while the answer to one of them is on its way. */
+  busy?: boolean;
+};
+
+/** One planned dose: time | name and amount | status, with "Đã uống" / "Bỏ qua" while open. */
+export function DoseRow({ intake, detail, onTaken, onSkip, busy = false }: DoseRowProps) {
+  const theme = useTheme();
+  const { status } = intake;
+  const open = status === 'PENDING' || status === 'MISSED';
+  const time = timeOf(intake.scheduledAt);
+  const dose = `${decimal(intake.doseAmount)} ${intake.doseUnit}`;
+
+  const timeColor =
+    status === 'MISSED' ? theme.warningStrong : status === 'PENDING' ? theme.primary : theme.textSecondary;
+
+  return (
+    <ThemedView
+      type="surface"
+      style={[
+        styles.card,
+        {
+          borderColor: status === 'MISSED' ? theme.warning : theme.border,
+          boxShadow: cardShadow(theme.shadow),
+        },
+      ]}>
+      <View style={styles.row}>
+        <ThemedText type="label" style={[styles.time, { color: timeColor }]}>
+          {time}
+        </ThemedText>
+        <View style={[styles.rule, { backgroundColor: theme.border }]} />
+        <View style={styles.text}>
+          <ThemedText type="label" style={styles.name}>
+            {intake.medicationName}
+          </ThemedText>
+          <ThemedText type="caption" themeColor="textSecondary">
+            {[dose, detail].filter(Boolean).join(' • ')}
+          </ThemedText>
+        </View>
+        {status === 'TAKEN' ? (
+          <View style={styles.taken}>
+            <Icon name="check-circle" size={18} color={theme.onSuccessSoft} />
+            <ThemedText type="caption" themeColor="onSuccessSoft" style={styles.takenText}>
+              Đã uống
+            </ThemedText>
+          </View>
+        ) : (
+          <StatusPill {...PILLS[status]} />
+        )}
+      </View>
+
+      {open && onTaken && onSkip ? (
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <Button
+              label={status === 'MISSED' ? 'Đã uống muộn' : 'Đã uống'}
+              onPress={onTaken}
+              disabled={busy}
+            />
+          </View>
+          <View style={styles.action}>
+            <Button variant="outline" label="Bỏ qua" onPress={onSkip} disabled={busy} />
+          </View>
+        </View>
+      ) : null}
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: Radius.button,
+    borderWidth: 1,
+    padding: Spacing.three,
+    gap: Spacing.twoHalf,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  time: {
+    width: 48,
+    textAlign: 'center',
+  },
+  rule: {
+    width: 1,
+    alignSelf: 'stretch',
+  },
+  text: {
+    flex: 1,
+  },
+  name: {
+    fontFamily: Fonts.bold,
+  },
+  taken: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  takenText: {
+    fontFamily: Fonts.medium,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  action: {
+    flex: 1,
+  },
+});

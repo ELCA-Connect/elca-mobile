@@ -25,3 +25,22 @@ export function ageFrom(dateOfBirth: string | null, today = new Date()) {
   const age = today.getFullYear() - year - (hadBirthday ? 0 : 1);
   return age >= 0 ? age : undefined;
 }
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** HH:mm of a date-time, in the device's time zone. */
+export function timeOf(dateTime: string | Date) {
+  const date = new Date(dateTime);
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Vietnamese decimal comma: 0.5 gives "0,5". */
+export function decimal(value: number) {
+  return String(value).replace('.', ',');
+}
+
+/** "CN", "Th 2" … "Th 7". */
+export function weekdayShort(date: Date) {
+  const day = date.getDay();
+  return day === 0 ? 'CN' : `Th ${day + 1}`;
+}

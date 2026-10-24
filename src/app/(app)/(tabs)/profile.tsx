@@ -1,6 +1,6 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { ElderCard } from '@/components/elder-card';
 import { ErrorNotice } from '@/components/error-notice';
 import { Icon } from '@/components/icon';
+import { ListCard, ListRow } from '@/components/list-card';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -70,18 +71,14 @@ export default function ProfileScreen() {
             <ThemedText type="overline" themeColor="textSecondary" accessibilityRole="header">
               Tài khoản
             </ThemedText>
-            <ThemedView type="surface" style={[styles.list, { borderColor: theme.border }]}>
-              <Pressable
-                accessibilityRole="button"
+            <ListCard>
+              <ListRow
+                title="Thông tin cá nhân"
+                leading={<Icon name="person" size={24} color={theme.primary} />}
+                trailing={<Icon name="chevron-right" size={24} color={theme.textSecondary} />}
                 onPress={() => router.push('/edit-profile')}
-                style={({ pressed }) => [styles.listRow, pressed && styles.pressed]}>
-                <Icon name="person" size={24} color={theme.primary} />
-                <ThemedText type="label" style={styles.rowText}>
-                  Thông tin cá nhân
-                </ThemedText>
-                <Icon name="chevron-right" size={24} color={theme.textSecondary} />
-              </Pressable>
-            </ThemedView>
+              />
+            </ListCard>
 
             <ThemedText type="overline" themeColor="textSecondary" accessibilityRole="header">
               Người thân được chăm sóc
@@ -187,21 +184,6 @@ const styles = StyleSheet.create({
   },
   centered: {
     textAlign: 'center',
-  },
-  list: {
-    borderRadius: Radius.card,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.twoHalf,
-    paddingHorizontal: Spacing.three,
-    minHeight: 56,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   card: {
     alignItems: 'center',
