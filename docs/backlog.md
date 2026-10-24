@@ -9,12 +9,12 @@ Nguồn: doc EXE101 (các phần CP1, Các tính năng, IOT-device, Gói dịch 
 
 | Trạng thái | Số task |
 |---|---|
-| Xong | 14 |
-| Cần làm | 43 |
+| Xong | 23 |
+| Cần làm | 34 |
 | Chờ backend | 11 |
 | Để sau | 5 |
 
-Story point: 140 tổng, 40 đã xong. Task backend (BE) và để sau (L) chưa ước lượng.
+Story point: 140 tổng, 58 đã xong. Task backend (BE) và để sau (L) chưa ước lượng.
 
 Trạng thái: **Xong** đã có trong code; **Cần làm** đủ API để làm; **Chờ backend** cần một yêu cầu BE trước; **Để sau** chưa có API.
 
@@ -67,17 +67,19 @@ Trạng thái: **Xong** đã có trong code; **Cần làm** đủ API để làm
 
 ### E4 Thuốc & lịch uống
 
+Đã triển khai T-040–T-048. Kiểm tra logic, typecheck, lint và luồng chính trên backend thật ở 390 px light/dark đã pass (OWNER). Chưa kiểm tra native, VIEWER/EDITOR, đổi người thân và lịch sử có dữ liệu. Chi tiết trong docs/superpowers/plans/2026-10-24-medications.md.
+
 | ID | Task | Màn hình | Endpoint | BR | Tiêu chí chấp nhận | Ưu tiên | SP | Phụ thuộc | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-040 | Danh sách thuốc đang dùng | Lịch trình: Thuốc | GET /elder-profiles/{id}/medications | BR-21 | Lọc status=ACTIVE; dòng phụ: dạng thuốc, công dụng, lịch tóm tắt; trống thì EmptyState + Thêm thuốc. | P0 | 2 | T-003, T-005 | Cần làm |  |
-| T-041 | Form thêm thuốc | Thêm thuốc | POST /elder-profiles/{id}/medications | BR-21 | Tên bắt buộc (200); hàm lượng ≥ 0,01; giới hạn ký tự theo schema; lưu xong mở form lịch uống. | P0 | 3 | T-005 | Cần làm |  |
-| T-042 | Sửa thuốc | Thêm thuốc | PATCH /elder-profiles/{id}/medications/{medicationId} | BR-22 | Chỉ gửi field thay đổi; không gửi ARCHIVED. | P0 | 2 | T-041 | Cần làm |  |
-| T-043 | Chi tiết thuốc | Chi tiết thuốc | GET /elder-profiles/{id}/medications/{medicationId} | BR-21 | Hiện cách dùng, bác sĩ kê đơn, ghi chú, lịch uống, lịch sử uống. | P0 | 2 | T-005 | Cần làm |  |
-| T-044 | Tạm ngừng / dùng lại thuốc | Chi tiết thuốc | PATCH /elder-profiles/{id}/medications/{medicationId} | BR-22 | Đổi status ACTIVE ↔ INACTIVE; danh sách đang dùng cập nhật. | P1 | 1 | T-043 | Cần làm |  |
-| T-045 | Lưu trữ và khôi phục thuốc | Chi tiết thuốc | DELETE /elder-profiles/{id}/medications/{medicationId}<br>POST /elder-profiles/{id}/medications/{medicationId}/restore | BR-22, BR-23 | Xác nhận trước khi lưu trữ; khôi phục xong thuốc ở trạng thái INACTIVE. | P1 | 2 | T-043 | Cần làm | Cần chỗ xem thuốc đã lưu trữ. |
-| T-046 | Danh sách lịch uống của một thuốc | Chi tiết thuốc | GET /medications/{medicationId}/schedules<br>GET /medications/{medicationId}/schedules/{scheduleId} | BR-24 | Mỗi lịch hiện giờ, liều, kiểu lặp, ngày bắt đầu/kết thúc. | P0 | 1 | T-043 | Cần làm |  |
-| T-047 | Form thêm lịch uống | Thêm lịch uống | POST /medications/{medicationId}/schedules | BR-24 | DAILY hoặc WEEKLY; WEEKLY bắt buộc ít nhất 1 ngày; zoneId Asia/Ho_Chi_Minh; câu tóm tắt đọc lại lựa chọn. | P0 | 3 | T-005 | Cần làm | Chờ chốt định dạng scheduledTime (BE-03). |
-| T-048 | Sửa và lưu trữ lịch uống | Thêm lịch uống | PATCH /medications/{medicationId}/schedules/{scheduleId}<br>DELETE /medications/{medicationId}/schedules/{scheduleId} | BR-24 | Xóa ngày kết thúc bằng clearEndDate; lưu trữ cần xác nhận. | P1 | 2 | T-047 | Cần làm |  |
+| T-040 | Danh sách thuốc đang dùng | Lịch trình: Thuốc | GET /elder-profiles/{id}/medications | BR-21 | Lọc status=ACTIVE; dòng phụ: dạng thuốc, công dụng, lịch tóm tắt; trống thì EmptyState + Thêm thuốc. | P0 | 2 | T-003, T-005 | Xong |  |
+| T-041 | Form thêm thuốc | Thêm thuốc | POST /elder-profiles/{id}/medications | BR-21 | Tên bắt buộc (200); hàm lượng ≥ 0,01 và phải có đơn vị khi điền; giới hạn ký tự theo schema; lưu xong mở form lịch uống. | P0 | 3 | T-005 | Xong |  |
+| T-042 | Sửa thuốc | Thêm thuốc | PATCH /elder-profiles/{id}/medications/{medicationId} | BR-22 | Chỉ gửi field thay đổi; không gửi ARCHIVED. | P0 | 2 | T-041 | Xong |  |
+| T-043 | Chi tiết thuốc | Chi tiết thuốc | GET /elder-profiles/{id}/medications/{medicationId} | BR-21 | Hiện cách dùng, bác sĩ kê đơn, ghi chú, lịch uống, lịch sử uống. | P0 | 2 | T-005 | Xong |  |
+| T-044 | Tạm ngừng / dùng lại thuốc | Chi tiết thuốc | PATCH /elder-profiles/{id}/medications/{medicationId} | BR-22 | Đổi status ACTIVE ↔ INACTIVE; danh sách đang dùng cập nhật. | P1 | 1 | T-043 | Xong |  |
+| T-045 | Lưu trữ và khôi phục thuốc | Chi tiết thuốc | DELETE /elder-profiles/{id}/medications/{medicationId}<br>POST /elder-profiles/{id}/medications/{medicationId}/restore | BR-22, BR-23 | Xác nhận trước khi lưu trữ; khôi phục xong thuốc ở trạng thái INACTIVE. | P1 | 2 | T-043 | Xong | Xem ở màn Thuốc tạm ngừng và đã lưu trữ. |
+| T-046 | Danh sách lịch uống của một thuốc | Chi tiết thuốc | GET /medications/{medicationId}/schedules<br>GET /medications/{medicationId}/schedules/{scheduleId} | BR-24 | Mỗi lịch hiện giờ, liều, kiểu lặp, ngày bắt đầu/kết thúc. | P0 | 1 | T-043 | Xong |  |
+| T-047 | Form thêm lịch uống | Thêm lịch uống | POST /medications/{medicationId}/schedules | BR-24 | DAILY hoặc WEEKLY; WEEKLY bắt buộc ít nhất 1 ngày; zoneId Asia/Ho_Chi_Minh; câu tóm tắt đọc lại lựa chọn. | P0 | 3 | T-005 | Xong | Backend nhận/trả HH:mm; chờ cập nhật Swagger (BE-03). |
+| T-048 | Sửa và lưu trữ lịch uống | Thêm lịch uống | PATCH /medications/{medicationId}/schedules/{scheduleId}<br>DELETE /medications/{medicationId}/schedules/{scheduleId} | BR-24 | Xóa ngày kết thúc bằng clearEndDate; lưu trữ cần xác nhận. | P1 | 2 | T-047 | Xong |  |
 
 ### E5 Theo dõi uống thuốc
 
@@ -187,10 +189,10 @@ Trạng thái: **Xong** đã có trong code; **Cần làm** đủ API để làm
 | BR-18 | Nhóm chăm sóc | Đổi quyền hoặc quan hệ của thành viên: chỉ OWNER, không cấp OWNER qua API này, kèm version. | Swagger › PATCH .../members/{memberId} | Chưa | T-032 |  |
 | BR-19 | Nhóm chăm sóc | Thu hồi quyền: chỉ OWNER, không thu hồi chính OWNER. Thành viên chuyển REVOKED (không xóa), kèm version. | Swagger › DELETE .../members/{memberId} | Chưa | T-033 |  |
 | BR-20 | Nhóm chăm sóc | Nhiều người thân cùng theo dõi một người lớn tuổi. | Doc EXE101 › Gói dịch vụ (Family Basic) | Đã đáp ứng |  | Giới hạn theo gói chưa có API. |
-| BR-21 | Thuốc | Tạo, sửa, lưu trữ thuốc: OWNER hoặc EDITOR. VIEWER chỉ xem. | Swagger › medications | Chưa | T-034, T-040, T-041, T-043 |  |
-| BR-22 | Thuốc | PATCH thuốc chỉ đổi ACTIVE/INACTIVE, không dùng để lưu trữ. Lưu trữ dùng DELETE (xóa mềm, có thể khôi phục). | Swagger › PATCH/DELETE medications | Chưa | T-042, T-044, T-045 |  |
-| BR-23 | Thuốc | Khôi phục thuốc ARCHIVED chuyển về INACTIVE để lịch uống cũ không tự chạy lại. | Swagger › POST .../restore | Chưa | T-045 |  |
-| BR-24 | Thuốc | Lịch uống: liều + đơn vị, giờ uống, lặp DAILY hoặc WEEKLY (chọn ngày trong tuần), ngày bắt đầu, ngày kết thúc tùy chọn, múi giờ. | Swagger › MedicationScheduleCreationRequest | Chưa | T-046, T-047, T-048, BE-03 |  |
+| BR-21 | Thuốc | Tạo, sửa, lưu trữ thuốc: OWNER hoặc EDITOR. VIEWER chỉ xem. | Swagger › medications | Đã đáp ứng | T-034, T-040, T-041, T-043 |  |
+| BR-22 | Thuốc | PATCH thuốc chỉ đổi ACTIVE/INACTIVE, không dùng để lưu trữ. Lưu trữ dùng DELETE (xóa mềm, có thể khôi phục). | Swagger › PATCH/DELETE medications | Đã đáp ứng | T-042, T-044, T-045 |  |
+| BR-23 | Thuốc | Khôi phục thuốc ARCHIVED chuyển về INACTIVE để lịch uống cũ không tự chạy lại. | Swagger › POST .../restore | Đã đáp ứng | T-045 |  |
+| BR-24 | Thuốc | Lịch uống: liều + đơn vị, giờ uống, lặp DAILY hoặc WEEKLY (chọn ngày trong tuần), ngày bắt đầu, ngày kết thúc tùy chọn, múi giờ. | Swagger › MedicationScheduleCreationRequest | Một phần | T-046, T-047, T-048, BE-03 | Đã xác minh backend nhận/trả HH:mm. Chờ cập nhật Swagger (BE-03). |
 | BR-25 | Uống thuốc | Mỗi liều được xác nhận đã uống hoặc bỏ qua (kèm ghi chú). Hệ thống ghi người xác nhận và nguồn: người thân, thiết bị hoặc hệ thống. | Doc EXE101 › Các tính năng; Swagger › MedicationIntakeResponse | Chưa | T-050, T-051, T-052, T-053, T-054, T-090 | Người lớn tuổi xác nhận qua vòng tay, caregiver xác nhận hộ. |
 | BR-26 | Uống thuốc | Liều không được xác nhận đúng giờ chuyển MISSED và người thân được thông báo. | Doc EXE101 › CP1 Pain point 2; Swagger (MISSED, MEDICATION_REMINDER) | Chờ backend | T-050, T-090, BE-01 | Cần API liều theo người thân (BE-01) để hiện trên app. |
 | BR-27 | Uống thuốc | Nhắc thuốc qua thông báo đẩy trên app và qua vòng tay (âm thanh, rung). | Doc EXE101 › Các tính năng; IOT-device | Chưa | T-080 | Phần app phụ thuộc đăng ký push. |
@@ -230,17 +232,17 @@ Trạng thái: **Xong** đã có trong code; **Cần làm** đủ API để làm
 | POST | `/elder-profiles/{elderProfileId}/members` | Thêm thành viên quản lý hồ sơ | T-031 | Đã dùng trong app |
 | PATCH | `/elder-profiles/{elderProfileId}/members/{memberId}` | Cập nhật quyền của thành viên | T-032 | Có task, chưa làm |
 | DELETE | `/elder-profiles/{elderProfileId}/members/{memberId}` | Thu hồi quyền truy cập của thành viên | T-033 | Có task, chưa làm |
-| GET | `/elder-profiles/{elderProfileId}/medications` | Lấy danh sách thuốc | T-040 | Có task, chưa làm |
-| POST | `/elder-profiles/{elderProfileId}/medications` | Tạo thuốc mới | T-041 | Có task, chưa làm |
-| GET | `/elder-profiles/{elderProfileId}/medications/{medicationId}` | Xem chi tiết thuốc | T-043 | Có task, chưa làm |
-| PATCH | `/elder-profiles/{elderProfileId}/medications/{medicationId}` | Cập nhật thuốc | T-042, T-044 | Có task, chưa làm |
-| DELETE | `/elder-profiles/{elderProfileId}/medications/{medicationId}` | Lưu trữ thuốc | T-045 | Có task, chưa làm |
-| POST | `/elder-profiles/{elderProfileId}/medications/{medicationId}/restore` | Khôi phục thuốc | T-045 | Có task, chưa làm |
-| GET | `/medications/{medicationId}/schedules` | Lấy danh sách lịch uống thuốc | T-046 | Có task, chưa làm |
-| POST | `/medications/{medicationId}/schedules` | Tạo lịch uống thuốc | T-047 | Có task, chưa làm |
-| GET | `/medications/{medicationId}/schedules/{scheduleId}` | Xem chi tiết lịch uống thuốc | T-046 | Có task, chưa làm |
-| PATCH | `/medications/{medicationId}/schedules/{scheduleId}` | Cập nhật lịch uống thuốc | T-048 | Có task, chưa làm |
-| DELETE | `/medications/{medicationId}/schedules/{scheduleId}` | Lưu trữ lịch uống thuốc | T-048 | Có task, chưa làm |
+| GET | `/elder-profiles/{elderProfileId}/medications` | Lấy danh sách thuốc | T-040 | Đã dùng trong app |
+| POST | `/elder-profiles/{elderProfileId}/medications` | Tạo thuốc mới | T-041 | Đã dùng trong app |
+| GET | `/elder-profiles/{elderProfileId}/medications/{medicationId}` | Xem chi tiết thuốc | T-043 | Đã dùng trong app |
+| PATCH | `/elder-profiles/{elderProfileId}/medications/{medicationId}` | Cập nhật thuốc | T-042, T-044 | Đã dùng trong app |
+| DELETE | `/elder-profiles/{elderProfileId}/medications/{medicationId}` | Lưu trữ thuốc | T-045 | Đã dùng trong app |
+| POST | `/elder-profiles/{elderProfileId}/medications/{medicationId}/restore` | Khôi phục thuốc | T-045 | Đã dùng trong app |
+| GET | `/medications/{medicationId}/schedules` | Lấy danh sách lịch uống thuốc | T-046 | Đã dùng trong app |
+| POST | `/medications/{medicationId}/schedules` | Tạo lịch uống thuốc | T-047 | Đã dùng trong app |
+| GET | `/medications/{medicationId}/schedules/{scheduleId}` | Xem chi tiết lịch uống thuốc | T-046 | Đã dùng trong app |
+| PATCH | `/medications/{medicationId}/schedules/{scheduleId}` | Cập nhật lịch uống thuốc | T-048 | Đã dùng trong app |
+| DELETE | `/medications/{medicationId}/schedules/{scheduleId}` | Lưu trữ lịch uống thuốc | T-048 | Đã dùng trong app |
 | GET | `/medication-intakes` | Xem lịch sử uống thuốc theo thuốc | T-050, T-053, T-090, T-100 | Có task, chưa làm |
 | GET | `/medication-intakes/{intakeId}` | Xem chi tiết một lần uống thuốc | T-053 | Có task, chưa làm |
 | POST | `/medication-intakes/{intakeId}/skip` | Đánh dấu bỏ qua lần uống thuốc | T-052 | Có task, chưa làm |
