@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict';
 
 import {
+  bmi,
+  choiceLabel,
+  ELDER_SECTIONS,
   elderBody,
   elderServerErrors,
   elderValues,
+  filledCount,
   inviteBody,
   maskDate,
+  memberBody,
   parseDate,
   validateElder,
   validateInvite,
+  validateMember,
 } from '../src/utils/elder-form.ts';
 
 const today = new Date(2026, 9, 13);
@@ -134,5 +140,36 @@ assert.deepEqual(inviteBody({ ...invite, relationshipType: ' ' }), {
 assert.ok(validateInvite({ ...invite, email: '' }).email);
 assert.ok(validateInvite({ ...invite, email: 'mai@email' }).email);
 assert.ok(validateInvite({ ...invite, relationshipType: 'a'.repeat(51) }).relationshipType);
+
+// Filled count, choice labels and BMI (WHO bands).
+const basics = ELDER_SECTIONS[0].fields;
+assert.equal(filledCount(empty, basics), 0);
+assert.equal(filledCount({ ...empty, fullName: 'Lan', address: '  ', gender: 'Nữ' }, basics), 2);
+assert.equal(choiceLabel('mobilityLevel', 'NEEDS_ASSISTANCE'), 'Cần hỗ trợ');
+assert.equal(choiceLabel('mobilityLevel', 'UNKNOWN'), 'UNKNOWN');
+assert.deepEqual(bmi(155, 52), { value: 21.6, label: 'Bình thường', normal: true });
+assert.deepEqual(bmi('155', '52,5'), { value: 21.9, label: 'Bình thường', normal: true });
+assert.equal(bmi(160, 47).label, 'Thiếu cân');
+// The band follows the rounded value on screen: 24,9 is normal, 25,0 is not.
+assert.equal(bmi(160, 63.7).label, 'Bình thường');
+assert.equal(bmi(160, 64).label, 'Thừa cân');
+assert.equal(bmi(160, 77).label, 'Béo phì');
+assert.equal(bmi(null, 52), undefined);
+assert.equal(bmi('', '52'), undefined);
+assert.equal(bmi(0, 52), undefined);
+
+// Member permissions form.
+const member = { memberRole: 'VIEWER', relationshipType: 'Con gái' };
+assert.equal(memberBody({ memberRole: 'VIEWER', relationshipType: ' Con gái ' }, member), undefined);
+assert.deepEqual(memberBody({ memberRole: 'EDITOR', relationshipType: 'Con gái' }, member), {
+  memberRole: 'EDITOR',
+});
+assert.deepEqual(memberBody({ memberRole: 'VIEWER', relationshipType: '' }, member), {
+  memberRole: 'VIEWER',
+  relationshipType: '',
+});
+assert.equal(memberBody({ memberRole: 'VIEWER', relationshipType: '' }, { ...member, relationshipType: null }), undefined);
+assert.deepEqual(validateMember(member), {});
+assert.ok(validateMember({ ...member, relationshipType: 'a'.repeat(51) }).relationshipType);
 
 console.log('elder-form: ok');

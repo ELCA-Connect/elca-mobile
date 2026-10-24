@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,7 +7,12 @@ import { ErrorNotice } from '@/components/error-notice';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
-import { getElderProfile, updateElderProfile, type ElderProfileDetail } from '@/services/api';
+import {
+  canEdit,
+  getElderProfile,
+  updateElderProfile,
+  type ElderProfileDetail,
+} from '@/services/api';
 import { errorMessage } from '@/utils/api-request';
 
 // The title and the back button come from the stack header (see src/app/_layout.tsx).
@@ -24,6 +29,11 @@ export default function EditElderScreen() {
   function retry() {
     setError(undefined);
     setAttempt((count) => count + 1);
+  }
+
+  // A viewer reaching this through a link: the profile is still there to read, the form is not.
+  if (elder && !canEdit(elder.currentUserRole)) {
+    return <Redirect href={{ pathname: '/elder/[id]', params: { id } }} />;
   }
 
   return (

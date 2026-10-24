@@ -22,6 +22,8 @@ export type TextFieldProps = TextInputProps & {
   helper?: string;
   /** Password field: hides the text and adds a show/hide toggle. */
   secure?: boolean;
+  /** Short text read from the value, shown at the end of the box, e.g. "68 tuổi". */
+  suffix?: string;
   ref?: Ref<TextInput>;
 };
 
@@ -35,6 +37,7 @@ export function TextField({
   error,
   helper,
   secure = false,
+  suffix,
   readOnly = false,
   multiline = false,
   ref,
@@ -108,6 +111,11 @@ export function TextField({
           }}
           {...rest}
         />
+        {suffix ? (
+          <ThemedText type="caption" themeColor="primary" style={styles.suffix}>
+            {suffix}
+          </ThemedText>
+        ) : null}
         {readOnly ? <Icon name="lock" color={theme.textSecondary} /> : null}
         {secure ? (
           <Pressable
@@ -163,6 +171,10 @@ const styles = StyleSheet.create({
   multiline: {
     minHeight: 96,
     textAlignVertical: 'top',
+  },
+  suffix: {
+    fontFamily: Fonts.medium,
+    flexShrink: 0,
   },
   toggle: {
     width: 44,

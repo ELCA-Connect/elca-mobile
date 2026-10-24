@@ -23,7 +23,13 @@ export default function AppLayout() {
       {/* Pushed over the tabs, with the stack's own header for the title and the way back. */}
       <Stack.Screen name="edit-profile" options={{ ...formHeader, title: 'Thông tin cá nhân' }} />
       <Stack.Screen name="elder/new" options={{ ...formHeader, title: 'Thêm người thân' }} />
+      {/* "Sửa" in the header is set by the screen, which knows the user's role. */}
+      <Stack.Screen name="elder/[id]/index" options={{ ...formHeader, title: 'Hồ sơ người thân' }} />
       <Stack.Screen name="elder/[id]/edit" options={{ ...formHeader, title: 'Sửa hồ sơ' }} />
+      <Stack.Screen
+        name="elder/[id]/members/[memberId]"
+        options={{ ...formHeader, title: 'Quyền thành viên' }}
+      />
       <Stack.Screen
         name="elder/[id]/invite"
         options={{ ...formHeader, title: 'Mời người cùng theo dõi' }}

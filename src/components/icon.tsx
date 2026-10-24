@@ -25,6 +25,20 @@ const symbols = {
   'check-circle': { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   group: { ios: 'person.2', android: 'group', web: 'group' },
+  medication: { ios: 'pills', android: 'medication', web: 'medication' },
+  'medical-information': {
+    ios: 'cross.case',
+    android: 'medical_information',
+    web: 'medical_information',
+  },
+  'directions-walk': { ios: 'figure.walk', android: 'directions_walk', web: 'directions_walk' },
+  'contact-emergency': {
+    ios: 'person.crop.circle.badge.exclamationmark',
+    android: 'contact_emergency',
+    web: 'contact_emergency',
+  },
+  'location-on': { ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' },
+  warning: { ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof symbols;

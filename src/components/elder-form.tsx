@@ -4,19 +4,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ChoiceChips } from '@/components/choice-chips';
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing, cardShadow } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiError, errorMessage } from '@/utils/api-request';
 import {
+  bmi,
   ELDER_SECTIONS,
   elderBody,
   elderServerErrors,
   elderValues,
+  filledCount,
   maskDate,
+  parseDate,
   validateElder,
   type ElderBody,
   type ElderErrors,
@@ -24,7 +27,11 @@ import {
   type ElderKey,
   type ElderSaved,
 } from '@/utils/elder-form';
+import { ageFrom, decimal } from '@/utils/format';
 import { leave } from '@/utils/navigation';
+
+// In ELDER_SECTIONS order.
+const SECTION_ICONS: IconName[] = ['person', 'monitor-heart', 'directions-walk', 'contact-emergency'];
 
 type ElderFormProps = {
   /** The profile being edited. Leave out for a new one. */
@@ -39,6 +46,7 @@ type ElderFormProps = {
  * closed on a new profile.
  */
 export function ElderForm({ saved, onSubmit }: ElderFormProps) {
+  const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
   const [values, setValues] = useState(() => elderValues(saved));
   const [errors, setErrors] = useState<ElderErrors>({});
@@ -51,6 +59,10 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
     ...section,
     fields: section.fields.filter((field) => !(field.createOnly && saved)),
   }));
+  const allFields = sections.flatMap((section) => section.fields);
+  const isoBirth = parseDate(values.dateOfBirth);
+  const age = isoBirth ? ageFrom(isoBirth) : undefined;
+  const index = bmi(values.heightCm, values.weightKg);
 
   function change(field: ElderField, text: string) {
     setValues({ ...values, [field.key]: field.kind === 'date' ? maskDate(text) : text });
@@ -131,6 +143,7 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
         value={values[field.key]}
         error={errors[field.key]}
         helper={field.helper}
+        suffix={field.key === 'dateOfBirth' && age !== undefined ? `${age} tuổi` : undefined}
         placeholder={field.placeholder}
         editable={!saving}
         multiline={field.kind === 'multiline'}
@@ -155,23 +168,59 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: bottom + Spacing.four }]}>
-      {sections.map((section, index) => (
+      <Progress
+        filled={filledCount(values, allFields)}
+        total={allFields.length}
+        caption={
+          saved
+            ? 'Người chăm sóc đọc hồ sơ này khi cần hỗ trợ người thân.'
+            : 'Chỉ cần họ và tên để lưu. Các mục khác có thể điền sau.'
+        }
+      />
+      {sections.map((section, sectionIndex) => (
         <Section
           key={section.title}
           title={section.title}
-          optional={section.optional}
-          open={open[index]}
-          onToggle={() => setOpen(open.map((isOpen, i) => (i === index ? !isOpen : isOpen)))}>
+          icon={SECTION_ICONS[sectionIndex]}
+          subtitle={
+            section.optional
+              ? section.recommended
+                ? 'Không bắt buộc • Nên điền'
+                : 'Không bắt buộc'
+              : undefined
+          }
+          filled={filledCount(values, section.fields)}
+          total={section.fields.length}
+          open={open[sectionIndex]}
+          onToggle={() =>
+            setOpen(open.map((isOpen, i) => (i === sectionIndex ? !isOpen : isOpen)))
+          }>
           {rows(section.fields).map((row) =>
             row.length === 1 ? (
               renderField(row[0])
             ) : (
-              <View key={row[0].key} style={styles.pair}>
-                {row.map((field) => (
-                  <View key={field.key} style={styles.half}>
-                    {renderField(field)}
+              <View key={row[0].key} style={styles.rowGroup}>
+                <View style={styles.pair}>
+                  {row.map((field) => (
+                    <View key={field.key} style={styles.half}>
+                      {renderField(field)}
+                    </View>
+                  ))}
+                </View>
+                {/* The only pair is height and weight, so the BMI goes under it. */}
+                {row[0].key === 'heightCm' && index ? (
+                  <View
+                    style={[
+                      styles.pill,
+                      { backgroundColor: index.normal ? theme.successSoft : theme.warningSoft },
+                    ]}>
+                    <ThemedText
+                      type="micro"
+                      themeColor={index.normal ? 'onSuccessSoft' : 'onWarningSoft'}>
+                      {`BMI ${decimal(index.value)} • ${index.label}`}
+                    </ThemedText>
                   </View>
-                ))}
+                ) : null}
               </View>
             ),
           )}
@@ -205,32 +254,98 @@ function rows(fields: ElderField[]) {
   return result;
 }
 
+/** "Hồ sơ đã điền x/y mục" with a bar. Counts fields that hold something, not valid ones. */
+function Progress({ filled, total, caption }: { filled: number; total: number; caption: string }) {
+  const theme = useTheme();
+
+  return (
+    <ThemedView
+      type="surface"
+      style={[
+        styles.card,
+        styles.progress,
+        { borderColor: theme.border, boxShadow: cardShadow(theme.shadow) },
+      ]}>
+      <View style={styles.progressTitle}>
+        <ThemedText type="label" style={styles.bold}>
+          Hồ sơ đã điền
+        </ThemedText>
+        <ThemedText
+          type="label"
+          themeColor={filled > 0 ? 'primary' : 'textSecondary'}
+          style={styles.bold}>
+          {`${filled}/${total} mục`}
+        </ThemedText>
+      </View>
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={`Đã điền ${filled} trên ${total} mục`}
+        accessibilityValue={{ min: 0, max: total, now: filled }}
+        style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+        <View
+          style={[
+            styles.fill,
+            { width: `${(filled / total) * 100}%`, backgroundColor: theme.primary },
+          ]}
+        />
+      </View>
+      <ThemedText type="caption" themeColor="textSecondary">
+        {caption}
+      </ThemedText>
+    </ThemedView>
+  );
+}
+
 type SectionProps = {
   title: string;
-  optional: boolean;
+  icon: IconName;
+  subtitle?: string;
+  filled: number;
+  total: number;
   open: boolean;
   onToggle: () => void;
   children: ReactNode;
 };
 
-function Section({ title, optional, open, onToggle, children }: SectionProps) {
+function Section({ title, icon, subtitle, filled, total, open, onToggle, children }: SectionProps) {
   const theme = useTheme();
+  const complete = filled === total;
 
   return (
-    <ThemedView type="surface" style={[styles.card, { borderColor: theme.border }]}>
+    <ThemedView
+      type="surface"
+      style={[styles.card, { borderColor: theme.border, boxShadow: cardShadow(theme.shadow) }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
+        accessibilityLabel={[title, subtitle, filled > 0 && `đã điền ${filled} trên ${total}`]
+          .filter(Boolean)
+          .join(', ')}
         onPress={onToggle}
         style={({ pressed }) => [styles.header, pressed && styles.pressed]}>
+        <View style={[styles.tile, { backgroundColor: theme.backgroundSelected }]}>
+          <Icon name={icon} size={20} color={theme.primary} />
+        </View>
         <View style={styles.headerText}>
           <ThemedText type="cardTitle">{title}</ThemedText>
-          {optional ? (
+          {subtitle ? (
             <ThemedText type="caption" themeColor="textSecondary">
-              Không bắt buộc
+              {subtitle}
             </ThemedText>
           ) : null}
         </View>
+        {/* Nothing to count on an empty section, so no "0/6". */}
+        {filled > 0 ? (
+          <View
+            style={[
+              styles.badge,
+              { backgroundColor: complete ? theme.successSoft : theme.neutralSoft },
+            ]}>
+            <ThemedText type="micro" themeColor={complete ? 'onSuccessSoft' : 'textSecondary'}>
+              {`${filled}/${total}`}
+            </ThemedText>
+          </View>
+        ) : null}
         <View style={open && styles.flipped}>
           <Icon name="expand-more" size={24} color={theme.textSecondary} />
         </View>
@@ -261,6 +376,49 @@ const styles = StyleSheet.create({
   },
   headerText: {
     flex: 1,
+  },
+  tile: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    flexShrink: 0,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 1,
+    borderRadius: 999,
+  },
+  progress: {
+    padding: 20,
+    gap: 10,
+  },
+  progressTitle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: Spacing.two,
+  },
+  bold: {
+    fontFamily: Fonts.bold,
+  },
+  track: {
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  fill: {
+    height: '100%',
+  },
+  rowGroup: {
+    gap: Spacing.two,
+  },
+  pill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: Spacing.one,
+    borderRadius: 999,
   },
   flipped: {
     transform: [{ rotate: '180deg' }],

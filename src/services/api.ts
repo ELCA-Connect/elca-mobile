@@ -63,7 +63,11 @@ export type ElderMember = {
   relationshipType: string | null;
   memberRole: ElderRole;
   status: 'ACTIVE' | 'REVOKED';
+  version: number;
 };
+
+/** Owner or editor: may change the profile and what belongs to it (BR-14, BR-21). */
+export const canEdit = (role: ElderRole) => role !== 'VIEWER';
 
 /** Every profile the user can open, as owner, editor or viewer. */
 export const getElderProfiles = () => api<ElderProfile[]>('/api/v1/elder-profiles');
@@ -90,6 +94,24 @@ export const addElderMember = (
   elderProfileId: string,
   body: Pick<InviteValues, 'email' | 'memberRole'> & { relationshipType?: string },
 ) => api<ElderMember>(`/api/v1/elder-profiles/${elderProfileId}/members`, json('POST', body));
+
+/** Owner only. Soft delete: the profile turns ARCHIVED and leaves everyone's list. */
+export const archiveElderProfile = (elderProfileId: string, version: number) =>
+  api<void>(`/api/v1/elder-profiles/${elderProfileId}${query({ version })}`, { method: 'DELETE' });
+
+const memberPath = (elderProfileId: string, memberId: string) =>
+  `/api/v1/elder-profiles/${elderProfileId}/members/${memberId}`;
+
+/** Owner only. OWNER cannot be granted here. */
+export const updateElderMember = (
+  elderProfileId: string,
+  memberId: string,
+  body: { memberRole: 'EDITOR' | 'VIEWER'; relationshipType?: string; version: number },
+) => api<ElderMember>(memberPath(elderProfileId, memberId), json('PATCH', body));
+
+/** Owner only, never the owner. The member turns REVOKED and can be invited again. */
+export const revokeElderMember = (elderProfileId: string, memberId: string, version: number) =>
+  api<void>(memberPath(elderProfileId, memberId) + query({ version }), { method: 'DELETE' });
 
 // Medications, schedules, intakes, appointments, notifications and push subscriptions, from
 // docs/design/api/openapi-2026-10-23.json. Fields the backend may leave empty are `| null`.
