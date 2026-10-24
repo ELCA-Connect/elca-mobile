@@ -1,7 +1,8 @@
 import { backendUrl } from '@/constants/env';
 import { getAccessToken, refresh, signOut } from '@/services/session';
-import { authorizedFetch, unwrap, type ApiInit } from '@/utils/api-request';
+import { authorizedFetch, query, unwrap, type ApiInit } from '@/utils/api-request';
 import type { ElderBody, ElderSaved, InviteValues } from '@/utils/elder-form';
+import type { Page, PageQuery } from '@/utils/pager';
 
 const session = { getAccessToken, refresh, signOut };
 
@@ -26,7 +27,7 @@ export type AppUser = {
   updatedAt: string;
 };
 
-const json = (method: 'POST' | 'PATCH', body: unknown): ApiInit => ({
+const json = (method: 'POST' | 'PUT' | 'PATCH', body: unknown): ApiInit => ({
   method,
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
@@ -89,3 +90,367 @@ export const addElderMember = (
   elderProfileId: string,
   body: Pick<InviteValues, 'email' | 'memberRole'> & { relationshipType?: string },
 ) => api<ElderMember>(`/api/v1/elder-profiles/${elderProfileId}/members`, json('POST', body));
+
+// Medications, schedules, intakes, appointments, notifications and push subscriptions, from
+// docs/design/api/openapi-2026-10-23.json. Fields the backend may leave empty are `| null`.
+// Request bodies follow the creation schemas; check the schema limits in a form util first.
+
+/** YYYY-MM-DD */
+type LocalDate = string;
+/** ISO 8601 date-time with offset. */
+type DateTime = string;
+
+const V1 = '/api/v1';
+const DELETE: ApiInit = { method: 'DELETE' };
+
+export type MedicationStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+
+// MedicationResponse.
+export type Medication = {
+  medicationId: string;
+  elderProfileId: string;
+  createdByUserId: string;
+  name: string;
+  strengthValue: number | null;
+  strengthUnit: string | null;
+  form: string | null;
+  purpose: string | null;
+  instructions: string | null;
+  prescribedBy: string | null;
+  notes: string | null;
+  status: MedicationStatus;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+  archivedAt: DateTime | null;
+};
+
+// MedicationCreationRequest. Only `name` is required.
+export type MedicationBody = {
+  name: string;
+  strengthValue?: number;
+  strengthUnit?: string;
+  form?: string;
+  purpose?: string;
+  instructions?: string;
+  prescribedBy?: string;
+  notes?: string;
+};
+
+const medicationsPath = (elderProfileId: string) =>
+  `${V1}/elder-profiles/${elderProfileId}/medications`;
+
+export const getMedications = (
+  elderProfileId: string,
+  params: PageQuery & { status?: MedicationStatus } = {},
+) => api<Page<Medication>>(medicationsPath(elderProfileId) + query(params));
+
+export const getMedication = (elderProfileId: string, medicationId: string) =>
+  api<Medication>(`${medicationsPath(elderProfileId)}/${medicationId}`);
+
+/** Owner or editor. */
+export const createMedication = (elderProfileId: string, body: MedicationBody) =>
+  api<Medication>(medicationsPath(elderProfileId), json('POST', body));
+
+/** Send only what changes. `status` toggles ACTIVE and INACTIVE; archiving is the DELETE below. */
+export const updateMedication = (
+  elderProfileId: string,
+  medicationId: string,
+  body: Partial<MedicationBody> & { status?: 'ACTIVE' | 'INACTIVE' },
+) => api<Medication>(`${medicationsPath(elderProfileId)}/${medicationId}`, json('PATCH', body));
+
+/** Soft delete: the medication becomes ARCHIVED and can be restored. */
+export const archiveMedication = (elderProfileId: string, medicationId: string) =>
+  api<void>(`${medicationsPath(elderProfileId)}/${medicationId}`, DELETE);
+
+/** Comes back INACTIVE, so its old schedules do not start again by themselves. */
+export const restoreMedication = (elderProfileId: string, medicationId: string) =>
+  api<Medication>(`${medicationsPath(elderProfileId)}/${medicationId}/restore`, {
+    method: 'POST',
+  });
+
+export type Weekday =
+  | 'MONDAY'
+  | 'TUESDAY'
+  | 'WEDNESDAY'
+  | 'THURSDAY'
+  | 'FRIDAY'
+  | 'SATURDAY'
+  | 'SUNDAY';
+
+// MedicationScheduleResponse.
+export type MedicationSchedule = {
+  scheduleId: string;
+  medicationId: string;
+  medicationName: string;
+  createdByUserId: string;
+  doseAmount: number;
+  doseUnit: string;
+  /** Format not in the Swagger yet (HH:mm or HH:mm:ss), see BE-03 in docs/backlog.md. */
+  scheduledTime: string;
+  recurrenceType: 'DAILY' | 'WEEKLY';
+  daysOfWeek: Weekday[] | null;
+  startDate: LocalDate;
+  endDate: LocalDate | null;
+  zoneId: string;
+  status: MedicationStatus;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+  archivedAt: DateTime | null;
+};
+
+// MedicationScheduleCreationRequest. `daysOfWeek` needs at least one day when WEEKLY.
+export type ScheduleBody = {
+  doseAmount: number;
+  doseUnit: string;
+  scheduledTime: string;
+  recurrenceType: 'DAILY' | 'WEEKLY';
+  daysOfWeek?: Weekday[];
+  startDate: LocalDate;
+  endDate?: LocalDate;
+  zoneId?: string;
+};
+
+const schedulesPath = (medicationId: string) => `${V1}/medications/${medicationId}/schedules`;
+
+export const getSchedules = (medicationId: string, status?: MedicationStatus) =>
+  api<MedicationSchedule[]>(schedulesPath(medicationId) + query({ status }));
+
+export const getSchedule = (medicationId: string, scheduleId: string) =>
+  api<MedicationSchedule>(`${schedulesPath(medicationId)}/${scheduleId}`);
+
+export const createSchedule = (medicationId: string, body: ScheduleBody) =>
+  api<MedicationSchedule>(schedulesPath(medicationId), json('POST', body));
+
+/** `clearEndDate: true` removes the end date; leaving `endDate` out keeps it. */
+export const updateSchedule = (
+  medicationId: string,
+  scheduleId: string,
+  body: Partial<ScheduleBody> & { clearEndDate?: boolean; status?: 'ACTIVE' | 'INACTIVE' },
+) => api<MedicationSchedule>(`${schedulesPath(medicationId)}/${scheduleId}`, json('PATCH', body));
+
+export const archiveSchedule = (medicationId: string, scheduleId: string) =>
+  api<void>(`${schedulesPath(medicationId)}/${scheduleId}`, DELETE);
+
+export type IntakeStatus = 'PENDING' | 'TAKEN' | 'MISSED' | 'SKIPPED' | 'CANCELLED';
+
+// MedicationIntakeResponse: one planned dose.
+export type MedicationIntake = {
+  intakeId: string;
+  scheduleId: string;
+  medicationId: string;
+  medicationName: string;
+  elderProfileId: string;
+  scheduledAt: DateTime;
+  zoneId: string;
+  doseAmount: number;
+  doseUnit: string;
+  status: IntakeStatus;
+  takenAt: DateTime | null;
+  resolvedAt: DateTime | null;
+  resolvedByUserId: string | null;
+  resolutionSource: 'FAMILY_MEMBER' | 'DEVICE' | 'SYSTEM' | null;
+  notes: string | null;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+};
+
+/** One medication's doses. There is no per-elder or per-day query yet (BE-01). */
+export const getIntakes = (
+  medicationId: string,
+  params: PageQuery & { status?: IntakeStatus } = {},
+) => api<Page<MedicationIntake>>(`${V1}/medication-intakes${query({ medicationId, ...params })}`);
+
+export const getIntake = (intakeId: string) =>
+  api<MedicationIntake>(`${V1}/medication-intakes/${intakeId}`);
+
+/** PENDING, or MISSED when taken late. Notes are up to 1000 characters. */
+export const markIntakeTaken = (
+  intakeId: string,
+  body: { takenAt?: DateTime; notes?: string } = {},
+) => api<MedicationIntake>(`${V1}/medication-intakes/${intakeId}/taken`, json('POST', body));
+
+export const skipIntake = (intakeId: string, body: { notes?: string } = {}) =>
+  api<MedicationIntake>(`${V1}/medication-intakes/${intakeId}/skip`, json('POST', body));
+
+export type AppointmentStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+
+// MedicalAppointmentResponse.
+export type Appointment = {
+  appointmentId: string;
+  elderProfileId: string;
+  createdByUserId: string;
+  title: string;
+  appointmentType: string | null;
+  reason: string | null;
+  doctorName: string | null;
+  specialty: string | null;
+  facilityName: string | null;
+  facilityAddress: string | null;
+  facilityPhone: string | null;
+  appointmentAt: DateTime;
+  zoneId: string;
+  estimatedDurationMinutes: number | null;
+  notes: string | null;
+  status: AppointmentStatus;
+  completedAt: DateTime | null;
+  cancelledAt: DateTime | null;
+  cancellationReason: string | null;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+};
+
+// MedicalAppointmentCreationRequest. Required: title, appointmentAt, zoneId.
+export type AppointmentBody = {
+  title: string;
+  appointmentAt: DateTime;
+  zoneId: string;
+  appointmentType?: string;
+  reason?: string;
+  doctorName?: string;
+  specialty?: string;
+  facilityName?: string;
+  facilityAddress?: string;
+  facilityPhone?: string;
+  /** 5 to 1440. */
+  estimatedDurationMinutes?: number;
+  notes?: string;
+};
+
+const appointmentPath = (appointmentId: string) => `${V1}/appointments/${appointmentId}`;
+
+export const getAppointments = (
+  elderProfileId: string,
+  params: PageQuery & { status?: AppointmentStatus; from?: DateTime; to?: DateTime } = {},
+) => api<Page<Appointment>>(`${V1}/appointments${query({ elderProfileId, ...params })}`);
+
+export const getAppointment = (appointmentId: string) =>
+  api<Appointment>(appointmentPath(appointmentId));
+
+export const createAppointment = (elderProfileId: string, body: AppointmentBody) =>
+  api<Appointment>(`${V1}/appointments${query({ elderProfileId })}`, json('POST', body));
+
+/** `clearEstimatedDuration: true` removes the duration; leaving it out keeps it. */
+export const updateAppointment = (
+  appointmentId: string,
+  body: Partial<AppointmentBody> & { clearEstimatedDuration?: boolean },
+) => api<Appointment>(appointmentPath(appointmentId), json('PATCH', body));
+
+/** SCHEDULED only. */
+export const completeAppointment = (appointmentId: string) =>
+  api<Appointment>(`${appointmentPath(appointmentId)}/complete`, { method: 'PATCH' });
+
+/** SCHEDULED only. The reason is up to 500 characters. */
+export const cancelAppointment = (appointmentId: string, cancellationReason?: string) =>
+  api<Appointment>(`${appointmentPath(appointmentId)}/cancel`, json('PATCH', { cancellationReason }));
+
+export type ReminderStatus = 'PENDING' | 'TRIGGERED' | 'CANCELLED';
+
+// AppointmentReminderResponse.
+export type AppointmentReminder = {
+  reminderId: string;
+  appointmentId: string;
+  /** Minutes before the appointment. */
+  offsetMinutes: number;
+  remindAt: DateTime;
+  status: ReminderStatus;
+  triggeredAt: DateTime | null;
+  cancelledAt: DateTime | null;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+};
+
+export const getReminders = (appointmentId: string, status?: ReminderStatus) =>
+  api<AppointmentReminder[]>(`${appointmentPath(appointmentId)}/reminders${query({ status })}`);
+
+/** Replaces the whole set: up to 20 offsets, in minutes before the appointment. */
+export const replaceReminders = (appointmentId: string, offsetMinutes: number[]) =>
+  api<AppointmentReminder[]>(
+    `${appointmentPath(appointmentId)}/reminders`,
+    json('PUT', { offsetMinutes }),
+  );
+
+/** Cancels the reminders that have not been sent yet. */
+export const cancelReminders = (appointmentId: string) =>
+  api<void>(`${appointmentPath(appointmentId)}/reminders`, DELETE);
+
+export type NotificationType =
+  | 'APPOINTMENT_REMINDER'
+  | 'MEDICATION_REMINDER'
+  | 'FALL_ALERT'
+  | 'SOS_ALERT'
+  | 'DEVICE_STATUS'
+  | 'SYSTEM';
+
+// NotificationResponse.
+export type AppNotification = {
+  notificationId: string;
+  elderProfileId: string | null;
+  elderProfileName: string | null;
+  type: NotificationType;
+  severity: 'INFO' | 'WARNING' | 'CRITICAL';
+  sourceType:
+    | 'APPOINTMENT_REMINDER'
+    | 'MEDICATION_INTAKE'
+    | 'FALL_EVENT'
+    | 'SOS_EVENT'
+    | 'DEVICE_EVENT'
+    | 'SYSTEM';
+  sourceId: string | null;
+  title: string;
+  body: string | null;
+  /** No schema in the Swagger yet (BE-07). */
+  data: Record<string, unknown> | null;
+  occurredAt: DateTime;
+  createdAt: DateTime;
+  readAt: DateTime | null;
+  read: boolean;
+};
+
+/** The signed-in user's inbox. `size` is at most 100. */
+export const getNotifications = (
+  params: { type?: NotificationType; read?: boolean; page?: number; size?: number } = {},
+) => api<Page<AppNotification>>(`${V1}/notifications${query(params)}`);
+
+export const getNotification = (notificationId: string) =>
+  api<AppNotification>(`${V1}/notifications/${notificationId}`);
+
+export const getUnreadCount = () =>
+  api<{ unreadCount: number }>(`${V1}/notifications/unread-count`);
+
+export const markNotificationRead = (notificationId: string) =>
+  api<AppNotification>(`${V1}/notifications/${notificationId}/read`, { method: 'PATCH' });
+
+export const markAllNotificationsRead = () =>
+  api<{ updatedCount: number }>(`${V1}/notifications/read-all`, { method: 'PATCH' });
+
+export type DevicePlatform = 'ANDROID' | 'IOS' | 'WEB';
+
+// PushSubscriptionResponse: one device of the signed-in user.
+export type PushSubscription = {
+  subscriptionId: string;
+  appUserId: string;
+  deviceId: string;
+  deviceName: string | null;
+  platform: DevicePlatform;
+  appVersion: string | null;
+  status: 'ACTIVE' | 'INACTIVE';
+  lastSeenAt: DateTime | null;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+};
+
+export const getPushSubscriptions = (status?: PushSubscription['status']) =>
+  api<PushSubscription[]>(`${V1}/push-subscriptions${query({ status })}`);
+
+/** Registers or updates this device. Calling it again for the same `deviceId` adds no row. */
+export const registerPushSubscription = (body: {
+  deviceId: string;
+  firebaseInstallationId: string;
+  platform: DevicePlatform;
+  deviceName?: string;
+  appVersion?: string;
+}) => api<PushSubscription>(`${V1}/push-subscriptions`, json('POST', body));
+
+/** Stops push on that device. */
+export const removePushSubscription = (deviceId: string) =>
+  api<void>(`${V1}/push-subscriptions/${encodeURIComponent(deviceId)}`, DELETE);

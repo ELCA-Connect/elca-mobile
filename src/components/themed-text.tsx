@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 export type ThemedTextProps = TextProps & {
   type?:
     | 'default'
+    | 'metric'
     | 'heading'
     | 'subheading'
     | 'cardTitle'
@@ -29,6 +30,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontSize: 16,
     lineHeight: 24,
+  },
+  // Large figures: adherence rate, dose count.
+  metric: {
+    fontFamily: Fonts.bold,
+    fontSize: 40,
+    lineHeight: 48,
   },
   heading: {
     fontFamily: Fonts.bold,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { ageFrom, displayName, initials } from '../src/utils/format.ts';
+import { ageFrom, decimal, displayName, initials, timeOf, weekdayShort } from '../src/utils/format.ts';
 
 // Family name first, and the email when there is no name at all.
 assert.equal(displayName({ firstName: 'Nam', lastName: 'Nguyễn Văn', email: 'a@b.c' }), 'Nguyễn Văn Nam');
@@ -22,5 +22,13 @@ assert.equal(ageFrom('1958-12-31', today), 67);
 assert.equal(ageFrom(null, today), undefined);
 assert.equal(ageFrom('not-a-date', today), undefined);
 assert.equal(ageFrom('2030-01-01', today), undefined);
+
+// Local time, zero-padded; decimal comma; Sunday is CN and Monday is Th 2.
+assert.equal(timeOf(new Date(2026, 9, 24, 7, 5)), '07:05');
+assert.equal(decimal(0.5), '0,5');
+assert.equal(decimal(2), '2');
+assert.equal(weekdayShort(new Date(2026, 9, 25)), 'CN');
+assert.equal(weekdayShort(new Date(2026, 9, 26)), 'Th 2');
+assert.equal(weekdayShort(new Date(2026, 9, 24)), 'Th 7');
 
 console.log('format: ok');

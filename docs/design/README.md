@@ -52,7 +52,7 @@ Mở `prototype.html` bằng trình duyệt (double-click là được, không c
 | `placeholder` | `#6C757D` | Placeholder |
 | `Radius.input / button / card` | 8 / 12 / 16 | Ô nhập / nút / card |
 
-**Cần thêm vào `theme.ts`** (thiết kế đang dùng giá trị thô, đặt tên theo lớp semantic của skill `design-system`; giá trị dark cần chọn khi thêm):
+**Đã thêm vào `theme.ts`** (có giá trị dark; thêm `warningStrong` cho icon/chữ cảnh báo `#A3561B`, `onEmergency` và `scrim` cho nền mờ sau sheet):
 
 | Token đề xuất | Light | Dùng cho |
 |---|---|---|
@@ -79,7 +79,7 @@ Màu đỏ khẩn cấp không dùng cho liều lỡ hay dị ứng: những cá
 | 17 medium | `button` |
 | 14 regular | `caption` |
 | 12 medium | `micro` |
-| 40–48 bold (số liệu lớn) | **mới:** `metric` (Lexend bold 40/48) |
+| 40–48 bold (số liệu lớn) | `metric` (Lexend bold 40/48) |
 
 ### Component dùng lại
 
@@ -93,27 +93,27 @@ Màu đỏ khẩn cấp không dùng cho liều lỡ hay dị ứng: những cá
 | Avatar chữ cái | `Avatar` | Chưa có ảnh vì backend không có ảnh. |
 | Trạng thái trống / lỗi / đang tải | `EmptyState`, `ErrorNotice`, `Skeleton` | Loading luôn là skeleton. |
 
-**Component mới cần làm** (mỗi cái dùng ở 2 màn trở lên):
-- `ElderSwitcherHeader`: header tab (avatar, tên, tuổi + vai trò, mũi tên đổi người, chuông + badge).
+**Component dùng chung mới** (đã có trong `src/components/`):
+- `ElderSwitcherHeader`: header tab (avatar, tên, tuổi + vai trò, mũi tên đổi người). Chuông + badge thêm cùng màn Thông báo (T-070, T-071). Tab dùng qua `ElderTab`.
 - `SegmentedControl`: Thuốc / Lịch khám, 7 ngày / 30 ngày. Nền `backgroundSelected`, mục chọn trắng.
 - `StatusPill`: pill nhỏ cho trạng thái liều, lịch khám, thông báo (màu theo bảng semantic).
 - `DoseRow`: giờ | đường kẻ | tên thuốc + liều | trạng thái, kèm 2 nút "Đã uống" / "Bỏ qua" khi PENDING hoặc MISSED.
 - `DateBlock`: ô ngày 56 px (thứ, ngày, tháng) ở lịch khám.
-- `ListCard`: card có các hàng 56–72 px phân cách bằng `border` (đang lặp ở Hồ sơ, Thông báo, Chi tiết).
+- `ListCard` + `ListRow`: card có các hàng 56–72 px phân cách bằng `border` (Hồ sơ, Thông báo, Chi tiết).
 
 ## Danh sách màn hình
 
-Route theo Expo Router trong `src/app/`. Route mới phải thêm vào `Stack.Protected` signed-in trong `src/app/_layout.tsx`, không thì vào được khi chưa đăng nhập.
+Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục này chỉ mở được khi đã đăng nhập. Tiêu đề header của màn stack mới khai báo trong `src/app/(app)/_layout.tsx`.
 
 | Artboard | Màn | Route | API | Trạng thái code |
 |---|---|---|---|---|
 | `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Có, giữ nguyên |
-| `Home` | Trang chủ | `(app)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
-| `Schedule` | Lịch trình: Thuốc | `(app)/schedule.tsx` (segment Thuốc) | medications, medication-intakes, taken/skip | Đang EmptyState |
-| `Appointments` | Lịch trình: Lịch khám | `(app)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Đang EmptyState |
-| `Care` | Chăm sóc | `(app)/care.tsx` | không | Có EmptyState, đổi theo artboard |
-| `Reports` | Báo cáo | `(app)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
-| `Profile` | Hồ sơ | `(app)/profile.tsx` | users/me, elder-profiles, members | Có, thêm hàng thiết bị và hàng thành viên bấm được |
+| `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
+| `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, medication-intakes, taken/skip | Đang EmptyState |
+| `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Đang EmptyState |
+| `Care` | Chăm sóc | `(tabs)/care.tsx` | không | Có EmptyState, đổi theo artboard |
+| `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
+| `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có, thêm hàng thiết bị và hàng thành viên bấm được |
 | `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có, đổi bố cục |
 | `ElderNew` | Thêm người thân | `elder/new.tsx` | `POST /elder-profiles` | Có, thêm thanh tiến độ, icon section |
 | `ElderEdit` | Sửa hồ sơ | `elder/[id]/edit.tsx` | `GET/PATCH /elder-profiles/{id}` | Có, như trên |
@@ -131,7 +131,7 @@ Route theo Expo Router trong `src/app/`. Route mới phải thêm vào `Stack.Pr
 
 ### Người thân đang xem
 
-Các tab đều xem dữ liệu của **một** người thân, chọn ở header. Code hiện chưa có khái niệm này: cần một store nhỏ giữ `elderProfileId` đang chọn (giống `services/session.ts`), mặc định là hồ sơ ACTIVE đầu tiên, nhớ lựa chọn bằng `expo-secure-store` hoặc AsyncStorage. Không có hồ sơ nào thì các tab hiện `EmptyState` kèm nút "Thêm người thân".
+Các tab đều xem dữ liệu của **một** người thân, chọn ở header. Store `src/services/elders.ts` (đọc bằng `useElders()`) giữ `elderProfileId` đang chọn, mặc định là hồ sơ ACTIVE đầu tiên, nhớ lựa chọn bằng `expo-secure-store` (bản web không nhớ). Không có hồ sơ nào thì `ElderTab` hiện `EmptyState` kèm nút "Thêm người thân".
 
 ## Spec từng màn
 

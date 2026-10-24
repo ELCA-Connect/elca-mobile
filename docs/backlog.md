@@ -9,12 +9,12 @@ Nguồn: doc EXE101 (các phần CP1, Các tính năng, IOT-device, Gói dịch 
 
 | Trạng thái | Số task |
 |---|---|
-| Xong | 8 |
-| Cần làm | 49 |
+| Xong | 14 |
+| Cần làm | 43 |
 | Chờ backend | 11 |
 | Để sau | 5 |
 
-Story point: 140 tổng, 24 đã xong. Task backend (BE) và để sau (L) chưa ước lượng.
+Story point: 140 tổng, 40 đã xong. Task backend (BE) và để sau (L) chưa ước lượng.
 
 Trạng thái: **Xong** đã có trong code; **Cần làm** đủ API để làm; **Chờ backend** cần một yêu cầu BE trước; **Để sau** chưa có API.
 
@@ -24,12 +24,12 @@ Trạng thái: **Xong** đã có trong code; **Cần làm** đủ API để làm
 
 | ID | Task | Màn hình | Endpoint | BR | Tiêu chí chấp nhận | Ưu tiên | SP | Phụ thuộc | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-001 | Thêm token semantic (secondary, success, warning, emergency, neutralSoft) và kiểu chữ metric vào theme.ts, có giá trị dark | Tất cả |  | BR-35 | Không màn nào dùng hex thô cho các màu này; dark mode đọc được; màu emergency chỉ xuất hiện ở thành phần khẩn cấp. | P0 | 2 |  | Cần làm | Bảng token trong docs/design/README.md |
-| T-002 | Component dùng chung: SegmentedControl, StatusPill, DateBlock, ListCard, DoseRow | Nhiều màn |  | BR-35 | Dùng được ở ít nhất 2 màn; có accessibilityRole/State; đủ light/dark. | P0 | 3 | T-001 | Cần làm |  |
-| T-003 | Store người thân đang xem + ElderSwitcherHeader (avatar, tên, tuổi, vai trò, chuông) | Các tab | GET /elder-profiles | BR-12 | Mặc định hồ sơ ACTIVE đầu tiên; đổi người thì mọi tab tải lại; nhớ lựa chọn sau khi mở lại app; không có hồ sơ thì hiện EmptyState kèm nút Thêm người thân. | P0 | 3 | T-001 | Cần làm |  |
-| T-004 | Khai báo các route stack mới trong Stack.Protected (signed-in) |  |  | BR-01 | Mọi route mới chỉ vào được khi đã đăng nhập. | P0 | 1 |  | Cần làm |  |
-| T-005 | Hàm gọi API + type cho medications, schedules, intakes, appointments, reminders, notifications, push-subscriptions |  |  |  | Type khớp Swagger; dùng chung api() (bearer, refresh 1 lần khi 401, ApiError). | P0 | 5 |  | Cần làm | Snapshot: docs/design/api/openapi-2026-10-23.json |
-| T-006 | Phân trang dùng chung (page, size, sort) cho các danh sách |  |  |  | Tải trang tiếp khi cuộn hoặc bấm Xem thêm; không tải trùng. | P1 | 2 | T-005 | Cần làm |  |
+| T-001 | Thêm token semantic (secondary, success, warning, emergency, neutralSoft) và kiểu chữ metric vào theme.ts, có giá trị dark | Tất cả |  | BR-35 | Không màn nào dùng hex thô cho các màu này; dark mode đọc được; màu emergency chỉ xuất hiện ở thành phần khẩn cấp. | P0 | 2 |  | Xong | Bảng token trong docs/design/README.md |
+| T-002 | Component dùng chung: SegmentedControl, StatusPill, DateBlock, ListCard, DoseRow | Nhiều màn |  | BR-35 | Dùng được ở ít nhất 2 màn; có accessibilityRole/State; đủ light/dark. | P0 | 3 | T-001 | Xong |  |
+| T-003 | Store người thân đang xem + ElderSwitcherHeader (avatar, tên, tuổi, vai trò, chuông) | Các tab | GET /elder-profiles | BR-12 | Mặc định hồ sơ ACTIVE đầu tiên; đổi người thì mọi tab tải lại; nhớ lựa chọn sau khi mở lại app; không có hồ sơ thì hiện EmptyState kèm nút Thêm người thân. | P0 | 3 | T-001 | Xong | Chuông thêm cùng T-070/T-071. |
+| T-004 | Khai báo các route stack mới trong Stack.Protected (signed-in) |  |  | BR-01 | Mọi route mới chỉ vào được khi đã đăng nhập. | P0 | 1 |  | Xong |  |
+| T-005 | Hàm gọi API + type cho medications, schedules, intakes, appointments, reminders, notifications, push-subscriptions |  |  |  | Type khớp Swagger; dùng chung api() (bearer, refresh 1 lần khi 401, ApiError). | P0 | 5 |  | Xong | Snapshot: docs/design/api/openapi-2026-10-23.json |
+| T-006 | Phân trang dùng chung (page, size, sort) cho các danh sách |  |  |  | Tải trang tiếp khi cuộn hoặc bấm Xem thêm; không tải trùng. | P1 | 2 | T-005 | Xong |  |
 
 ### E1 Xác thực & tài khoản
 
@@ -175,7 +175,7 @@ Trạng thái: **Xong** đã có trong code; **Cần làm** đủ API để làm
 | BR-06 | Xác thực | Đăng xuất: thu hồi phiên Keycloak, xóa access/refresh/ID token, xóa thông tin người dùng trong app, về màn đăng nhập. | Doc EXE101 › Thẻ 21 | Đã đáp ứng | T-014, T-083 |  |
 | BR-07 | Xác thực | Tài khoản INACTIVE hoặc BLOCKED bị backend từ chối mọi API được bảo vệ. App phải báo rõ lý do và đưa người dùng ra màn đăng nhập. | Swagger › PATCH /users/{userId}/status | Chưa | T-013, BE-06 | Cần backend chốt mã lỗi (BE-06). |
 | BR-08 | Phạm vi | App mobile chỉ dành cho người thân (FAMILY_MEMBER). Admin dùng web dashboard riêng. | Doc EXE101 › Tech Stack | Đã đáp ứng |  | PATCH /users/{userId}/status là API của admin, app không gọi. |
-| BR-09 | Tài khoản | Người dùng tự sửa họ, tên, số điện thoại. Email đăng nhập, mật khẩu, MFA do Keycloak quản lý, không sửa trong app. | Swagger › PATCH /users/me | Đã đáp ứng | T-016, T-017 | src/app/edit-profile.tsx |
+| BR-09 | Tài khoản | Người dùng tự sửa họ, tên, số điện thoại. Email đăng nhập, mật khẩu, MFA do Keycloak quản lý, không sửa trong app. | Swagger › PATCH /users/me | Đã đáp ứng | T-016, T-017 | src/app/(app)/edit-profile.tsx |
 | BR-10 | Tài khoản | Đổi và quên mật khẩu làm trên trang Keycloak, app chỉ mở trang đó. | Doc EXE101 › Các tính năng; Swagger | Chưa | T-015 |  |
 | BR-11 | Hồ sơ người thân | Người tạo hồ sơ người lớn tuổi tự động là OWNER, có toàn quyền với hồ sơ đó. | Swagger › POST /elder-profiles | Đã đáp ứng | T-021 |  |
 | BR-12 | Hồ sơ người thân | Danh sách hồ sơ gồm mọi hồ sơ người dùng có quyền OWNER, EDITOR hoặc VIEWER. App chỉ hiện hồ sơ ACTIVE. | Swagger › GET /elder-profiles | Đã đáp ứng | T-003, T-020, T-030 |  |
