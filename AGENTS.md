@@ -80,7 +80,7 @@ Feature work is planned before it is built. Plans live in `docs/superpowers/plan
 
 ## Architecture
 
-- Expo SDK 57, React Native 0.86, React 19. Routes live in `src/app/` (Expo Router). `app.json` enables `typedRoutes` and the **React Compiler** (`reactCompiler: true`).
+- Expo SDK 58, React Native 0.88, React 19. Routes live in `src/app/` (Expo Router). `app.json` enables `typedRoutes` and the **React Compiler** (`reactCompiler: true`).
 - Path alias: `@/*` → `src/*`, and `@/assets/*` → `assets/*`.
 - `src/app/_layout.tsx` is the root. It loads Lexend, calls `restore()` to read the stored session, wraps the app in a React Navigation `ThemeProvider` built from `Colors`, hides the native splash once the fonts and the session are ready, and renders a `Stack` with two `Stack.Protected` groups: the `(auth)` screens when signed out, the `(app)` group when signed in. Guarding `(app)` guards everything inside it, so every signed-in route goes in `src/app/(app)/`; a route outside that folder (only `auth/callback` today) is reachable while signed out.
 - `src/app/(app)/_layout.tsx` is the signed-in `Stack`: the `(tabs)` group plus the screens pushed over it (`edit-profile`, `elder/new`, `elder/[id]/…`), which use the stack's own header. Set a new screen's title there. `src/app/(app)/(tabs)/_layout.tsx` renders `AppTabs`; the tab bar is a component (`src/components/app-tabs`). It has five tabs (Trang chủ, Lịch trình, Chăm sóc, Báo cáo, Hồ sơ), which is the most Android's native tab bar takes. Home, Schedule and Reports wrap their content in `ElderTab`, which shows the elder switcher header and hands the tab the elder picked there (store: `src/services/elders.ts`, hook `useElders()`). Tabs without a backend yet render `EmptyState`.

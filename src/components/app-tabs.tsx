@@ -6,7 +6,7 @@ import { Colors } from '@/constants/theme';
 // Five tabs is the most Android's tab bar takes. Keep the list in step with app-tabs.web.tsx.
 export default function AppTabs() {
   const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
 
   return (
     <NativeTabs

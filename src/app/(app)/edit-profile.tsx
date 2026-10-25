@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -63,9 +63,9 @@ function Form({ user }: { user: AppUser }) {
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
-  const lastName = useRef<TextInput>(null);
-  const firstName = useRef<TextInput>(null);
-  const phoneNumber = useRef<TextInput>(null);
+  const lastName = useRef<TextInputInstance>(null);
+  const firstName = useRef<TextInputInstance>(null);
+  const phoneNumber = useRef<TextInputInstance>(null);
   const inputs = { lastName, firstName, phoneNumber };
 
   function change(field: ProfileField, text: string) {

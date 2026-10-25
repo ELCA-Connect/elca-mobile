@@ -1,5 +1,12 @@
 import { useEffect, useState, type Ref } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 import Animated, {
   FadeIn,
   ReduceMotion,
@@ -24,7 +31,7 @@ export type TextFieldProps = TextInputProps & {
   secure?: boolean;
   /** Short text read from the value, shown at the end of the box, e.g. "68 tuổi". */
   suffix?: string;
-  ref?: Ref<TextInput>;
+  ref?: Ref<TextInputInstance>;
 };
 
 // Inner padding shrinks as the border grows so the content does not shift on focus.
