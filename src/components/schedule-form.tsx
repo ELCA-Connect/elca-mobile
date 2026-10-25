@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -47,7 +47,7 @@ export function ScheduleForm({ title, subtitle, saved, onSubmit, onArchive }: Sc
   const [confirming, setConfirming] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [archiveError, setArchiveError] = useState<string>();
-  const inputs = useRef<Partial<Record<keyof ScheduleValues, TextInput | null>>>({});
+  const inputs = useRef<Partial<Record<keyof ScheduleValues, TextInputInstance | null>>>({});
   const sentence = scheduleSentence(values);
   const locked = saving || archiving;
 

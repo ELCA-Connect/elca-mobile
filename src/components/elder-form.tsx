@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -53,7 +53,7 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(() => ELDER_SECTIONS.map((_, index) => index === 0 || Boolean(saved)));
-  const inputs = useRef<Partial<Record<ElderKey, TextInput | null>>>({});
+  const inputs = useRef<Partial<Record<ElderKey, TextInputInstance | null>>>({});
 
   const sections = ELDER_SECTIONS.map((section) => ({
     ...section,

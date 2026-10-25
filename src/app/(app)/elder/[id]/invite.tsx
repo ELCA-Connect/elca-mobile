@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -34,8 +34,8 @@ export default function InviteMemberScreen() {
   const [errors, setErrors] = useState<InviteErrors>({});
   const [formError, setFormError] = useState<string>();
   const [sending, setSending] = useState(false);
-  const email = useRef<TextInput>(null);
-  const relationship = useRef<TextInput>(null);
+  const email = useRef<TextInputInstance>(null);
+  const relationship = useRef<TextInputInstance>(null);
   const [role, setRole] = useState<ElderRole>();
 
   // Only the owner invites (BR-17). The form shows meanwhile: the card only links here for owners.

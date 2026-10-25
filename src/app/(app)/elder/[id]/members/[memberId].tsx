@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -111,7 +111,7 @@ function MemberForm({ elder, member }: { elder: ElderProfileDetail; member: Elde
   const [confirming, setConfirming] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState<string>();
-  const relationship = useRef<TextInput>(null);
+  const relationship = useRef<TextInputInstance>(null);
   const name = displayName(member);
 
   async function save() {

@@ -1,4 +1,5 @@
 import { Tabs, TabList, TabTrigger, TabSlot, TabTriggerSlotProps } from 'expo-router/ui';
+import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -43,7 +44,8 @@ function TabButton({
   children,
   isFocused,
   ...props
-}: TabTriggerSlotProps & { icon: IconName }) {
+}: Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName }) {
   const theme = useTheme();
   const color = isFocused ? theme.primary : theme.textSecondary;
 

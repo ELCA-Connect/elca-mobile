@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -51,7 +51,7 @@ export function MedicationForm({ elderName, saved, onSubmit, onSaved }: Medicati
   const [errors, setErrors] = useState<MedicationErrors>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const inputs = useRef<Partial<Record<MedicationKey, TextInput | null>>>({});
+  const inputs = useRef<Partial<Record<MedicationKey, TextInputInstance | null>>>({});
 
   function change(key: MedicationKey, value: string) {
     setValues({ ...values, [key]: value });
