@@ -3,7 +3,7 @@ import * as AuthSession from 'expo-auth-session';
 import { backendUrl } from '@/constants/env';
 import { clientId, discovery, redirectUri, scopes } from '@/constants/keycloak';
 import * as tokenStore from '@/services/token-store';
-import { unwrap } from '@/utils/api-request';
+import { errorMessage, unwrap } from '@/utils/api-request';
 
 // The Keycloak session. Flow: docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, section 2.1.
 // Tokens leave this module only through getAccessToken(), for the Authorization header.
@@ -24,18 +24,26 @@ const EXTRA_PARAMS: Record<SignInMode, Record<string, string> | undefined> = {
 
 const FAILED = 'Đăng nhập chưa thành công. Vui lòng thử lại.';
 
-// undefined until restore() has read the stored refresh token at launch.
+// undefined until restore() has finished at launch, and while it is stuck on launchError.
 let signedIn: boolean | undefined;
+// Why restore() could not finish: a network failure or a backend refusal. The session is kept.
+let launchError: string | undefined;
 let accessToken: string | undefined;
 let refreshing: Promise<string> | undefined;
 const listeners = new Set<() => void>();
 
-function setSignedIn(value: boolean) {
-  signedIn = value;
+function notify() {
   listeners.forEach((listener) => listener());
 }
 
+function setSignedIn(value: boolean) {
+  signedIn = value;
+  launchError = undefined;
+  notify();
+}
+
 export const isSignedIn = () => signedIn;
+export const getLaunchError = () => launchError;
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -44,9 +52,38 @@ export function subscribe(listener: () => void) {
   };
 }
 
-/** Call once at launch. A stored refresh token counts as signed in; it is checked on first use. */
+/**
+ * Call at launch, and again to retry after launchError. With a stored refresh token it refreshes
+ * and bootstraps before opening the gate, so the app never shows signed-in screens for a user the
+ * backend has not synced (BR-03, BR-04). Keycloak refusing the token signs out; any other failure
+ * keeps the session and sets launchError.
+ */
 export async function restore() {
-  setSignedIn(Boolean(await tokenStore.read().catch(() => null)));
+  if (!(await tokenStore.read().catch(() => null))) {
+    setSignedIn(false);
+    return;
+  }
+
+  try {
+    await bootstrap(await refresh());
+    setSignedIn(true);
+  } catch (error) {
+    // refresh() has already signed out when Keycloak refused the token.
+    if (signedIn === false) return;
+    launchError = errorMessage(error);
+    notify();
+  }
+}
+
+// The backend creates or syncs its app_user row from the JWT. The call is idempotent and has
+// to succeed before any other endpoint is used, so the gate stays closed until it does.
+async function bootstrap(token: string) {
+  await unwrap(
+    await fetch(`${backendUrl}/api/v1/users/me/bootstrap`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  );
 }
 
 async function clear() {
@@ -86,15 +123,7 @@ export async function signIn(mode: SignInMode): Promise<SignInResult> {
   );
   if (!tokens.refreshToken) return { ok: false, message: FAILED };
 
-  // The backend creates or syncs its app_user row from the JWT. The call is idempotent and has
-  // to succeed before any other endpoint is used, so the gate stays closed until it does.
-  await unwrap(
-    await fetch(`${backendUrl}/api/v1/users/me/bootstrap`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${tokens.accessToken}` },
-    }),
-  );
-
+  await bootstrap(tokens.accessToken);
   await tokenStore.write(tokens.refreshToken);
   accessToken = tokens.accessToken;
   setSignedIn(true);
