@@ -1,7 +1,9 @@
+import { launchImageLibraryAsync } from 'expo-image-picker';
 import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ChoiceChips } from '@/components/choice-chips';
 import { Icon, type IconName } from '@/components/icon';
@@ -11,6 +13,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Fonts, Radius, Spacing, cardShadow } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiError, errorMessage } from '@/utils/api-request';
+import { avatarFile, type AvatarFile } from '@/utils/avatar';
 import {
   bmi,
   ELDER_SECTIONS,
@@ -36,8 +39,10 @@ const SECTION_ICONS: IconName[] = ['person', 'monitor-heart', 'directions-walk',
 type ElderFormProps = {
   /** The profile being edited. Leave out for a new one. */
   saved?: ElderSaved;
-  /** Sends the body. Rejecting keeps the form open and shows the reason. */
-  onSubmit: (body: ElderBody) => Promise<unknown>;
+  /** The saved photo of the profile being edited. */
+  savedAvatarUrl?: string | null;
+  /** Sends the body, and the photo when one was picked. Rejecting keeps the form open. */
+  onSubmit: (body: ElderBody, avatar?: AvatarFile) => Promise<unknown>;
 };
 
 /**
@@ -45,13 +50,16 @@ type ElderFormProps = {
  * "Hồ sơ người thân (tạo / sửa)". Only the name is required, so the optional sections start
  * closed on a new profile.
  */
-export function ElderForm({ saved, onSubmit }: ElderFormProps) {
+export function ElderForm({ saved, savedAvatarUrl, onSubmit }: ElderFormProps) {
   const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
   const [values, setValues] = useState(() => elderValues(saved));
   const [errors, setErrors] = useState<ElderErrors>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  // A picked photo waiting to be saved, and why the last pick was refused.
+  const [photo, setPhoto] = useState<AvatarFile>();
+  const [photoError, setPhotoError] = useState<string>();
   const [open, setOpen] = useState(() => ELDER_SECTIONS.map((_, index) => index === 0 || Boolean(saved)));
   const inputs = useRef<Partial<Record<ElderKey, TextInputInstance | null>>>({});
 
@@ -87,7 +95,7 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
     }
 
     const body = elderBody(values, saved);
-    if (saved && Object.keys(body).length === 0) {
+    if (saved && Object.keys(body).length === 0 && !photo) {
       leave();
       return;
     }
@@ -95,7 +103,7 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
     setSaving(true);
     setFormError(undefined);
     try {
-      await onSubmit(body);
+      await onSubmit(body, photo);
       // The profile tab reads the list again when it regains focus.
       leave();
     } catch (caught) {
@@ -114,6 +122,24 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
       }
       setSaving(false);
     }
+  }
+
+  async function pickPhoto() {
+    // The library needs no permission prompt. The crop UI keeps the photo square.
+    const result = await launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+    if (result.canceled) return;
+    const picked = avatarFile(result.assets[0]);
+    if ('error' in picked) {
+      setPhotoError(picked.error);
+      return;
+    }
+    setPhotoError(undefined);
+    setPhoto(picked);
   }
 
   function renderField(field: ElderField) {
@@ -168,6 +194,15 @@ export function ElderForm({ saved, onSubmit }: ElderFormProps) {
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: bottom + Spacing.four }]}>
+      <PhotoPicker
+        name={values.fullName}
+        uri={photo?.uri ?? savedAvatarUrl}
+        picked={Boolean(photo)}
+        error={photoError}
+        disabled={saving}
+        onPick={pickPhoto}
+        onDrop={() => setPhoto(undefined)}
+      />
       <Progress
         filled={filledCount(values, allFields)}
         total={allFields.length}
@@ -252,6 +287,70 @@ function rows(fields: ElderField[]) {
     else result.push([field]);
   }
   return result;
+}
+
+type PhotoPickerProps = {
+  name: string;
+  uri?: string | null;
+  /** A photo was picked and is not saved yet. */
+  picked: boolean;
+  error?: string;
+  disabled: boolean;
+  onPick: () => void;
+  onDrop: () => void;
+};
+
+/** The photo at the top of the form. There is no way to remove a saved one yet (BE-11). */
+function PhotoPicker({ name, uri, picked, error, disabled, onPick, onDrop }: PhotoPickerProps) {
+  const theme = useTheme();
+  const action = uri ? 'Đổi ảnh' : 'Chọn ảnh';
+
+  return (
+    <View style={styles.photo}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${action} đại diện`}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={onPick}
+        style={({ pressed }) => [styles.photoButton, pressed && styles.pressed]}>
+        <View>
+          <Avatar name={name.trim() || '?'} size={88} uri={uri} />
+          <View
+            style={[
+              styles.photoBadge,
+              { backgroundColor: theme.primary, borderColor: theme.surface },
+            ]}>
+            <Icon name="photo-camera" size={16} color={theme.onPrimary} />
+          </View>
+        </View>
+        <ThemedText type="label" themeColor="primary">
+          {action}
+        </ThemedText>
+      </Pressable>
+      {picked ? (
+        <Pressable
+          accessibilityRole="button"
+          disabled={disabled}
+          onPress={onDrop}
+          style={({ pressed }) => [styles.photoDrop, pressed && styles.pressed]}>
+          <ThemedText type="caption" themeColor="textSecondary">
+            Bỏ ảnh vừa chọn
+          </ThemedText>
+        </Pressable>
+      ) : null}
+      {error ? (
+        <ThemedText
+          type="caption"
+          themeColor="error"
+          role="alert"
+          accessibilityLiveRegion="polite"
+          style={styles.centered}>
+          {error}
+        </ThemedText>
+      ) : null}
+    </View>
+  );
 }
 
 /** "Hồ sơ đã điền x/y mục" with a bar. Counts fields that hold something, not valid ones. */
@@ -440,6 +539,32 @@ const styles = StyleSheet.create({
   },
   spacer: {
     flexGrow: 1,
+  },
+  photo: {
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  photoButton: {
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 44,
+    paddingVertical: Spacing.one,
+  },
+  photoBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoDrop: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
   },
   centered: {
     textAlign: 'center',

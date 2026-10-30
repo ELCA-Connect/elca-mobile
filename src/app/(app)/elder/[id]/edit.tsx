@@ -43,7 +43,10 @@ export default function EditElderScreen() {
         // else saved in between.
         <ElderForm
           saved={elder}
-          onSubmit={(body) => updateElderProfile(id, { ...body, version: elder.version })}
+          savedAvatarUrl={elder.avatarUrl}
+          onSubmit={(body, avatar) =>
+            updateElderProfile(id, { ...body, version: elder.version }, avatar)
+          }
         />
       ) : (
         <View style={styles.content}>

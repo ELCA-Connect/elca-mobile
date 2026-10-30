@@ -32,6 +32,7 @@ npx expo install --fix      # fix incompatible package versions
   - `npm run check:medication-form` — medication and dose schedule form rules (`scripts/check-medication-form.mjs`)
   - `npm run check:intakes` — today's doses and dose wording (`scripts/check-intakes.mjs`)
   - `npm run check:pager` — paged lists (`scripts/check-pager.mjs`)
+  - `npm run check:avatar` — elder profile photo rules (`scripts/check-avatar.mjs`)
 
   They import the `.ts` source directly, so they need Node 22.18 or later (the repo is developed on 24). A file such a script imports must stay pure: no React Native imports and no runtime `@/` imports (`import type` is fine, Node strips it), and no imports of other `.ts` files, because `tsc` here refuses `.ts` import paths.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Never run it.
