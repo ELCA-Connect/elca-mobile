@@ -249,7 +249,7 @@ export type MedicationSchedule = {
   createdByUserId: string;
   doseAmount: number;
   doseUnit: string;
-  /** Format not in the Swagger yet (HH:mm or HH:mm:ss), see BE-03 in docs/backlog.md. */
+  /** Sent and returned as HH:mm (measured); the handoff document says HH:mm:ss, the Swagger says neither. */
   scheduledTime: string;
   recurrenceType: 'DAILY' | 'WEEKLY';
   daysOfWeek: Weekday[] | null;
