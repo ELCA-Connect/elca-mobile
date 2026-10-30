@@ -37,7 +37,7 @@ export function ElderSwitcherHeader({ elders, selected }: ElderSwitcherHeaderPro
 
   const identity = (
     <>
-      <Avatar name={selected.fullName} />
+      <Avatar name={selected.fullName} uri={selected.avatarUrl} />
       <View style={styles.text}>
         <View style={styles.name}>
           <ThemedText type="label" style={styles.bold}>
@@ -91,7 +91,7 @@ export function ElderSwitcherHeader({ elders, selected }: ElderSwitcherHeaderPro
                     key={elder.id}
                     title={elder.fullName}
                     subtitle={details(elder)}
-                    leading={<Avatar name={elder.fullName} />}
+                    leading={<Avatar name={elder.fullName} uri={elder.avatarUrl} />}
                     trailing={checked ? <Icon name="check" size={24} color={theme.primary} /> : null}
                     divided={index > 0}
                     accessibilityRole="radio"

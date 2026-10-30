@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { backendUrl } from '@/constants/env';
 import { getAccessToken, refresh, signOut } from '@/services/session';
 import { authorizedFetch, query, unwrap, type ApiInit } from '@/utils/api-request';
+import type { AvatarFile } from '@/utils/avatar';
 import type { ElderBody, ElderSaved, InviteValues } from '@/utils/elder-form';
 import type { Page, PageQuery } from '@/utils/pager';
 
@@ -38,10 +39,11 @@ const json = (method: 'POST' | 'PUT' | 'PATCH', body: unknown): ApiInit => ({
 /**
  * `multipart/form-data` whose `data` part is JSON, for the endpoints that also take a file. Spring
  * reads that part only when it carries its own `application/json` type: React Native sends a
- * `{ string, type }` value as such a part, the web build needs a Blob. No Content-Type header, so
- * fetch adds the boundary.
+ * `{ string, type }` value as such a part, the web build needs a Blob. A file goes the same way:
+ * `{ uri, name, type }` on native, the picker's File on web. No Content-Type header, so fetch adds
+ * the boundary.
  */
-function multipart(method: 'POST' | 'PATCH', data: unknown): ApiInit {
+function multipart(method: 'POST' | 'PATCH', data: unknown, avatar?: AvatarFile): ApiInit {
   const text = JSON.stringify(data);
   const form = new FormData();
   form.append(
@@ -51,6 +53,16 @@ function multipart(method: 'POST' | 'PATCH', data: unknown): ApiInit {
       : // Not in React Native's FormData typings, but its native networking reads `string`.
         ({ string: text, type: 'application/json' } as unknown as Blob),
   );
+  if (avatar) {
+    if (Platform.OS === 'web' && avatar.file) form.append('avatar', avatar.file, avatar.name);
+    // Not in React Native's FormData typings either: native networking uploads the file at `uri`.
+    else
+      form.append('avatar', {
+        uri: avatar.uri,
+        name: avatar.name,
+        type: avatar.type,
+      } as unknown as Blob);
+  }
   return { method, body: form };
 }
 
@@ -72,6 +84,8 @@ export type ElderProfile = {
   dateOfBirth: string | null;
   status: 'ACTIVE' | 'ARCHIVED';
   currentUserRole: ElderRole;
+  /** Signed URL, valid for 10 minutes: use the one from the latest response, never store it. */
+  avatarUrl: string | null;
 };
 
 // ElderProfileMemberResponse.
@@ -102,13 +116,20 @@ export type ElderProfileDetail = ElderProfile & ElderSaved & { version: number }
 export const getElderProfile = (elderProfileId: string) =>
   api<ElderProfileDetail>(`/api/v1/elder-profiles/${elderProfileId}`);
 
-/** The caller becomes the profile's owner. */
-export const createElderProfile = (body: ElderBody) =>
-  api<ElderProfileDetail>('/api/v1/elder-profiles', multipart('POST', body));
+/** The caller becomes the profile's owner. `avatar` is optional (BR-46). */
+export const createElderProfile = (body: ElderBody, avatar?: AvatarFile) =>
+  api<ElderProfileDetail>('/api/v1/elder-profiles', multipart('POST', body, avatar));
 
-/** Owner or editor only. Fields left out of `body` keep their value. */
-export const updateElderProfile = (elderProfileId: string, body: ElderBody & { version: number }) =>
-  api<ElderProfileDetail>(`/api/v1/elder-profiles/${elderProfileId}`, multipart('PATCH', body));
+/** Owner or editor only. Fields left out of `body` keep their value, and so does the photo. */
+export const updateElderProfile = (
+  elderProfileId: string,
+  body: ElderBody & { version: number },
+  avatar?: AvatarFile,
+) =>
+  api<ElderProfileDetail>(
+    `/api/v1/elder-profiles/${elderProfileId}`,
+    multipart('PATCH', body, avatar),
+  );
 
 /** Owner only. The invited person must already have an account. */
 export const addElderMember = (
@@ -228,7 +249,7 @@ export type MedicationSchedule = {
   createdByUserId: string;
   doseAmount: number;
   doseUnit: string;
-  /** Format not in the Swagger yet (HH:mm or HH:mm:ss), see BE-03 in docs/backlog.md. */
+  /** Sent and returned as HH:mm (measured); the handoff document says HH:mm:ss, the Swagger says neither. */
   scheduledTime: string;
   recurrenceType: 'DAILY' | 'WEEKLY';
   daysOfWeek: Weekday[] | null;

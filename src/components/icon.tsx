@@ -41,6 +41,7 @@ const symbols = {
   },
   'location-on': { ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' },
   warning: { ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' },
+  'photo-camera': { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof symbols;

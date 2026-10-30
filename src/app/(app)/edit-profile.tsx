@@ -2,15 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ErrorNotice } from '@/components/error-notice';
+import { Icon } from '@/components/icon';
 import { Skeleton } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing, cardShadow } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { getMe, updateMe, type AppUser } from '@/services/api';
 import { ApiError, errorMessage } from '@/utils/api-request';
+import { displayName } from '@/utils/format';
 import { leave } from '@/utils/navigation';
 import {
   PROFILE_FIELDS,
@@ -53,7 +57,10 @@ export default function EditProfileScreen() {
 }
 
 function Form({ user }: { user: AppUser }) {
+  const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
+  // The saved name, not the one being typed: the card shows who the account is now.
+  const name = displayName(user);
   const [values, setValues] = useState<ProfileValues>({
     lastName: user.lastName ?? '',
     firstName: user.firstName ?? '',
@@ -114,56 +121,95 @@ function Form({ user }: { user: AppUser }) {
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: bottom + Spacing.four }]}>
-      <TextField
-        ref={lastName}
-        label="Họ"
-        value={values.lastName}
-        error={errors.lastName}
-        editable={!saving}
-        autoCapitalize="words"
-        autoComplete="family-name"
-        textContentType="familyName"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onChangeText={(text) => change('lastName', text)}
-        onBlur={() => check('lastName')}
-        onSubmitEditing={() => firstName.current?.focus()}
-      />
-      <TextField
-        ref={firstName}
-        label="Tên"
-        value={values.firstName}
-        error={errors.firstName}
-        editable={!saving}
-        autoCapitalize="words"
-        autoComplete="given-name"
-        textContentType="givenName"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onChangeText={(text) => change('firstName', text)}
-        onBlur={() => check('firstName')}
-        onSubmitEditing={() => phoneNumber.current?.focus()}
-      />
-      <TextField
-        ref={phoneNumber}
-        label="Số điện thoại"
-        icon="call"
-        value={values.phoneNumber}
-        error={errors.phoneNumber}
-        helper="Số di động Việt Nam, ví dụ 0901234567."
-        editable={!saving}
-        keyboardType="phone-pad"
-        autoComplete="tel"
-        textContentType="telephoneNumber"
-        onChangeText={(text) => change('phoneNumber', text)}
-        onBlur={() => check('phoneNumber')}
-      />
-      <TextField
-        label="Email"
-        value={user.email}
-        readOnly
-        helper="Email dùng để đăng nhập nên không sửa được ở đây."
-      />
+      <ThemedView
+        type="surface"
+        style={[
+          styles.card,
+          styles.identity,
+          { borderColor: theme.border, boxShadow: cardShadow(theme.shadow) },
+        ]}>
+        <Avatar name={name} size={64} />
+        <View style={styles.identityText}>
+          <ThemedText type="subheading">{name}</ThemedText>
+          {/* Without a name the email is already the heading. */}
+          {name === user.email ? null : (
+            <ThemedText type="caption" themeColor="textSecondary">
+              {user.email}
+            </ThemedText>
+          )}
+        </View>
+      </ThemedView>
+
+      <ThemedView
+        type="surface"
+        style={[styles.card, { borderColor: theme.border, boxShadow: cardShadow(theme.shadow) }]}>
+        <View style={styles.header}>
+          <View style={[styles.tile, { backgroundColor: theme.backgroundSelected }]}>
+            <Icon name="person" size={20} color={theme.primary} />
+          </View>
+          <ThemedText type="cardTitle" accessibilityRole="header">
+            Thông tin cơ bản
+          </ThemedText>
+        </View>
+        <View style={[styles.body, { borderTopColor: theme.border }]}>
+          <View style={styles.pair}>
+            <View style={styles.half}>
+              <TextField
+                ref={lastName}
+                label="Họ"
+                value={values.lastName}
+                error={errors.lastName}
+                editable={!saving}
+                autoCapitalize="words"
+                autoComplete="family-name"
+                textContentType="familyName"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onChangeText={(text) => change('lastName', text)}
+                onBlur={() => check('lastName')}
+                onSubmitEditing={() => firstName.current?.focus()}
+              />
+            </View>
+            <View style={styles.half}>
+              <TextField
+                ref={firstName}
+                label="Tên"
+                value={values.firstName}
+                error={errors.firstName}
+                editable={!saving}
+                autoCapitalize="words"
+                autoComplete="given-name"
+                textContentType="givenName"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onChangeText={(text) => change('firstName', text)}
+                onBlur={() => check('firstName')}
+                onSubmitEditing={() => phoneNumber.current?.focus()}
+              />
+            </View>
+          </View>
+          <TextField
+            ref={phoneNumber}
+            label="Số điện thoại"
+            icon="call"
+            value={values.phoneNumber}
+            error={errors.phoneNumber}
+            helper="Số di động Việt Nam, ví dụ 0901234567."
+            editable={!saving}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            onChangeText={(text) => change('phoneNumber', text)}
+            onBlur={() => check('phoneNumber')}
+          />
+          <TextField
+            label="Email"
+            value={user.email}
+            readOnly
+            helper="Email dùng để đăng nhập nên không sửa được ở đây."
+          />
+        </View>
+      </ThemedView>
 
       <View style={styles.spacer} />
       {formError ? (
@@ -201,9 +247,50 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.four,
-    // The Stitch form puts 20 between fields; the scale's nearest step is used instead.
+    paddingTop: Spacing.two,
+    gap: Spacing.three,
+  },
+  card: {
+    borderRadius: Radius.card,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+  },
+  identityText: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.twoHalf,
+    minHeight: 64,
+  },
+  tile: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  body: {
     gap: Spacing.four,
+    padding: Spacing.three,
+    borderTopWidth: 1,
+  },
+  pair: {
+    flexDirection: 'row',
+    gap: Spacing.twoHalf,
+  },
+  half: {
+    flex: 1,
+    minWidth: 0,
   },
   spacer: {
     flexGrow: 1,

@@ -197,7 +197,7 @@ function NameCard({ elder }: ElderProps) {
 
   return (
     <Card style={styles.nameCard}>
-      <Avatar name={elder.fullName} size={72} />
+      <Avatar name={elder.fullName} size={72} uri={elder.avatarUrl} />
       <View style={styles.flex}>
         <ThemedText type="subheading">{elder.fullName}</ThemedText>
         {details ? (

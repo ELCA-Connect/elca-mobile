@@ -17,6 +17,9 @@ export const discovery = {
   endSessionEndpoint: `${realmUrl}/protocol/openid-connect/logout`,
 };
 
+// Keycloak's own account page: password change, linked Google account, active sessions.
+export const accountUrl = `${realmUrl}/account`;
+
 // Must match "Valid redirect URIs" on the Keycloak client exactly. It is built from the `scheme`
 // in app.json, so it reads `elca://auth/callback` in a development or production build. Expo Go
 // returns an exp:// URL with a changing IP, which cannot be registered: test in a development build.

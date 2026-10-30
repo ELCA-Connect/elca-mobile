@@ -32,6 +32,7 @@ npx expo install --fix      # fix incompatible package versions
   - `npm run check:medication-form` — medication and dose schedule form rules (`scripts/check-medication-form.mjs`)
   - `npm run check:intakes` — today's doses and dose wording (`scripts/check-intakes.mjs`)
   - `npm run check:pager` — paged lists (`scripts/check-pager.mjs`)
+  - `npm run check:avatar` — elder profile photo rules (`scripts/check-avatar.mjs`)
 
   They import the `.ts` source directly, so they need Node 22.18 or later (the repo is developed on 24). A file such a script imports must stay pure: no React Native imports and no runtime `@/` imports (`import type` is fine, Node strips it), and no imports of other `.ts` files, because `tsc` here refuses `.ts` import paths.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Never run it.
@@ -61,7 +62,15 @@ Run lint, typecheck and the check scripts before declaring any task done.
 
 ## Working from a plan
 
-Feature work is planned before it is built. Plans live in `docs/superpowers/plans/` (one file per epic, e.g. `2026-10-24-medications.md`); the backlog with task ids (T-0xx), business rules (BR-xx) and backend requests (BE-xx) is `docs/backlog.md`. A plan may be written by one agent and carried out by another, so:
+Feature work is planned before it is built. Plans live in `docs/superpowers/plans/` (one file per epic, e.g. `2026-10-24-medications.md`). There is no backlog file: what to build comes from the backend's handoff documents in `docs/`, which are the source of truth for scope and flows:
+
+- `docs/ELCA_Connect_Frontend_API_Integration_Guide.docx`: sign-in, bootstrap, users and elder profiles.
+- `docs/ELCA_Frontend_Medication_Appointment_Notification_Guide.docx`: medications, schedules, intakes, appointments, reminders, notification inbox, push (Firebase).
+- `docs/ELCA_Media_AI_Chatbot_Frontend_Handoff.docx`: avatar upload, AI chatbot and conversations.
+
+Field names and endpoints follow the Swagger snapshot (the documents say so themselves); where a document and the running backend disagree, follow "Backend behavior found while building" below and report it. Older plans cite task ids (T-0xx, BR-xx, BE-xx) from the removed backlog; read them as history.
+
+A plan may be written by one agent and carried out by another, so:
 
 1. Read the whole plan, this file, and every file the plan's "Bản đồ file" table names, before changing anything. The plan's "Quyết định đã chốt" are settled: follow them, do not re-decide.
 2. Work **one task at a time, in order**. Tasks are ordered so routes exist before anything links to them; skipping ahead breaks `tsc`.
@@ -77,7 +86,7 @@ Feature work is planned before it is built. Plans live in `docs/superpowers/plan
 Claude Code gets these from skills listed in `CLAUDE.md`. Every other agent (Codex included) follows them from here.
 
 - **Evidence before "done".** Say that something passes, works or is fixed only after running the command or the check in this session, and put the result in the report. When a check cannot run (no network, no backend login, native-only behavior), say which one and why instead of skipping it quietly.
-- **Ask, do not invent.** A screen, field, label or rule that is in neither the plan, `docs/design/` nor the Swagger snapshot is a question for the user. Agents without Stitch access treat `docs/design/artboards/` as the whole design: if the screen you need is not there, stop and ask.
+- **Ask, do not invent.** A screen, field, label or rule that is in neither the plan, the handoff documents in `docs/`, `docs/design/` nor the Swagger snapshot is a question for the user. Agents without Stitch access treat `docs/design/artboards/` as the whole design: if the screen you need is not there, stop and ask.
 - **A new screen or component that no plan covers** gets a short proposal first (what it shows; its loading, empty, error and no-permission states; which existing components it reuses), and the user's go-ahead before any code.
 - **Minimal first.** Stop at the first of these that works: the change is not needed; the codebase already has it; the platform or an installed package does it; the smallest code that works. Fix a bug in the function every caller goes through, not in the one caller the report names.
 - **Tokens** live only in `src/constants/theme.ts`, layered primitive → semantic → component. A new color, size or radius goes there first; a screen never uses a raw hex value or a one-off number for these.
@@ -90,7 +99,7 @@ Claude Code gets these from skills listed in `CLAUDE.md`. Every other agent (Cod
 
 ## Backend behavior found while building
 
-The Swagger does not say these yet. Keep following them until it does (requests BE-03, BE-09 and BE-10 in `docs/backlog.md`).
+The Swagger and the handoff documents do not say these yet, or say otherwise. Keep following them until the backend changes.
 
 - `POST` / `PATCH /elder-profiles`: the JSON goes in a part named `data` that carries its own `application/json` type (`multipart()` in `src/services/api.ts`). The backend's handoff document says `request`; that is wrong.
 - `GET /appointments`: when you send `from`, send `to` as well. With `from` alone the backend answers 400 `MEDICAL_APPOINTMENT_DATE_RANGE_INVALID`.

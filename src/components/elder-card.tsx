@@ -69,7 +69,7 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
 
   const header = (
     <View style={styles.header}>
-      <Avatar name={elder.fullName} size={48} />
+      <Avatar name={elder.fullName} size={48} uri={elder.avatarUrl} />
       <View style={styles.text}>
         <ThemedText type="cardTitle">{elder.fullName}</ThemedText>
         <ThemedText type="caption" themeColor="textSecondary">

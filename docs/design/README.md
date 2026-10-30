@@ -91,7 +91,7 @@ Màu đỏ khẩn cấp không dùng cho liều lỡ hay dị ứng: những cá
 | Chip chọn một / hàng có mô tả | `ChoiceChips` | Có `description` thì xếp dọc (role cards ở Mời, Quyền thành viên). |
 | Card section có chevron, đếm `x/y` | `Section` trong `elder-form.tsx` | Cần thêm: icon tile và badge đếm số mục đã điền. |
 | Thẻ người thân + nhóm chăm sóc | `ElderCard` | Hàng thành viên thành `Pressable` sang Quyền thành viên khi bạn là OWNER. |
-| Avatar chữ cái | `Avatar` | Người thân đã có ảnh (`avatarUrl`, từ 30/10/2026); hiện ảnh khi có, không có thì giữ chữ cái (T-027). |
+| Avatar | `Avatar` | Prop `uri`: hiện ảnh người thân (`avatarUrl`, signed URL 10 phút, luôn lấy từ response mới nhất); không có ảnh hoặc tải lỗi thì chữ cái (T-027). |
 | Trạng thái trống / lỗi / đang tải | `EmptyState`, `ErrorNotice`, `Skeleton` | Loading luôn là skeleton. |
 
 **Component dùng chung mới** (đã có trong `src/components/`):
@@ -178,6 +178,7 @@ Giữ như `profile.tsx` hiện tại, thêm:
 - Field và section đúng như `ELDER_SECTIONS` (`utils/elder-form.ts`), không thêm trường nào.
 - Thêm: thẻ "Hồ sơ đã điền x/y mục" (đếm field khác rỗng; tạo mới 21 field vì có `creatorRelationshipType`, sửa 20), icon tile và badge đếm trên mỗi section, tuổi tính từ ngày sinh bên trong ô, pill BMI dưới chiều cao/cân nặng (BMI = kg / m², 18,5–24,9 là "Bình thường").
 - Tạo mới: chỉ mở "Thông tin cơ bản". Sửa: mở hết.
+- Ảnh đại diện (T-027, không có trong artboard, người dùng chốt 30/10/2026): avatar 88 px căn giữa trên thẻ "Hồ sơ đã điền", huy hiệu máy ảnh ở góc, chữ "Chọn ảnh" / "Đổi ảnh"; "Bỏ ảnh vừa chọn" khi chưa lưu. Chỉ JPG / PNG / WebP, cắt vuông. Không gỡ được ảnh đã lưu (BE-11).
 
 ### Mời người cùng theo dõi (`Invite`)
 `email` (bắt buộc, tối đa 320), `memberRole` VIEWER / EDITOR (mặc định VIEWER), `relationshipType` (tối đa 50). Lỗi 404/409 giữ như code hiện tại.

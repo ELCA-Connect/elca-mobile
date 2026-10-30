@@ -1,4 +1,5 @@
 import { router, useIsFocused } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { ListCard, ListRow } from '@/components/list-card';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { accountUrl } from '@/constants/keycloak';
 import { BottomTabInset, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getElderProfiles, getMe, type AppUser, type ElderProfile } from '@/services/api';
@@ -77,6 +79,15 @@ export default function ProfileScreen() {
                 leading={<Icon name="person" size={24} color={theme.primary} />}
                 trailing={<Icon name="chevron-right" size={24} color={theme.textSecondary} />}
                 onPress={() => router.push('/edit-profile')}
+              />
+              {/* Passwords live in Keycloak, never in the app (BR-10). */}
+              <ListRow
+                divided
+                title="Đổi mật khẩu"
+                subtitle="Mở trang tài khoản ELCA trong trình duyệt"
+                leading={<Icon name="lock" size={24} color={theme.primary} />}
+                trailing={<Icon name="chevron-right" size={24} color={theme.textSecondary} />}
+                onPress={() => openBrowserAsync(accountUrl)}
               />
             </ListCard>
 
