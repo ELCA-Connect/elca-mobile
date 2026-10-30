@@ -20,7 +20,8 @@ Mở `prototype.html` bằng trình duyệt (double-click là được, không c
 | `prototype.html` | Bản bấm thử dựng từ `artboards/`. Đừng sửa tay. |
 | `tools/build-prototype.mjs` | Dựng lại `prototype.html`: `node docs/design/tools/build-prototype.mjs` (Node 22+). |
 | `tools/prototype-shell.html` | Khung trang của prototype (danh sách màn, khung máy, script tương tác). |
-| `api/openapi-2026-10-23.json` | Snapshot Swagger. So với Swagger mới để biết API đã đổi gì so với thiết kế. |
+| `api/openapi-2026-10-23.json` | Snapshot Swagger dùng khi thiết kế. So với Swagger mới để biết API đã đổi gì so với thiết kế. |
+| `api/openapi-2026-10-30.json` | Snapshot Swagger mới nhất: thêm API Trợ lý AI, ảnh đại diện người thân, `POST` / `PATCH /elder-profiles` đổi sang multipart. |
 
 Ảnh trong `Main.dc.html` trỏ tới `/_blob/...` của canvas. Bản trong repo là `assets/images/splash-icon.png` và `assets/images/google-g-light.png`.
 
@@ -90,7 +91,7 @@ Màu đỏ khẩn cấp không dùng cho liều lỡ hay dị ứng: những cá
 | Chip chọn một / hàng có mô tả | `ChoiceChips` | Có `description` thì xếp dọc (role cards ở Mời, Quyền thành viên). |
 | Card section có chevron, đếm `x/y` | `Section` trong `elder-form.tsx` | Cần thêm: icon tile và badge đếm số mục đã điền. |
 | Thẻ người thân + nhóm chăm sóc | `ElderCard` | Hàng thành viên thành `Pressable` sang Quyền thành viên khi bạn là OWNER. |
-| Avatar chữ cái | `Avatar` | Chưa có ảnh vì backend không có ảnh. |
+| Avatar chữ cái | `Avatar` | Người thân đã có ảnh (`avatarUrl`, từ 30/10/2026); hiện ảnh khi có, không có thì giữ chữ cái (T-027). |
 | Trạng thái trống / lỗi / đang tải | `EmptyState`, `ErrorNotice`, `Skeleton` | Loading luôn là skeleton. |
 
 **Component dùng chung mới** (đã có trong `src/components/`):
@@ -109,7 +110,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 |---|---|---|---|---|
 | `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Có, giữ nguyên |
 | `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
-| `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules (liều hôm nay thuộc E5) | Có (thuốc đang dùng; liều hôm nay chờ E5) |
+| `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Đang EmptyState |
 | `Care` | Chăm sóc | `(tabs)/care.tsx` | không | Có EmptyState, đổi theo artboard |
 | `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
@@ -151,6 +152,7 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 - **Hôm nay:** mỗi intake là một `DoseRow`. TAKEN hiện giờ uống thật (`takenAt`) và người xác nhận (`resolvedByUserId` → tên thành viên). MISSED có "Đã uống muộn" / "Bỏ qua". PENDING có "Đã uống" / "Bỏ qua". "Bỏ qua" mở ô ghi chú (`notes`, tối đa 1000 ký tự, không bắt buộc).
 - **Thuốc đang dùng:** `GET /elder-profiles/{id}/medications?status=ACTIVE`; dòng phụ là `form • purpose • lịch tóm tắt`.
 - VIEWER chỉ xem: ẩn các nút ghi nhận và "Thêm thuốc".
+- Đo backend thật 30/10/2026: PENDING ghi Đã uống/Bỏ qua được; MISSED gọi cả hai thao tác đều trả 409 `MEDICATION_INTAKE_NOT_PENDING`, vẫn MISSED (BE-10). Nút MISSED theo thiết kế đã có trong frontend, tiêu chí ghi nhận còn chờ backend; không tự đổi trạng thái theo đồng hồ.
 
 ### Lịch trình: Lịch khám (`Appointments`)
 - Chip lọc Sắp tới / Đã khám / Đã hủy = `status` SCHEDULED / COMPLETED / CANCELLED.
@@ -246,6 +248,7 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
 3. Các status lỗi của `POST .../members` (404 không có tài khoản, 409 đã trong nhóm) vẫn đang là giả định trong code.
 4. Không có API cho chỉ số sinh tồn, vòng đeo tay, nút SOS trong app, dịch vụ chăm sóc. Phần đó của Stitch chưa được thiết kế vào app.
 5. `NotificationResponse.data` chưa có schema; màn Cảnh báo té ngã chưa dùng tới (vị trí, nhịp tim lúc ngã).
+6. BE-10: xác nhận/hỗ trợ MISSED → TAKEN/SKIPPED và mã lỗi riêng; backend hiện từ chối cả hai bằng 409 `MEDICATION_INTAKE_NOT_PENDING`, trùng lỗi liều đã được ghi nơi khác.
 
 ## Thứ tự làm đề xuất
 1. Token mới trong `theme.ts` và các component dùng chung ở mục trên.

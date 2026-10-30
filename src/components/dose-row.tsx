@@ -80,12 +80,19 @@ export function DoseRow({ intake, detail, onTaken, onSkip, busy = false }: DoseR
           <View style={styles.action}>
             <Button
               label={status === 'MISSED' ? 'Đã uống muộn' : 'Đã uống'}
+              accessibilityLabel={`${status === 'MISSED' ? 'Đã uống muộn' : 'Đã uống'} ${intake.medicationName} lúc ${time}`}
               onPress={onTaken}
               disabled={busy}
             />
           </View>
           <View style={styles.action}>
-            <Button variant="outline" label="Bỏ qua" onPress={onSkip} disabled={busy} />
+            <Button
+              variant="outline"
+              label="Bỏ qua"
+              accessibilityLabel={`Bỏ qua ${intake.medicationName} lúc ${time}`}
+              onPress={onSkip}
+              disabled={busy}
+            />
           </View>
         </View>
       ) : null}

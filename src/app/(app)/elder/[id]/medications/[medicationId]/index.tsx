@@ -18,6 +18,7 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   archiveMedication,
   canEdit,
+  getElderMembers,
   getElderProfile,
   getIntakes,
   getMedication,
@@ -30,7 +31,8 @@ import {
   type MedicationSchedule,
 } from '@/services/api';
 import { errorMessage } from '@/utils/api-request';
-import { dayMonth, decimal, timeOf } from '@/utils/format';
+import { dayMonth, decimal, displayName, timeOf } from '@/utils/format';
+import { intakeDetail } from '@/utils/intakes';
 import { dateRange, medicationTitle, recurrenceText, timeText } from '@/utils/medication-form';
 import { leave } from '@/utils/navigation';
 
@@ -53,6 +55,7 @@ export default function MedicationDetailScreen() {
     schedules: MedicationSchedule[];
   }>();
   const [error, setError] = useState<string>();
+  const [names, setNames] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<'status' | 'archive'>();
   const [actionError, setActionError] = useState<string>();
@@ -70,14 +73,17 @@ export default function MedicationDetailScreen() {
       getElderProfile(id),
       getMedication(id, medicationId),
       getSchedules(medicationId),
+      // Only the names in the dose history depend on this.
+      getElderMembers(id).catch(() => []),
     ]).then(
-      ([elder, medication, schedules]) => {
+      ([elder, medication, schedules, members]) => {
         if (!active) return;
         setData({
           elder,
           medication,
           schedules: schedules.filter((item) => item.status !== 'ARCHIVED'),
         });
+        setNames(Object.fromEntries(members.map((member) => [member.appUserId, displayName(member)])));
         setError(undefined);
       },
       (caught: unknown) => {
@@ -293,22 +299,17 @@ export default function MedicationDetailScreen() {
                       new Date(intake.scheduledAt).toDateString() === new Date().toDateString()
                         ? 'Hôm nay'
                         : dayMonth(intake.scheduledAt);
-                    const subtitle = [
-                      intake.status === 'TAKEN' && intake.takenAt
-                        ? `Uống lúc ${timeOf(intake.takenAt)}`
-                        : intake.status === 'PENDING'
-                          ? 'Chưa đến giờ'
-                          : '',
-                      intake.notes,
-                    ]
-                      .filter(Boolean)
-                      .join(' • ');
+                    const subtitle = intakeDetail(
+                      intake,
+                      names,
+                      intake.status === 'PENDING' ? 'Chưa đến giờ' : undefined,
+                    );
                     return (
                       <ListRow
                         key={intake.intakeId}
                         divided={index > 0}
                         title={`${day} • ${timeOf(intake.scheduledAt)}`}
-                        subtitle={subtitle || undefined}
+                        subtitle={subtitle}
                         trailing={<StatusPill {...INTAKE_PILLS[intake.status]} />}
                       />
                     );

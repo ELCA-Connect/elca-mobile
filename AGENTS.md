@@ -30,6 +30,7 @@ npx expo install --fix      # fix incompatible package versions
   - `npm run check:profile-form` — personal-details form rules (`scripts/check-profile-form.mjs`)
   - `npm run check:elder-form` — elder profile, invite and member form rules (`scripts/check-elder-form.mjs`)
   - `npm run check:medication-form` — medication and dose schedule form rules (`scripts/check-medication-form.mjs`)
+  - `npm run check:intakes` — today's doses and dose wording (`scripts/check-intakes.mjs`)
   - `npm run check:pager` — paged lists (`scripts/check-pager.mjs`)
 
   They import the `.ts` source directly, so they need Node 22.18 or later (the repo is developed on 24). A file such a script imports must stay pure: no React Native imports and no runtime `@/` imports (`import type` is fine, Node strips it), and no imports of other `.ts` files, because `tsc` here refuses `.ts` import paths.
@@ -69,6 +70,37 @@ Feature work is planned before it is built. Plans live in `docs/superpowers/plan
 5. If the plan contradicts the code, the Swagger or `docs/design/`, stop and report the conflict instead of guessing. If a step is impossible as written, do the nearest thing that meets its acceptance criteria and say what you changed.
 6. At the end of each task, run that task's "Kiểm tra" commands, then **stop** and report: what changed (paths), the command output (pass/fail), what you could not verify (e.g. no backend login, native-only behavior), and the task's suggested commit message. Do not commit. Start the next task only when the user says so, unless they asked you to run the whole plan.
 7. Note anything the backend must answer under the plan's "Việc cần hỏi backend", with what you observed.
+8. Talk to the user in Vietnamese. Code, comments and commit messages stay in English.
+
+## Working rules
+
+Claude Code gets these from skills listed in `CLAUDE.md`. Every other agent (Codex included) follows them from here.
+
+- **Evidence before "done".** Say that something passes, works or is fixed only after running the command or the check in this session, and put the result in the report. When a check cannot run (no network, no backend login, native-only behavior), say which one and why instead of skipping it quietly.
+- **Ask, do not invent.** A screen, field, label or rule that is in neither the plan, `docs/design/` nor the Swagger snapshot is a question for the user. Agents without Stitch access treat `docs/design/artboards/` as the whole design: if the screen you need is not there, stop and ask.
+- **A new screen or component that no plan covers** gets a short proposal first (what it shows; its loading, empty, error and no-permission states; which existing components it reuses), and the user's go-ahead before any code.
+- **Minimal first.** Stop at the first of these that works: the change is not needed; the codebase already has it; the platform or an installed package does it; the smallest code that works. Fix a bug in the function every caller goes through, not in the one caller the report names.
+- **Tokens** live only in `src/constants/theme.ts`, layered primitive → semantic → component. A new color, size or radius goes there first; a screen never uses a raw hex value or a one-off number for these.
+- **Not for this app:** shadcn, Tailwind, web CSS libraries or any web-only UI kit. Every screen is React Native on `themed-text` / `themed-view`.
+- **Finish review of a built screen**, before reporting it done:
+  - It matches its artboard at 390 px, in light and dark.
+  - Every state is there: loading (skeleton), empty, error with "Thử lại", no permission (buttons hidden), long names wrapping.
+  - Icon-only buttons have an `accessibilityLabel`; chips are `radio` or `checkbox` with `accessibilityState.checked`; touch targets are at least 44 px; an alert has `accessibilityRole="alert"`; animation stops under "reduce motion".
+  - Vietnamese text has correct diacritics and reads like the rest of the app.
+
+## Backend behavior found while building
+
+The Swagger does not say these yet. Keep following them until it does (requests BE-03, BE-09 and BE-10 in `docs/backlog.md`).
+
+- `POST` / `PATCH /elder-profiles`: the JSON goes in a part named `data` that carries its own `application/json` type (`multipart()` in `src/services/api.ts`). The backend's handoff document says `request`; that is wrong.
+- `GET /appointments`: when you send `from`, send `to` as well. With `from` alone the backend answers 400 `MEDICAL_APPOINTMENT_DATE_RANGE_INVALID`.
+- Medication schedules take and return `scheduledTime` as `HH:mm`.
+- A medication with `strengthValue` needs `strengthUnit`; without it the backend answers 400 `MEDICATION_STRENGTH_UNIT_REQUIRED` with no field error.
+- `GET /medication-intakes` needs `medicationId` and has no date filter (BE-01); `sort=scheduledAt,desc` is accepted.
+- `POST /medication-intakes/{intakeId}/taken` needs JSON `{}` when no fields are set; no body returns 400 `MALFORMED_JSON`. Keep using `markIntakeTaken(id)`, which sends `{}`.
+- Recording an already taken intake returns 409 `MEDICATION_INTAKE_NOT_PENDING` (both taken again and skip). Identify that code by `ApiError.code`, not every HTTP 400/409.
+- Real-backend checks on 2026-10-30 also found both taken and skip on MISSED return the same 409 `MEDICATION_INTAKE_NOT_PENDING`; the dose remains MISSED with source SYSTEM (BE-10). This code does not prove another member recorded it. PENDING taken with `{}` and skip with or without notes returned 200. Keep T-051/T-052 waiting for backend until MISSED recording and its error contract are resolved; do not infer MISSED from the device clock.
+- An error's useful part is the envelope `code` (`ApiError.code`), not the HTTP status alone.
 
 ## Code style
 
@@ -86,7 +118,7 @@ Feature work is planned before it is built. Plans live in `docs/superpowers/plan
 - `src/app/(app)/_layout.tsx` is the signed-in `Stack`: the `(tabs)` group plus the screens pushed over it (`edit-profile`, `elder/new`, `elder/[id]/…`), which use the stack's own header. Set a new screen's title there. `src/app/(app)/(tabs)/_layout.tsx` renders `AppTabs`; the tab bar is a component (`src/components/app-tabs`). It has five tabs (Trang chủ, Lịch trình, Chăm sóc, Báo cáo, Hồ sơ), which is the most Android's native tab bar takes. Home, Schedule and Reports wrap their content in `ElderTab`, which shows the elder switcher header and hands the tab the elder picked there (store: `src/services/elders.ts`, hook `useElders()`). Tabs without a backend yet render `EmptyState`.
 - Roles: every elder profile carries `currentUserRole` (OWNER, EDITOR, VIEWER). Use `canEdit(role)` from `src/services/api.ts`; a viewer sees no edit, record or delete buttons at all (hidden, not disabled), and an edit route opened by a viewer redirects to the matching detail screen.
 - Auth is Keycloak (realm `elca`, public client `elca-mobile`), following `docs/ELCA_Connect_Frontend_API_Integration_Guide.docx`. `src/services/session.ts` owns the session: Authorization Code + PKCE through the system browser (`expo-auth-session`), then `POST /api/v1/users/me/bootstrap`, refresh and sign-out. It is an external store read with `useSignedIn()` (`src/hooks/use-session.ts`). Only the refresh token is persisted (`src/services/token-store.ts`, `expo-secure-store`); the access token stays in memory. There are no password fields in the app: login, registration and Google all open Keycloak.
-- Call the backend through `api()` in `src/services/api.ts`, which also holds a typed function per endpoint. Paged lists use `usePagedList` (`src/hooks/use-paged-list.ts`, logic in `src/utils/pager.ts`). The rules (bearer header, one refresh on 401, no refresh on 403, envelope and `ApiError`) are pure functions in `src/utils/api-request.ts`. Take request and response shapes from the backend's Swagger; a snapshot is `docs/design/api/openapi-2026-10-23.json`.
+- Call the backend through `api()` in `src/services/api.ts`, which also holds a typed function per endpoint. Paged lists use `usePagedList` (`src/hooks/use-paged-list.ts`, logic in `src/utils/pager.ts`). The rules (bearer header, one refresh on 401, no refresh on 403, envelope and `ApiError`) are pure functions in `src/utils/api-request.ts`. Take request and response shapes from the backend's Swagger; the latest snapshot is `docs/design/api/openapi-2026-10-30.json`. `POST` / `PATCH /elder-profiles` and `POST /ai/chat` take `multipart/form-data`: build a `FormData` and never set the `Content-Type` header yourself, so the boundary is added.
 - The redirect URI depends on where the app runs, and Keycloak only accepts the ones registered on the client: `elca://auth/callback` in a development or production build, `exp://<dev machine IP>:8081/--/auth/callback` in Expo Go, `http://localhost:8081/auth/callback` on web. The last two are development-only entries that the backend team adds and removes. On web the sign-in popup lands on `src/app/auth/callback.tsx`, the refresh token lives in memory only (a reload signs out), and the backend must allow the `http://localhost:8081` origin (CORS). `src/app/+native-intent.tsx` keeps the router from navigating to the redirect URL on Android.
 - **Platform split by file suffix:** `app-tabs.tsx` / `app-tabs.web.tsx`, `token-store.ts` / `token-store.web.ts`, `use-color-scheme.ts` / `use-color-scheme.web.ts`. When changing one variant, check whether its sibling needs the same change. Metro and TypeScript resolve the `.web` file only on web.
 - **Theming:** colors and fonts are defined in `src/constants/theme.ts` and read through `src/hooks/use-theme.ts`. UI is built on `themed-text` / `themed-view`, so avoid hard-coded colors. `src/global.css` only defines web font CSS variables.
@@ -120,6 +152,10 @@ The UI comes from the Stitch project **"Hệ thống ELCA"** (mobile, light mode
    - `playwright-cli close` ends the session. `playwright-cli list` and `-s=<name>` manage multiple sessions.
 3. Check each changed screen in light and dark and at a mobile width (~390px, the width of the artboards).
 4. Every screen past Welcome needs a signed-in session against the real backend. Signing in happens in the Keycloak page; never type a password yourself. Ask the user to sign in in the opened browser (`--headed`), then continue.
+5. On web the session lives in memory: reloading the page or opening a URL directly signs out. Once signed in, move between screens by clicking inside the app.
+6. Data you create to test (a profile, a medication, a schedule) is named "Kiểm thử …" and archived when you are done. Never change or archive the user's own data.
+
+If your agent runs in a sandbox (Codex does), `npm`, `playwright-cli` and calls to the backend need network access: ask for it when a command is blocked, and do not report the check as passed. Quote paths that contain parentheses, such as `"src/app/(app)/(tabs)/schedule.tsx"`, in the shell.
 
 ## Building with EAS
 

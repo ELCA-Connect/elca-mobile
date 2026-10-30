@@ -51,6 +51,7 @@
     "check:profile-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-profile-form.mjs",
     "check:elder-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-elder-form.mjs",
     "check:medication-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-medication-form.mjs",
+    "check:intakes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-intakes.mjs",
     "check:pager": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-pager.mjs"
   },
   "private": true

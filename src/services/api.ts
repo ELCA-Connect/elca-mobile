@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { backendUrl } from '@/constants/env';
 import { getAccessToken, refresh, signOut } from '@/services/session';
 import { authorizedFetch, query, unwrap, type ApiInit } from '@/utils/api-request';
@@ -32,6 +34,25 @@ const json = (method: 'POST' | 'PUT' | 'PATCH', body: unknown): ApiInit => ({
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 });
+
+/**
+ * `multipart/form-data` whose `data` part is JSON, for the endpoints that also take a file. Spring
+ * reads that part only when it carries its own `application/json` type: React Native sends a
+ * `{ string, type }` value as such a part, the web build needs a Blob. No Content-Type header, so
+ * fetch adds the boundary.
+ */
+function multipart(method: 'POST' | 'PATCH', data: unknown): ApiInit {
+  const text = JSON.stringify(data);
+  const form = new FormData();
+  form.append(
+    'data',
+    Platform.OS === 'web'
+      ? new Blob([text], { type: 'application/json' })
+      : // Not in React Native's FormData typings, but its native networking reads `string`.
+        ({ string: text, type: 'application/json' } as unknown as Blob),
+  );
+  return { method, body: form };
+}
 
 export const getMe = () => api<AppUser>('/api/v1/users/me');
 
@@ -83,11 +104,11 @@ export const getElderProfile = (elderProfileId: string) =>
 
 /** The caller becomes the profile's owner. */
 export const createElderProfile = (body: ElderBody) =>
-  api<ElderProfileDetail>('/api/v1/elder-profiles', json('POST', body));
+  api<ElderProfileDetail>('/api/v1/elder-profiles', multipart('POST', body));
 
 /** Owner or editor only. Fields left out of `body` keep their value. */
 export const updateElderProfile = (elderProfileId: string, body: ElderBody & { version: number }) =>
-  api<ElderProfileDetail>(`/api/v1/elder-profiles/${elderProfileId}`, json('PATCH', body));
+  api<ElderProfileDetail>(`/api/v1/elder-profiles/${elderProfileId}`, multipart('PATCH', body));
 
 /** Owner only. The invited person must already have an account. */
 export const addElderMember = (
