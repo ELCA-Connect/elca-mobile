@@ -73,7 +73,16 @@ export default function ElderDetailScreen() {
       (page) => setCounts((known) => ({ ...known, medications: page.totalElements })),
       () => {},
     );
-    getAppointments(id, { status: 'SCHEDULED', from: new Date().toISOString(), size: 1 }).then(
+    // `to` is required in practice: with `from` alone the backend picks an end before it and
+    // answers 400 MEDICAL_APPOINTMENT_DATE_RANGE_INVALID. Ten years ahead counts every upcoming one.
+    const now = new Date();
+    const later = new Date(now.getFullYear() + 10, now.getMonth(), now.getDate());
+    getAppointments(id, {
+      status: 'SCHEDULED',
+      from: now.toISOString(),
+      to: later.toISOString(),
+      size: 1,
+    }).then(
       (page) => setCounts((known) => ({ ...known, appointments: page.totalElements })),
       () => {},
     );

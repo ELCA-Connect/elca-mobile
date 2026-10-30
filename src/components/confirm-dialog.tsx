@@ -1,4 +1,14 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import type { ReactNode } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
@@ -16,6 +26,10 @@ type ConfirmDialogProps = {
   busy?: boolean;
   /** Why the last attempt failed. Shown above the buttons. */
   error?: string;
+  /** Extra content under the message, e.g. a note field. */
+  children?: ReactNode;
+  /** `primary` when the action is not destructive, e.g. skipping a dose. */
+  confirmVariant?: 'danger' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -31,45 +45,60 @@ export function ConfirmDialog({
   confirmLabel,
   busy = false,
   error,
+  children,
+  confirmVariant = 'danger',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
   const theme = useTheme();
+  const reduceMotion = useReducedMotion();
   const cancel = () => {
     if (!busy) onCancel();
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={cancel}>
-      <View style={styles.center}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduceMotion ? 'none' : 'fade'}
+      onRequestClose={cancel}>
+      <KeyboardAvoidingView
+        style={styles.center}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable
           accessibilityLabel="Đóng"
           onPress={cancel}
           style={[StyleSheet.absoluteFill, { backgroundColor: theme.scrim }]}
         />
         <ThemedView type="surface" style={styles.dialog} accessibilityViewIsModal>
-          <ThemedText type="cardTitle" accessibilityRole="header">
-            {title}
-          </ThemedText>
-          <ThemedText type="body" themeColor="textSecondary">
-            {message}
-          </ThemedText>
-          {error ? (
-            <ThemedText type="caption" themeColor="error" role="alert" accessibilityLiveRegion="polite">
-              {error}
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled">
+            <ThemedText type="cardTitle" accessibilityRole="header">
+              {title}
             </ThemedText>
-          ) : null}
-          <View style={styles.actions}>
-            <Button
-              variant="danger"
-              label={busy ? 'Đang xử lý…' : confirmLabel}
-              loading={busy}
-              onPress={onConfirm}
-            />
-            <Button variant="outline" label="Hủy" disabled={busy} onPress={cancel} />
-          </View>
+            <ThemedText type="body" themeColor="textSecondary">
+              {message}
+            </ThemedText>
+            {children}
+            {error ? (
+              <ThemedText type="caption" themeColor="error" role="alert" accessibilityLiveRegion="polite">
+                {error}
+              </ThemedText>
+            ) : null}
+            <View style={styles.actions}>
+              <Button
+                variant={confirmVariant}
+                label={busy ? 'Đang xử lý…' : confirmLabel}
+                loading={busy}
+                onPress={onConfirm}
+              />
+              <Button variant="outline" label="Hủy" disabled={busy} onPress={cancel} />
+            </View>
+          </ScrollView>
         </ThemedView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -81,12 +110,19 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   dialog: {
-    gap: Spacing.twoHalf,
-    padding: Spacing.four,
     borderRadius: Radius.card,
     width: '100%',
     maxWidth: 400,
     alignSelf: 'center',
+    maxHeight: '100%',
+    overflow: 'hidden',
+  },
+  scroll: {
+    flexShrink: 1,
+  },
+  content: {
+    gap: Spacing.twoHalf,
+    padding: Spacing.four,
   },
   actions: {
     gap: Spacing.two,

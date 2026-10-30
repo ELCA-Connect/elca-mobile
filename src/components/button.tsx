@@ -13,6 +13,8 @@ type ButtonProps = {
   loading?: boolean;
   /** Locks and dims the button, e.g. while another action is in flight. */
   disabled?: boolean;
+  /** What a screen reader says instead of `label`, when the label alone is ambiguous in a list. */
+  accessibilityLabel?: string;
 };
 
 export function Button({
@@ -21,6 +23,7 @@ export function Button({
   variant = 'primary',
   loading = false,
   disabled = false,
+  accessibilityLabel,
 }: ButtonProps) {
   const theme = useTheme();
   const locked = loading || disabled;
@@ -30,6 +33,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: locked, busy: loading }}
       disabled={locked}
       onPress={onPress}
