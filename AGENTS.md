@@ -33,6 +33,7 @@ npx expo install --fix      # fix incompatible package versions
   - `npm run check:intakes` — today's doses and dose wording (`scripts/check-intakes.mjs`)
   - `npm run check:pager` — paged lists (`scripts/check-pager.mjs`)
   - `npm run check:avatar` — elder profile photo rules (`scripts/check-avatar.mjs`)
+  - `npm run check:appointments` — appointment cards, reminder rows and the appointment form (`scripts/check-appointments.mjs`)
 
   They import the `.ts` source directly, so they need Node 22.18 or later (the repo is developed on 24). A file such a script imports must stay pure: no React Native imports and no runtime `@/` imports (`import type` is fine, Node strips it), and no imports of other `.ts` files, because `tsc` here refuses `.ts` import paths.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Never run it.
@@ -109,6 +110,12 @@ The Swagger and the handoff documents do not say these yet, or say otherwise. Ke
 - `POST /medication-intakes/{intakeId}/taken` needs JSON `{}` when no fields are set; no body returns 400 `MALFORMED_JSON`. Keep using `markIntakeTaken(id)`, which sends `{}`.
 - Recording an already taken intake returns 409 `MEDICATION_INTAKE_NOT_PENDING` (both taken again and skip). Identify that code by `ApiError.code`, not every HTTP 400/409.
 - Real-backend checks on 2026-10-30 also found both taken and skip on MISSED return the same 409 `MEDICATION_INTAKE_NOT_PENDING`; the dose remains MISSED with source SYSTEM (BE-10). This code does not prove another member recorded it. PENDING taken with `{}` and skip with or without notes returned 200. Keep T-051/T-052 waiting for backend until MISSED recording and its error contract are resolved; do not infer MISSED from the device clock.
+- Appointments, measured 2026-10-31: `PUT /appointments/{id}/reminders` with `[]` answers 400 `VALIDATION_FAILED` (`offsetMinutes`, `NotEmpty`); clear the set with `DELETE`, which moves PENDING reminders to CANCELLED rather than deleting them.
+- `PUT …/reminders` with any offset whose reminder time (`appointmentAt` minus offset) is already past rejects the whole request with 400 `APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE` (`errors: []`) and creates nothing. Drop past offsets before sending.
+- `facilityPhone: ""` is rejected with 400 `Pattern` on both `POST` and `PATCH`, so a saved phone cannot be cleared; `notes`, `reason` and `doctorName` as `""` are accepted and stored as `null`.
+- `GET /appointments` with `status=SCHEDULED` and `sort=appointmentAt,asc|desc` works without `from`/`to`.
+- A created appointment's `appointmentAt` comes back in UTC (`…Z`) with seconds kept; convert with `zoneId`.
+- Every `PATCH /appointments/{id}`, `/complete` and `/cancel` answers 500 `INTERNAL_SERVER_ERROR` as of 2026-10-31, even for an unknown id (`GET` answers 404). Validation still runs first (a bad body gets 400). Edit, complete and cancel are coded from the Swagger and unverified end to end; the "no longer SCHEDULED" error code and whether a changed time moves PENDING reminders are still unmeasured.
 - An error's useful part is the envelope `code` (`ApiError.code`), not the HTTP status alone.
 
 ## Code style

@@ -68,17 +68,17 @@
 
 **Mục đích:** trả lời những gì Swagger và tài liệu chưa nói, trước khi code. Cần phiên đăng nhập thật: `npm run web`, `playwright-cli open http://localhost:8081 --headed`, **nhờ người dùng tự đăng nhập Keycloak**. Gọi API như Task 0 của E5 (hàm API của app hoặc `fetch` trong console với access token của phiên; không in token ra báo cáo). Ghi HTTP status, `code` và `errors[]` của mỗi lần gọi.
 
-- [ ] **Bước 1:** Trong app, tạo người thân **"Test lịch khám"**. Mọi lịch khám kiểm thử chỉ tạo trên hồ sơ này (API không có xóa lịch khám, chỉ hủy).
-- [ ] **Bước 2:** `POST /appointments?elderProfileId=` với đủ field (giờ = ngày mai 09:00 giờ máy, `zoneId: "Asia/Ho_Chi_Minh"`, `estimatedDurationMinutes: 60`, `facilityPhone: "0901234567"`). Ghi response: `appointmentAt` có giữ giây không, `zoneId`, `status`.
-- [ ] **Bước 3:** Các lần tạo bị từ chối: `appointmentAt` đã qua (1 giờ trước); `facilityPhone: "12ab"`; `title: "   "`. Ghi status, `code`, có `errors[].field` không (field nào).
-- [ ] **Bước 4:** Nhắc lịch trên lịch ở Bước 2: `PUT …/reminders` `{"offsetMinutes":[1440,60]}` → ghi `status`, `remindAt`. `PUT` với `[10080]` (mốc đã qua vì lịch còn chưa tới 1 tuần) → 400 hay trả về `CANCELLED`? `PUT` với `[]` → 200 (xóa hết) hay 400? `DELETE …/reminders` → status, rồi `GET …/reminders` xem trạng thái.
+- [x] **Bước 1:** Trong app, tạo người thân **"Test lịch khám"**. Mọi lịch khám kiểm thử chỉ tạo trên hồ sơ này (API không có xóa lịch khám, chỉ hủy).
+- [x] **Bước 2:** `POST /appointments?elderProfileId=` với đủ field (giờ = ngày mai 09:00 giờ máy, `zoneId: "Asia/Ho_Chi_Minh"`, `estimatedDurationMinutes: 60`, `facilityPhone: "0901234567"`). Ghi response: `appointmentAt` có giữ giây không, `zoneId`, `status`.
+- [x] **Bước 3:** Các lần tạo bị từ chối: `appointmentAt` đã qua (1 giờ trước); `facilityPhone: "12ab"`; `title: "   "`. Ghi status, `code`, có `errors[].field` không (field nào).
+- [x] **Bước 4:** Nhắc lịch trên lịch ở Bước 2: `PUT …/reminders` `{"offsetMinutes":[1440,60]}` → ghi `status`, `remindAt`. `PUT` với `[10080]` (mốc đã qua vì lịch còn chưa tới 1 tuần) → 400 hay trả về `CANCELLED`? `PUT` với `[]` → 200 (xóa hết) hay 400? `DELETE …/reminders` → status, rồi `GET …/reminders` xem trạng thái.
 - [ ] **Bước 5:** Đặt lại `[1440, 60]`, rồi `PATCH` lịch đổi `appointmentAt` sang ngày kia 09:00. `GET …/reminders`: `remindAt` của PENDING có tự dời theo không, hay vẫn mốc cũ? (Quyết định 6 đang gửi lại PUT khi đổi giờ; nếu backend tự dời thì vẫn giữ, ghi lại.)
 - [ ] **Bước 6:** `PATCH` xóa field: `{"notes": ""}` và `{"facilityPhone": ""}` → 200 và field thành rỗng/null, hay 400? `{"clearEstimatedDuration": true}` → `estimatedDurationMinutes: null`?
-- [ ] **Bước 7:** `GET /appointments?elderProfileId=&status=SCHEDULED&sort=appointmentAt,asc&size=20` **không** `from`/`to` → 200? Thứ tự đúng? Thêm `status=COMPLETED` và `sort=appointmentAt,desc`.
+- [x] **Bước 7:** `GET /appointments?elderProfileId=&status=SCHEDULED&sort=appointmentAt,asc&size=20` **không** `from`/`to` → 200? Thứ tự đúng? Thêm `status=COMPLETED` và `sort=appointmentAt,desc`.
 - [ ] **Bước 8:** Tạo lịch thứ hai (sau 7 ngày, 14:30). `PATCH …/complete` không body → status (có `MALFORMED_JSON` như `taken` không?). Gọi `complete` lần nữa, `cancel` trên lịch đã COMPLETED, `PATCH` sửa title trên lịch COMPLETED, `PUT …/reminders` trên lịch COMPLETED → ghi status và `code` từng cái.
 - [ ] **Bước 9:** Tạo lịch thứ ba, `PATCH …/cancel` với `{}` và (lịch thứ tư) với `{"cancellationReason":"Kiểm thử"}` → 200? `GET …/reminders` sau khi hủy: PENDING thành CANCELLED?
 - [ ] **Bước 10:** Để lại trên hồ sơ kiểm thử bộ dữ liệu cho Task 2–4: lịch A (Bước 2, đặt lại `[1440, 60]`), lịch B sau 7 ngày (chỉ `title`, `facilityName`, `specialty`), C COMPLETED, D CANCELLED có lý do, E tên 150 ký tự + ghi chú dài. Không tạo được lịch SCHEDULED đã qua giờ qua API; trạng thái đó chỉ kiểm bằng fixture.
-- [ ] **Bước 11:** Ghi mục **"Kết quả Task 0"** cuối file: đủ 10 bước, và các quyết định kéo theo:
+- [x] **Bước 11:** Ghi mục **"Kết quả Task 0"** cuối file: đủ 10 bước, và các quyết định kéo theo:
   - Mã lỗi "lịch không còn SCHEDULED" (Bước 8) → Task 3 dùng làm `NOT_SCHEDULED`. Nếu không có mã riêng, ghi rõ để Task 3 bỏ nhánh đó.
   - Mã/field lỗi giờ đã qua (Bước 3) → Task 4 đưa lỗi đó về ô Ngày.
   - `facilityPhone: ""` bị từ chối (Bước 6) → Task 1 làm theo ghi chú ở Bước 3 của Task 1.
@@ -127,7 +127,7 @@ export function appointmentChanges(v: AppointmentValues, saved: Appointment): Ap
 export function appointmentServerErrors(errors: { field: string; message: string }[]): AppointmentErrors;
 ```
 
-- [ ] **Bước 1: Viết check trước** — tạo `scripts/check-appointments.mjs`:
+- [x] **Bước 1: Viết check trước** — tạo `scripts/check-appointments.mjs`:
 
 ```js
 import assert from 'node:assert/strict';
@@ -348,13 +348,13 @@ assert.deepEqual(
 console.log('appointments: all checks passed');
 ```
 
-- [ ] **Bước 2: Chạy, xác nhận fail.** Thêm vào `package.json` → `scripts`, sau `check:avatar`:
+- [x] **Bước 2: Chạy, xác nhận fail.** Thêm vào `package.json` → `scripts`, sau `check:avatar`:
 ```json
 "check:appointments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-appointments.mjs"
 ```
 (nhớ dấu phẩy sau dòng `check:avatar`). Chạy `npm run check:appointments` → mong đợi `ERR_MODULE_NOT_FOUND`.
 
-- [ ] **Bước 3: Viết `src/utils/appointments.ts`**
+- [x] **Bước 3: Viết `src/utils/appointments.ts`**
 
 ```ts
 // Rules of the appointment screens: the words on a card, the reminder rows and the form.
@@ -702,12 +702,12 @@ export function appointmentServerErrors(errors: { field: string; message: string
 
 **Nếu Task 0 Bước 6 thấy `facilityPhone: ""` bị từ chối:** trong `validateAppointment`, thêm `if (!phone && saved?.facilityPhone) errors.facilityPhone = 'Chưa xóa được số điện thoại. Nhập số mới.';` (cùng cách `medication-form.ts` làm với hàm lượng), và thêm vào check: `assert.equal(validateAppointment({ ...appointmentValues(appointment({ facilityPhone: '0901234567' }), []), facilityPhone: '' }, appointment({ facilityPhone: '0901234567' }), now).facilityPhone, 'Chưa xóa được số điện thoại. Nhập số mới.');`. Text khác bị từ chối khi gửi `''` thì báo lại, không tự đoán.
 
-- [ ] **Bước 4: Chạy, xác nhận pass.** `npm run check:appointments` → `appointments: all checks passed`. Sai thì sửa util theo plan, không sửa assert (assert mâu thuẫn với spec → báo lại). Chạy thêm một lần với múi giờ khác: PowerShell `$env:TZ='America/New_York'; npm run check:appointments; Remove-Item Env:TZ`.
-- [ ] **Bước 5:** `AGENTS.md` mục Commands, thêm sau dòng `check:avatar`:
+- [x] **Bước 4: Chạy, xác nhận pass.** `npm run check:appointments` → `appointments: all checks passed`. Sai thì sửa util theo plan, không sửa assert (assert mâu thuẫn với spec → báo lại). Chạy thêm một lần với múi giờ khác: PowerShell `$env:TZ='America/New_York'; npm run check:appointments; Remove-Item Env:TZ`.
+- [x] **Bước 5:** `AGENTS.md` mục Commands, thêm sau dòng `check:avatar`:
 ```md
   - `npm run check:appointments` — appointment cards, reminder rows and the appointment form (`scripts/check-appointments.mjs`)
 ```
-- [ ] **Bước 6: Kiểm tra.** `npm run check:appointments; if ($?) { npx tsc --noEmit }; if ($?) { npx expo lint }`
+- [x] **Bước 6: Kiểm tra.** `npm run check:appointments; if ($?) { npx tsc --noEmit }; if ($?) { npx expo lint }`
 
 **Commit đề xuất:** `feat(appointments): add rules for appointment cards and form`
 
@@ -725,7 +725,7 @@ export function appointmentServerErrors(errors: { field: string; message: string
 - Consumes: `getAppointments`, `getReminders`, `type Appointment`, `type AppointmentStatus`, `type ElderProfile` (`@/services/api`); `addressLine`, `configuredOffsets`, `doctorLine`, `offsetText`, `placeLine`, `statusPill`, `whenText` (Task 1); `usePagedList`; `DateBlock`, `StatusPill`, `ChoiceChips`, `EmptyState`, `ErrorNotice`, `Skeleton`, `Button`.
 - Produces: `export function AppointmentPane({ elder }: { elder: ElderProfile })`; `AppointmentCard` (nội bộ) nhận `onPress?: () => void` để Task 3 nối; `ChoiceChips` prop `labelHidden?: boolean`; icon `notifications`, `notes`.
 
-- [ ] **Bước 1: `ChoiceChips` thêm `labelHidden`.** Trong `ChoiceChipsProps`:
+- [x] **Bước 1: `ChoiceChips` thêm `labelHidden`.** Trong `ChoiceChipsProps`:
 ```ts
   /** The chips sit under a heading that already names them; the label is still read out. */
   labelHidden?: boolean;
@@ -736,14 +736,14 @@ nhận `labelHidden = false` trong tham số, và thay dòng nhãn bằng:
 ```
 `radiogroup` vẫn giữ `accessibilityLabel={label}`.
 
-- [ ] **Bước 2: Icon.** Trong `symbols` của `src/components/icon.tsx`, thêm:
+- [x] **Bước 2: Icon.** Trong `symbols` của `src/components/icon.tsx`, thêm:
 ```ts
   notifications: { ios: 'bell', android: 'notifications', web: 'notifications' },
   notes: { ios: 'note.text', android: 'notes', web: 'notes' },
 ```
 `satisfies` sẽ báo lỗi `tsc` nếu tên không có trong bộ symbol; khi đó chọn tên gần nhất có thật và ghi lại.
 
-- [ ] **Bước 3: Tạo `src/components/appointment-pane.tsx`**
+- [x] **Bước 3: Tạo `src/components/appointment-pane.tsx`**
 
 ```tsx
 import { useIsFocused } from 'expo-router';
@@ -977,7 +977,7 @@ const styles = StyleSheet.create({
 ```
 Nếu lint báo `Date`/`new Date()` trong render là không thuần, giữ `now` trong state đặt lại mỗi khi `seen.visit` đổi (ghi lại). `themeColor="secondary"` phải là key có thật của `ThemeColor` (`theme.ts` có `secondary`).
 
-- [ ] **Bước 4: Gắn vào `schedule.tsx`, segment đọc từ URL.**
+- [x] **Bước 4: Gắn vào `schedule.tsx`, segment đọc từ URL.**
   - Import: thêm `useLocalSearchParams` vào import `expo-router`; thêm `import { AppointmentPane } from '@/components/appointment-pane';`; bỏ `EmptyState` khỏi import nếu không còn dùng (Medications vẫn dùng, nên giữ).
   - Thay `const [view, setView] = useState<Pane>('medications');` bằng:
 ```tsx
@@ -988,7 +988,7 @@ Nếu lint báo `Date`/`new Date()` trong render là không thuần, giữ `now`
   - `SegmentedControl`: `onChange={(next) => router.setParams({ view: next })}`.
   - Thay khối `EmptyState` của nhánh lịch khám (cả comment `E6 (T-060)`) bằng `<AppointmentPane elder={elder} />`. `ElderTab` đã remount theo id người thân nên không cần `key`.
 
-- [ ] **Bước 5: Nút tắt ở Chi tiết hồ sơ** (`src/app/(app)/elder/[id]/index.tsx`, `Shortcuts`): thay `openSchedule` bằng
+- [x] **Bước 5: Nút tắt ở Chi tiết hồ sơ** (`src/app/(app)/elder/[id]/index.tsx`, `Shortcuts`): thay `openSchedule` bằng
 ```tsx
   // The Schedule tab shows whichever elder the header has picked, so pick this one first.
   const openSchedule = (view: 'medications' | 'appointments') => {
@@ -998,10 +998,12 @@ Nếu lint báo `Date`/`new Date()` trong render là không thuần, giữ `now`
 ```
   và `onPress={() => openSchedule('medications')}` / `onPress={() => openSchedule('appointments')}`. Nếu typed routes không nhận `params` cho `/schedule`, ghi lỗi `tsc` và dùng `` router.navigate(`/schedule?view=${view}`) ``.
 
-- [ ] **Bước 6: Kiểm tra**
+- [x] **Bước 6: Kiểm tra**
   - `npm run check:appointments; if ($?) { npx tsc --noEmit }; if ($?) { npx expo lint }`
   - Playwright 390 px light + dark, phiên người dùng tự đăng nhập, người thân "Kiểm thử E6" (dữ liệu Task 0 Bước 10): Lịch trình → Lịch khám. Thấy chip Sắp tới đang chọn; thẻ A đầy đủ (DateBlock teal, "Ngày mai • 09:00 - 10:00", bác sĩ • chuyên khoa, nơi khám, ghi chú, "Nhắc trước 1 ngày 1 giờ"); thẻ B gọn (DateBlock xanh, "Sau 7 ngày • 14:30", nơi khám • chuyên khoa). Chip Đã khám → C; Đã hủy → D. Tên 150 ký tự (E) xuống dòng, không tràn ngang. Người thân không có lịch → `EmptyState`. Chi tiết hồ sơ → nút "Lịch khám" mở đúng segment; nút "Thuốc" mở Thuốc. Chụp ảnh so với artboard.
   - Chưa kiểm được trên backend: thẻ "Chưa đánh dấu đã khám" (không tạo được lịch đã qua giờ). Kiểm bằng fixture hoặc ghi rõ chưa kiểm.
+
+_Đã kiểm trên trình duyệt (390 px, sáng + tối): danh sách, thẻ đầu đầy đủ, thẻ gọn, tên dài, EmptyState Đã khám/Đã hủy, nút tắt ở Chi tiết hồ sơ. Chưa kiểm: so pixel với artboard (chỉ nhìn bằng mắt), thẻ C/D có dữ liệu (backend PATCH 500 nên không có lịch COMPLETED/CANCELLED), thẻ "Chưa đánh dấu đã khám"._
 
 **Commit đề xuất:** `feat(appointments): list an elder's appointments on the schedule tab`
 
@@ -1019,14 +1021,14 @@ Nếu lint báo `Date`/`new Date()` trong render là không thuần, giữ `now`
 - Consumes: `getElderProfile`, `getAppointment`, `getReminders`, `completeAppointment`, `cancelAppointment`, `canEdit`, types (`@/services/api`); `statusPill`, `typeLabel`, `timeRange`, `doctorLine`, `reminderRow` (Task 1); `ApiError`, `errorMessage`.
 - Produces: route `/elder/[id]/appointments/[appointmentId]` nhận param tùy chọn `notice=reminders` (Task 4 dùng); `ConfirmDialog` prop `cancelLabel?: string` (mặc định `'Hủy'`).
 
-- [ ] **Bước 1: `ConfirmDialog` thêm `cancelLabel`.** Trong props:
+- [x] **Bước 1: `ConfirmDialog` thêm `cancelLabel`.** Trong props:
 ```ts
   /** The button that closes without acting. "Hủy" unless that would sit next to "Hủy lịch". */
   cancelLabel?: string;
 ```
 nhận `cancelLabel = 'Hủy'` và đổi nút đóng thành `label={cancelLabel}`. Mọi chỗ đang dùng giữ nguyên.
 
-- [ ] **Bước 2: Tiêu đề route.** Trong `src/app/(app)/_layout.tsx`, sau màn `elder/[id]/medications/index`:
+- [x] **Bước 2: Tiêu đề route.** Trong `src/app/(app)/_layout.tsx`, sau màn `elder/[id]/medications/index`:
 ```tsx
       {/* "Sửa" in the header is set by the screen, which knows the user's role. */}
       <Stack.Screen
@@ -1035,7 +1037,7 @@ nhận `cancelLabel = 'Hủy'` và đổi nút đóng thành `label={cancelLabel
       />
 ```
 
-- [ ] **Bước 3: Tạo màn Chi tiết.** `src/app/(app)/elder/[id]/appointments/[appointmentId]/index.tsx`:
+- [x] **Bước 3: Tạo màn Chi tiết.** `src/app/(app)/elder/[id]/appointments/[appointmentId]/index.tsx`:
 
 ```tsx
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
@@ -1401,7 +1403,7 @@ Ghi chú khi viết:
 - Lịch COMPLETED/CANCELLED không có nhắc nào hiện thì ẩn cả khối "Nhắc lịch".
 - Task 0 không có mã riêng cho "không còn SCHEDULED" → bỏ hằng `NOT_SCHEDULED` và nhánh của nó, để `errorMessage()` lo.
 
-- [ ] **Bước 4: Nối thẻ sang Chi tiết** (`appointment-pane.tsx`): import `router` từ `expo-router`, truyền cho `AppointmentCard`:
+- [x] **Bước 4: Nối thẻ sang Chi tiết** (`appointment-pane.tsx`): import `router` từ `expo-router`, truyền cho `AppointmentCard`:
 ```tsx
           onPress={() =>
             router.push({
@@ -1410,12 +1412,14 @@ Ghi chú khi viết:
             })
           }
 ```
-- [ ] **Bước 5:** chạy `npx expo start --web` một lần cho tới khi Metro bundle xong để sinh lại typed routes, rồi dừng.
+- [x] **Bước 5:** chạy `npx expo start --web` một lần cho tới khi Metro bundle xong để sinh lại typed routes, rồi dừng.
 - [ ] **Bước 6: Kiểm tra**
   - `npm run check:appointments; if ($?) { npx tsc --noEmit }; if ($?) { npx expo lint }`
   - Playwright 390 px light + dark, backend thật, hồ sơ kiểm thử: bấm thẻ A → Chi tiết có pill "Sắp tới • Ngày mai" + "Tái khám" (nếu Task 0 đặt `FOLLOW_UP`), giờ "09:00 - 10:00", "Khoảng 60 phút • <tên>", các dòng Bác sĩ / Nơi khám (nút gọi có nhãn "Gọi nơi khám") / Ghi chú, "Nhắc lịch" 2 dòng "Sẽ gửi lúc …". Mở D → pill "Đã hủy", dòng Lý do hủy, không có nút. Tạo thêm một lịch kiểm thử qua console rồi: "Đánh dấu đã khám" → hỏi → xác nhận → pill "Đã khám", nút biến mất, nhắc lịch PENDING thành CANCELLED (ẩn). Một lịch khác: "Hủy lịch khám" có lý do → "Đã hủy" + Lý do hủy. Quay lại danh sách: lịch chuyển đúng chip. Hai tab: hủy ở tab 1, bấm Đánh dấu đã khám ở tab 2 → câu "Lịch khám vừa được cập nhật…" và màn đọc lại.
   - Hộp thoại hủy ở 390×300: cuộn tới nút được (ConfirmDialog đã có ScrollView từ E5).
   - VIEWER (nếu có tài khoản): không có nút. Không có thì kiểm bằng fixture và ghi rõ.
+
+_Bước 6 chưa tick. Đã qua: Chi tiết hiện đúng pill, giờ, các dòng, nhắc lịch, nút gọi; hai hộp thoại mở, xác nhận cho lỗi trong hộp thoại, không crash. Bị chặn: đánh dấu đã khám / hủy lịch chạy tới cùng, mở lịch D, kiểm hai tab, VIEWER thật (backend `PATCH` / `complete` / `cancel` trả 500)._
 
 **Commit đề xuất:** `feat(appointments): show an appointment and let members complete or cancel it`
 
@@ -1433,7 +1437,7 @@ Ghi chú khi viết:
 - Consumes: Task 1 (`appointmentValues`, `validateAppointment`, `appointmentBody`, `appointmentChanges`, `appointmentServerErrors`, `isMoved`, `reminderPlan`, `configuredOffsets`, `offsetText`, `APPOINTMENT_TYPES`, `DURATIONS`, `REMINDER_OFFSETS`); `createAppointment`, `updateAppointment`, `replaceReminders`, `cancelReminders`, `getAppointment`, `getReminders`, `getElderProfile`, `canEdit`; `maskDate` (`@/utils/elder-form`), `maskTime` (`@/utils/medication-form`); `leave`.
 - Produces: `export function CheckChips(props: { label: string; labelHidden?: boolean; options: Option[]; value: string[]; onChange: (value: string[]) => void; disabled?: boolean })`; `export function AppointmentForm({ elderId, saved, offsets }: { elderId: string; saved?: Appointment; offsets?: number[] })`; route `/elder/[id]/appointments/new`, `/elder/[id]/appointments/[appointmentId]/edit`.
 
-- [ ] **Bước 1: `CheckChips`** — thêm vào cuối `src/components/choice-chips.tsx` (dùng lại `styles.field`, `styles.chips`, `styles.chip`):
+- [x] **Bước 1: `CheckChips`** — thêm vào cuối `src/components/choice-chips.tsx` (dùng lại `styles.field`, `styles.chips`, `styles.chip`):
 ```tsx
 type CheckChipsProps = {
   label: string;
@@ -1495,7 +1499,7 @@ export function CheckChips({
 }
 ```
 
-- [ ] **Bước 2: Tạo `src/components/appointment-form.tsx`**
+- [x] **Bước 2: Tạo `src/components/appointment-form.tsx`**
 
 ```tsx
 import { router } from 'expo-router';
@@ -1847,7 +1851,7 @@ Bo `tile` 10 lấy từ artboard, cùng giá trị tile trong `elder-form.tsx`; 
 ```
 (đổi `const rejected` thành `const rejected: AppointmentErrors = …`). Có `field` rồi thì không cần.
 
-- [ ] **Bước 3: Route Thêm.** `src/app/(app)/elder/[id]/appointments/new.tsx`:
+- [x] **Bước 3: Route Thêm.** `src/app/(app)/elder/[id]/appointments/new.tsx`:
 ```tsx
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -1919,7 +1923,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-- [ ] **Bước 4: Route Sửa.** `src/app/(app)/elder/[id]/appointments/[appointmentId]/edit.tsx`: giống Bước 3, khác ở chỗ đọc
+- [x] **Bước 4: Route Sửa.** `src/app/(app)/elder/[id]/appointments/[appointmentId]/edit.tsx`: giống Bước 3, khác ở chỗ đọc
 ```tsx
   const { id, appointmentId } = useLocalSearchParams<{ id: string; appointmentId: string }>();
   const [data, setData] = useState<{
@@ -1957,7 +1961,7 @@ const styles = StyleSheet.create({
 ```
 Import thêm `getAppointment`, `getReminders`, `type Appointment`, `type AppointmentReminder` từ `@/services/api` và `configuredOffsets` từ `@/utils/appointments`.
 
-- [ ] **Bước 5: Tiêu đề.** `src/app/(app)/_layout.tsx`, cạnh màn Chi tiết của Task 3:
+- [x] **Bước 5: Tiêu đề.** `src/app/(app)/_layout.tsx`, cạnh màn Chi tiết của Task 3:
 ```tsx
       <Stack.Screen
         name="elder/[id]/appointments/new"
@@ -1969,7 +1973,7 @@ Import thêm `getAppointment`, `getReminders`, `type Appointment`, `type Appoint
       />
 ```
 
-- [ ] **Bước 6: Nối các nút** (chạy dev server một lần để sinh typed routes trước):
+- [x] **Bước 6: Nối các nút** (chạy dev server một lần để sinh typed routes trước):
   - **Chi tiết** (`[appointmentId]/index.tsx`): import `router`, `Stack` từ `expo-router`. Thêm ngay đầu `ThemedView`:
 ```tsx
       <Stack.Screen
@@ -2018,6 +2022,8 @@ Import thêm `getAppointment`, `getReminders`, `type Appointment`, `type Appoint
     - Nhắc lịch lỗi sau khi tạo: chặn `PUT …/reminders` bằng `playwright-cli` route/offline nếu làm được → Chi tiết có câu "Đã lưu lịch khám nhưng chưa đặt được nhắc lịch…". Không làm được thì ghi chưa kiểm.
     - Bàn phím số, `automaticallyAdjustKeyboardInsets` chỉ kiểm được trên thiết bị: ghi chưa kiểm.
 
+_Bước 7 chưa tick. Đã qua: lỗi form Thêm, mặt nạ ngày/giờ, ngày đã qua, số điện thoại sai, chú thích mốc đã qua, tạo lịch "Kiểm thử E6 form" và mở Chi tiết, Sửa điền sẵn, lưu không đổi không request, bỏ hết chip nhắc gọi `DELETE …/reminders`. Bị chặn do `PATCH` 500: sửa giờ + `PUT` nhắc, `clearEstimatedDuration`, sửa lịch COMPLETED/CANCELLED. Chưa kiểm: lỗi `PUT` nhắc sau khi tạo, bàn phím số và `automaticallyAdjustKeyboardInsets` (thiết bị)._
+
 **Commit đề xuất:** `feat(appointments): add and edit appointments with reminders`
 
 ---
@@ -2026,17 +2032,17 @@ Import thêm `getAppointment`, `getReminders`, `type Appointment`, `type Appoint
 
 **Files:** Modify `docs/design/README.md`, `AGENTS.md`, plan này.
 
-- [ ] **Bước 1: `docs/design/README.md`.** Bảng "Danh sách màn hình": dòng `Appointments` → **Có**; `AppointmentDetail` route `elder/[id]/appointments/[appointmentId]/index.tsx`, **Có**; `AppointmentForm` route `elder/[id]/appointments/new.tsx`, `elder/[id]/appointments/[appointmentId]/edit.tsx`, **Có**. Mục "Lịch trình: Lịch khám" thêm một dòng: "Sắp tới gồm cả lịch SCHEDULED đã qua giờ (pill cam "Chưa đánh dấu đã khám"); chỉ thẻ đầu tiên chưa tới giờ hiện đủ nơi khám, ghi chú, nhắc trước." Mục "Chi tiết lịch khám, Thêm lịch khám" ghi mã loại khám (Quyết định 3) và cách lưu nhắc lịch (Quyết định 6).
-- [ ] **Bước 2: `AGENTS.md`**, mục "Backend behavior found while building": thêm từng điều Task 0 đo được mà Swagger/tài liệu chưa nói (ví dụ mã "không còn SCHEDULED", `PUT []`, nhắc lịch có tự dời khi đổi giờ không, `complete` không body). Chỉ ghi điều đã đo, kèm ngày.
-- [ ] **Bước 3: Kiểm tra toàn bộ**
+- [x] **Bước 1: `docs/design/README.md`.** Bảng "Danh sách màn hình": dòng `Appointments` → **Có**; `AppointmentDetail` route `elder/[id]/appointments/[appointmentId]/index.tsx`, **Có**; `AppointmentForm` route `elder/[id]/appointments/new.tsx`, `elder/[id]/appointments/[appointmentId]/edit.tsx`, **Có**. Mục "Lịch trình: Lịch khám" thêm một dòng: "Sắp tới gồm cả lịch SCHEDULED đã qua giờ (pill cam "Chưa đánh dấu đã khám"); chỉ thẻ đầu tiên chưa tới giờ hiện đủ nơi khám, ghi chú, nhắc trước." Mục "Chi tiết lịch khám, Thêm lịch khám" ghi mã loại khám (Quyết định 3) và cách lưu nhắc lịch (Quyết định 6).
+- [x] **Bước 2: `AGENTS.md`**, mục "Backend behavior found while building": thêm từng điều Task 0 đo được mà Swagger/tài liệu chưa nói (ví dụ mã "không còn SCHEDULED", `PUT []`, nhắc lịch có tự dời khi đổi giờ không, `complete` không body). Chỉ ghi điều đã đo, kèm ngày.
+- [x] **Bước 3: Kiểm tra toàn bộ**
 ```powershell
 npm run check:api; npm run check:format; npm run check:profile-form; npm run check:elder-form; npm run check:medication-form; npm run check:intakes; npm run check:pager; npm run check:avatar; npm run check:appointments
 npx tsc --noEmit
 npx expo lint
 ```
   Mỗi lệnh phải exit 0 (PowerShell 5.1 không có `&&`; xem exit code từng lệnh). Playwright một vòng 390 px light + dark: Lịch trình → Lịch khám → Thêm → Chi tiết → Sửa → Đánh dấu đã khám → chip Đã khám; Chi tiết hồ sơ → nút Lịch khám.
-- [ ] **Bước 4: Dọn dữ liệu.** Lưu trữ hồ sơ "Kiểm thử E6 …" (Chi tiết hồ sơ → Lưu trữ hồ sơ). Lịch khám kiểm thử không xóa được qua API; hủy hết lịch còn SCHEDULED của hồ sơ đó trước khi lưu trữ. Không đụng dữ liệu của người dùng.
-- [ ] **Bước 5:** Viết mục "Kết quả thực thi" cuối file (đã chạy gì, pass/fail, chưa kiểm được gì: native, bàn phím, screen reader, VIEWER thật, lịch đã qua giờ trên backend) và commit message cho từng phần.
+- [x] **Bước 4: Dọn dữ liệu.** _(31/10: đã lưu trữ hồ sơ "Kiểm thử E6 31/10" (ff16bfbc…); lịch khám kiểm thử không hủy được do PATCH 500, nằm theo hồ sơ đã lưu trữ.)_ Lưu trữ hồ sơ "Kiểm thử E6 …" (Chi tiết hồ sơ → Lưu trữ hồ sơ). Lịch khám kiểm thử không xóa được qua API; hủy hết lịch còn SCHEDULED của hồ sơ đó trước khi lưu trữ. Không đụng dữ liệu của người dùng.
+- [x] **Bước 5:** Viết mục "Kết quả thực thi" cuối file (đã chạy gì, pass/fail, chưa kiểm được gì: native, bàn phím, screen reader, VIEWER thật, lịch đã qua giờ trên backend) và commit message cho từng phần.
 
 **Commit đề xuất:** `docs(appointments): record E6 screens and backend findings`
 
@@ -2050,6 +2056,8 @@ npx expo lint
 4. Mã lỗi khi complete / cancel / sửa / đặt nhắc lịch cho lịch không còn SCHEDULED, và khi `appointmentAt` đã qua, chưa có trong Swagger.
 5. Lịch SCHEDULED đã qua giờ không tự chuyển trạng thái. Có định tự đánh dấu (ví dụ sau 1 ngày) không? App đang để người nhà tự bấm "Đánh dấu đã khám".
 6. Tài liệu mục 14 nói hiện giờ theo `zoneId`; app hiện theo giờ máy (Quyết định 2). Có cần hỗ trợ người nhà ở múi giờ khác không?
+7. Mọi `PATCH /appointments/{id}`, `/complete`, `/cancel` trả 500 `INTERNAL_SERVER_ERROR` ngày 31/10/2026 (kể cả body `{}` hợp lệ và id không tồn tại, trong khi `GET` id đó trả 404; traceId ví dụ `c58d3da5-39f8-413d-a64e-e9e2c99ac982`). Sửa, đánh dấu đã khám, hủy chưa kiểm được đầu cuối; cần sửa rồi đo lại mã "không còn SCHEDULED" và việc đổi giờ có dời nhắc PENDING không.
+8. `PUT …/reminders` có mốc đã qua giờ nhắc bị từ chối cả lần (400 `APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE`); app bỏ các mốc đó trước khi gửi. `facilityPhone: ""` bị 400 `Pattern` nên không xóa được số đã lưu. Có định đổi hai hành vi này không?
 
 ## Tự rà soát
 
@@ -2063,8 +2071,120 @@ npx expo lint
 
 ## Kết quả Task 0
 
-_(Agent thực thi điền sau khi đo.)_
+Đo ngày 31/10/2026, 14:02–14:08 (Asia/Ho_Chi_Minh), bằng Playwright Chrome có giao diện, người dùng đã đăng nhập sẵn. Gọi hàm API của app (tạo hồ sơ) và `fetch` với access token của phiên qua console (token không in ra). Không sửa mã ứng dụng. Mọi lịch khám nằm trên hồ sơ kiểm thử, không đụng dữ liệu của người dùng.
+
+**Kết luận chính (đọc trước):**
+- **Mọi `PATCH` trên lịch khám đều trả 500 `INTERNAL_SERVER_ERROR`** (`PATCH /appointments/{id}`, `/complete`, `/cancel`), kể cả body hợp lệ tối thiểu `{}`, và kể cả id không tồn tại (trong khi `GET` id đó trả 404 `MEDICAL_APPOINTMENT_NOT_FOUND`). Validation chạy trước nên body sai vẫn trả 400 đúng. `PATCH` của thuốc, liều (`/taken`) và `PUT …/reminders` với id lạ trả 404 đúng mã, nên lỗi riêng ở ba endpoint này. Lặp lại lúc 14:07 vẫn 500. Đây là lỗi backend (xem "Việc cần hỏi backend"). Hệ quả: **không đo được** Bước 5, phần lớn Bước 6, Bước 8 (mã "không còn SCHEDULED"), Bước 9; không tạo được lịch COMPLETED/CANCELLED nên fixture C, D chưa đúng trạng thái.
+- Lịch khám hiện chỉ tạo và xem được; sửa, hoàn thành, hủy chưa dùng được với backend hiện tại.
+
+**Hồ sơ kiểm thử:** "Kiểm thử E6 31/10", `elderProfileId` = `ff16bfbc-b8b7-44e4-bdb2-7a384beecdd8` (không lưu trữ). Tên khác "Test lịch khám" trong brief theo yêu cầu của người điều phối.
+
+**Bước 1:** Tạo qua `createElderProfile` của app (fullName, dateOfBirth 1950-01-01, gender Nam, creatorRelationshipType): thành công.
+
+**Bước 2:** `POST /appointments?elderProfileId=` đủ field, `appointmentAt` `2026-11-01T09:00:00+07:00` → **201** `SUCCESS`, `status: "SCHEDULED"`, `zoneId: "Asia/Ho_Chi_Minh"`. Response trả `appointmentAt` đã đổi sang **UTC** `2026-11-01T02:00:00Z` (không giữ offset +07:00; app phải đổi lại bằng `zoneId`). **Giây được giữ**: gửi `…T09:00:30+07:00` nhận `2026-11-25T02:00:30Z`. `completedAt`, `cancelledAt`, `cancellationReason` là `null`.
+
+**Bước 3** (cả ba: HTTP **400**, `code: "VALIDATION_FAILED"`, có `errors[]`):
+- `appointmentAt` 1 giờ trước → `errors[0].field = "appointmentAt"`, `code: "Future"`, `message: "MEDICAL_APPOINTMENT_AT_MUST_BE_FUTURE"`.
+- `facilityPhone: "12ab"` → `field: "facilityPhone"`, `code: "Pattern"`, `message: "MEDICAL_APPOINTMENT_FACILITY_PHONE_INVALID"`.
+- `title: "   "` → `field: "title"`, `code: "NotBlank"`, `message: "MEDICAL_APPOINTMENT_TITLE_REQUIRED"`.
+- Thêm: `title` 151 ký tự → 400, `field: "title"`, `code: "Size"`, `message: "MEDICAL_APPOINTMENT_TITLE_TOO_LONG"`. `estimatedDurationMinutes: 1` (qua PATCH) → 400, `field: "estimatedDurationMinutes"`, `code: "Min"`, `message: "MEDICAL_APPOINTMENT_DURATION_INVALID"`.
+- Tạo với chuỗi rỗng: `facilityPhone: ""` → **400** (Pattern, như trên). `notes: ""`, `reason: ""`, `doctorName: ""` → **201**, lưu thành `null`.
+
+**Bước 4** (đo trên lịch A lúc 31/10 14:03; lịch ở 01/11 09:00 nên mốc 1440 phút đã qua):
+- `PUT {"offsetMinutes":[1440,60]}` → **400** `APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE` ("Appointment reminder time must be in the future."), `errors: []`. Cả lần PUT bị từ chối, không tạo nhắc nào (không trả `CANCELLED`).
+- `PUT [10080]` → cùng 400 `APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE`.
+- `PUT []` → **400** `VALIDATION_FAILED`, `errors[0].field = "offsetMinutes"`, `code: "NotEmpty"`, `message: "APPOINTMENT_REMINDER_OFFSETS_REQUIRED"`. Không xóa hết; vẫn dùng `DELETE` cho tập rỗng.
+- `PUT [30,60]` → **200** `SUCCESS`; response sắp theo `offsetMinutes` giảm dần (60 trước 30), `remindAt` = `appointmentAt − offset` (UTC), `status: PENDING`.
+- `DELETE …/reminders` → **200** ("Pending appointment reminders cancelled successfully"), `data: null`. `GET …/reminders` sau đó: cả hai bản ghi còn lại với `status: CANCELLED` (không bị xóa).
+- Lịch A2 (02/11 09:00) với `PUT [1440,60]`: 200, `remindAt` `2026-11-01T02:00:00Z` (1440) và `2026-11-02T01:00:00Z` (60), cùng `PENDING`.
+
+**Bước 5: KHÔNG ĐO ĐƯỢC.** `PATCH appointmentAt` (có/không `zoneId`, dạng `+07:00` hoặc `Z`) → 500 `INTERNAL_SERVER_ERROR`. Lịch và nhắc không đổi (GET xác nhận `appointmentAt` cũ, nhắc PENDING giữ `remindAt` cũ). Chưa biết backend có tự dời nhắc PENDING hay không; giữ Quyết định 6 (app gửi lại `PUT`) và đo lại khi backend sửa.
+
+**Bước 6: phần đo được.**
+- `PATCH {"facilityPhone":""}` → **400** `VALIDATION_FAILED`, `field: "facilityPhone"`, `code: "Pattern"` (validation chạy trước lỗi 500). Chuỗi rỗng bị từ chối ở cả tạo lẫn sửa.
+- `PATCH {"notes":""}` và `PATCH {"clearEstimatedDuration":true}` → 500 (không đo được kết quả). Ở tạo mới `notes: ""` thành `null`.
+
+**Bước 7:** `GET /appointments?elderProfileId=&status=SCHEDULED&sort=appointmentAt,asc&size=20` **không** `from`/`to` → **200**, thứ tự đúng tăng dần theo `appointmentAt`; `sort=appointmentAt,desc` → 200, đúng giảm dần. Không `status` → 200, trả mọi lịch. `status=COMPLETED&sort=appointmentAt,desc` → 200, `totalElements: 0` (chưa có lịch COMPLETED vì không hoàn thành được). Gửi `from` thiếu `to` → 400 (khớp AGENTS.md).
+
+**Bước 8:** Lịch thứ hai "Kiểm thử C đã khám" (07/11 14:30) tạo 201. `PATCH …/complete` không body → **500** `INTERNAL_SERVER_ERROR` (không phải `MALFORMED_JSON`); gọi lần hai, `cancel {}`, `PATCH title`: cùng 500, nên **không đo được mã "không còn SCHEDULED"**. `PUT …/reminders` và `DELETE …/reminders` trên lịch còn SCHEDULED: 200. Lịch C vẫn SCHEDULED, nên `PUT` trên lịch COMPLETED chưa đo được.
+
+**Bước 9: KHÔNG ĐO ĐƯỢC.** Lịch D (12/11) với `cancel {"cancellationReason":"Kiểm thử"}` và lịch F (13/11) với `cancel {}` → cùng 500. Nhắc PENDING của D vẫn `PENDING`.
+
+**Bước 10: một phần.** Fixture trên hồ sơ kiểm thử (tất cả hiện SCHEDULED):
+
+| Vai trò | Tiêu đề | appointmentId | Giờ (UTC) |
+|---|---|---|---|
+| A (đủ field, nhắc `[1440,60]` PENDING) | Kiểm thử A2 tái khám tim mạch | `6e4bc488-45a0-4327-81e3-9fe25fb54315` | 2026-11-02T02:00:00Z |
+| B (chỉ title, facilityName, specialty) | Kiểm thử B khám tổng quát | `1013da75-98da-424b-9d85-29d4e23db259` | 2026-11-08T02:00:00Z |
+| C (chưa COMPLETED được) | Kiểm thử C đã khám | `91d15b5c-08e5-4d53-b510-d528a541322e` | 2026-11-07T07:30:00Z |
+| D (chưa CANCELLED được) | Kiểm thử D đã hủy | `438d02cb-9980-48d3-88bd-0684dcd36fd0` | 2026-11-12T03:00:00Z |
+| E (title đúng 150 ký tự, notes 1559 ký tự, tên cơ sở và địa chỉ dài) | Kiểm thử E tên rất dài … | `506cbf62-5528-4fdf-a8cb-88d1efdced3a` | 2026-11-15T01:15:00Z |
+
+Lịch thừa trên cùng hồ sơ (không dọn được vì không hủy được): "Kiểm thử A tái khám tim mạch" `51dae5b5-4b77-48ff-845f-424ec0dbd8f8` (01/11 09:00, nhắc đã CANCELLED), "Kiểm thử F hủy không lý do" `25170b19-bcb2-4377-81f3-f9e224f5fe5f`, "Kiểm thử tạm notes rỗng" `55c780c5-71e6-42ca-a1a8-096ca3debf34`, "Kiểm thử tạm giây" `15f4e1f4-9b16-4dca-8d49-889826d4bd85`. Trạng thái COMPLETED, CANCELLED có lý do và SCHEDULED đã qua giờ chỉ kiểm bằng dữ liệu giả cho tới khi backend sửa `PATCH`.
+
+**Bước 11: hệ quả cho các task sau**
+1. **`NOT_SCHEDULED`:** chưa có mã. `complete`, `cancel`, `PATCH` đều 500 nên chưa quan sát được mã "lịch không còn SCHEDULED". Task 3 chưa có chuỗi để so; ghi mã khi backend sửa, tạm dùng thông báo chung của `errorMessage()`.
+2. **Giờ đã qua khi tạo:** HTTP 400 `VALIDATION_FAILED`, `errors[0].field = "appointmentAt"`, `code: "Future"`, `message: "MEDICAL_APPOINTMENT_AT_MUST_BE_FUTURE"`. Task 4 đưa lỗi này về ô Ngày. Ngoài ra nhắc có mốc đã qua: 400 `APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE` (không có `errors[]`), cả lần PUT bị từ chối, nên không gửi các mốc đã qua (hoặc hiện lỗi này dưới chip nhắc).
+3. **`facilityPhone: ""` bị từ chối:** có, 400 `Pattern` ở cả tạo và PATCH. Task 1 (Bước 3) bỏ field trống khỏi body tạo; ở sửa, xóa số điện thoại chưa làm được (`""` bị Pattern chặn, các PATCH khác 500), ghi là giới hạn đã biết.
+4. **`PUT []`:** 400 `VALIDATION_FAILED`, `field: "offsetMinutes"`, `code: "NotEmpty"`, `message: "APPOINTMENT_REMINDER_OFFSETS_REQUIRED"`. Vẫn dùng `DELETE` cho tập rỗng (200, các nhắc PENDING chuyển `CANCELLED`, không bị xóa).
+
+**Việc cần hỏi backend:** `PATCH /api/v1/appointments/{id}`, `/complete`, `/cancel` luôn trả 500 `INTERNAL_SERVER_ERROR` (kể cả id không tồn tại; traceId ví dụ `c58d3da5-39f8-413d-a64e-e9e2c99ac982`). Cần sửa trước khi làm phần sửa, hoàn thành, hủy của Task 3 và 4; sau đó đo lại Bước 5, 6, 8, 9 và hoàn thiện fixture C, D. Hỏi thêm: `PATCH` có tự dời nhắc PENDING khi đổi giờ không; `appointmentAt` trong response luôn ở UTC (`Z`).
 
 ## Kết quả thực thi
 
-_(Agent thực thi điền khi xong từng task.)_
+**Task 0 (đo backend).** Không đổi code. Bước 1-4, 7, 11 xong; Bước 5, 6, 8, 9, 10 bị chặn vì mọi `PATCH /appointments/{id}`, `/complete`, `/cancel` trả 500 (kể cả id không tồn tại). Kết quả ở mục "Kết quả Task 0".
+
+**Task 1 (quy tắc thuần).** `src/utils/appointments.ts`, `scripts/check-appointments.mjs`, `package.json` (script `check:appointments`), `AGENTS.md` (dòng lệnh). Check chạy RED rồi GREEN, thêm một lần với `TZ=America/New_York` và giờ HCM: đều pass.
+
+**Task 2 (segment Lịch khám).** `src/components/appointment-pane.tsx` (mới), `src/components/choice-chips.tsx` (`labelHidden`), `src/components/icon.tsx`, `src/app/(app)/(tabs)/schedule.tsx` (segment đọc từ URL), `src/app/(app)/elder/[id]/index.tsx` (nút tắt Thuốc / Lịch khám).
+
+**Task 3 (Chi tiết).** `src/app/(app)/elder/[id]/appointments/[appointmentId]/index.tsx` (mới), `src/components/confirm-dialog.tsx` (`cancelLabel`), `src/app/(app)/_layout.tsx` (tiêu đề route).
+
+**Task 4 (form Thêm / Sửa).** `src/components/appointment-form.tsx` (mới), `src/components/choice-chips.tsx` (`CheckChips`), routes `appointments/new.tsx` và `[appointmentId]/edit.tsx`, tiêu đề trong `_layout.tsx`, nút "Sửa" / "Đổi" / "Thêm lịch khám".
+
+**Task 5 (tài liệu).** `docs/design/README.md` (ba dòng màn hình, quy tắc), `AGENTS.md` (mục "Backend behavior found while building").
+
+**Quyết định sau Task 0 (từ ledger).**
+- Giữ code sửa / hoàn thành / hủy theo Swagger; `PATCH` 500 là lỗi backend, báo backend.
+- Bỏ hằng `NOT_SCHEDULED` và nhánh của nó trong Chi tiết; `errorMessage()` lo.
+- `facilityPhone: ""` bị backend chặn (Pattern): báo "Chưa xóa được số điện thoại. Nhập số mới." khi xóa số đã lưu, có assert.
+- Backend từ chối cả `PUT` nhắc nếu có mốc đã qua: form bỏ các mốc đã qua trước khi gửi và ghi chú dưới chip.
+- `appointmentAt` đã qua đã được `appointmentServerErrors` đưa về ô Ngày; `PUT []` là 400 nên dùng `DELETE` cho tập rỗng.
+- Sau review cuối: dùng đường dẫn trần `/elder/[id]/appointments/[appointmentId]` (bản `/index` ra "Unmatched Route"); thông báo `notice=reminders` chỉ hiện khi sửa được và xóa khi bấm sửa; `completeAppointment` gửi `{}` như `/taken`; loại khám lưu bằng nhãn ("Tái khám") được đưa về mã khi mở form (RED rồi GREEN).
+
+**Đã chạy (lần cuối, sau sửa review cuối).** `npm run check:api`, `check:format`, `check:profile-form`, `check:elder-form`, `check:medication-form`, `check:intakes`, `check:pager`, `check:avatar`, `check:appointments`, `npx tsc --noEmit`, `npx expo lint`: tất cả exit 0. Trình duyệt (web, 390 px): 11 mục pass, mục đường dẫn `/index` fail đã sửa ở trên; chưa chạy lại trình duyệt sau sửa.
+
+**Chưa kiểm được.** Native (iOS / Android); bàn phím số và `automaticallyAdjustKeyboardInsets`; screen reader; VIEWER thật (chỉ đọc code); sửa, đánh dấu đã khám, hủy lịch chạy tới cùng và hai tab cùng lúc (backend `PATCH` 500); thẻ "Chưa đánh dấu đã khám"; Chi tiết và form Sửa ở chế độ tối; lỗi `PUT` nhắc sau khi tạo; so pixel với artboard; chạy lại trình duyệt sau các sửa cuối (đường dẫn, notice).
+
+**Commit đề xuất.**
+
+```text
+feat(appointments): add pure appointment rules and check script
+```
+Paths: `src/utils/appointments.ts`, `scripts/check-appointments.mjs`, `package.json`.
+
+```text
+feat(appointments): list an elder's appointments on the schedule tab
+```
+Paths: `src/components/appointment-pane.tsx`, `src/components/choice-chips.tsx`, `src/components/icon.tsx`, `src/app/(app)/(tabs)/schedule.tsx`, `src/app/(app)/elder/[id]/index.tsx`.
+
+```text
+feat(appointments): show an appointment and let members complete or cancel it
+```
+Paths: `src/app/(app)/elder/[id]/appointments/[appointmentId]/index.tsx`, `src/components/confirm-dialog.tsx`, `src/app/(app)/_layout.tsx`, `src/services/api.ts`.
+
+```text
+feat(appointments): add and edit appointments with reminders
+```
+Paths: `src/components/appointment-form.tsx`, `src/app/(app)/elder/[id]/appointments/new.tsx`, `src/app/(app)/elder/[id]/appointments/[appointmentId]/edit.tsx`.
+
+```text
+docs(appointments): document the appointments epic and backend findings
+```
+Paths: `AGENTS.md`, `docs/design/README.md`, `docs/superpowers/plans/2026-10-31-appointments.md`.
+
+### Kiểm tra trình duyệt cuối (31/10/2026, sau khi tải lại bundle)
+- Bấm thẻ ở Lịch khám mở `/elder/<id>/appointments/<appointmentId>` (không còn `/index`), hiện đủ Chi tiết lịch khám, Sửa, Nhắc lịch, nút thao tác: PASS.
+- Sửa mở `…/edit`, điền sẵn; "Loại khám" không còn chip trùng (Tái khám đã chọn): PASS.
+- Quay lại danh sách đúng segment: PASS.
+- Đã lưu trữ hồ sơ kiểm thử; chỉ còn hồ sơ của người dùng.

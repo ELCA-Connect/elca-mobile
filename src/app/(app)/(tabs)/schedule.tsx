@@ -1,7 +1,8 @@
-import { router, useIsFocused } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AppointmentPane } from '@/components/appointment-pane';
 import { ElderTab } from '@/components/elder-tab';
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -37,7 +38,9 @@ type Pane = 'medications' | 'appointments';
 
 export default function ScheduleScreen() {
   const focused = useIsFocused();
-  const [view, setView] = useState<Pane>('medications');
+  // In the URL, so a shortcut elsewhere (Chi tiết hồ sơ) can open the pane it means.
+  const { view: asked } = useLocalSearchParams<{ view?: string }>();
+  const view: Pane = asked === 'appointments' ? 'appointments' : 'medications';
   const [day, setDay] = useState(() => ({ ...dayBounds(), revision: 0 }));
 
   useEffect(() => {
@@ -83,17 +86,12 @@ export default function ScheduleScreen() {
               { value: 'appointments', label: 'Lịch khám' },
             ]}
             value={view}
-            onChange={setView}
+            onChange={(next) => router.setParams({ view: next })}
           />
           {view === 'medications' ? (
             <Medications key={day.start} elder={elder} day={day} />
           ) : (
-            // E6 (T-060) puts the appointment list here.
-            <EmptyState
-              icon="calendar-month"
-              title="Chưa có lịch khám"
-              message={`Lịch khám của ${elder.fullName} sẽ hiện ở đây.`}
-            />
+            <AppointmentPane elder={elder} />
           )}
         </ScrollView>
       )}

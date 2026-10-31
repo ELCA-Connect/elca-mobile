@@ -61,6 +61,19 @@ export default function AppLayout() {
         name="elder/[id]/medications/index"
         options={{ ...formHeader, title: 'Thuốc tạm ngừng và lưu trữ' }}
       />
+      {/* "Sửa" in the header is set by the screen, which knows the user's role. */}
+      <Stack.Screen
+        name="elder/[id]/appointments/[appointmentId]/index"
+        options={{ ...formHeader, title: 'Chi tiết lịch khám' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/appointments/new"
+        options={{ ...formHeader, title: 'Thêm lịch khám' }}
+      />
+      <Stack.Screen
+        name="elder/[id]/appointments/[appointmentId]/edit"
+        options={{ ...formHeader, title: 'Sửa lịch khám' }}
+      />
     </Stack>
   );
 }

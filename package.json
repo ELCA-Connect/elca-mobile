@@ -7,6 +7,7 @@
     "@expo/ui": "~58.0.25",
     "expo": "~58.0.21",
     "expo-auth-session": "~58.0.16",
+    "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.13",
     "expo-crypto": "~58.0.7",
     "expo-dev-client": "~58.0.17",
@@ -54,7 +55,8 @@
     "check:medication-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-medication-form.mjs",
     "check:intakes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-intakes.mjs",
     "check:pager": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-pager.mjs",
-    "check:avatar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-avatar.mjs"
+    "check:avatar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-avatar.mjs",
+    "check:appointments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-appointments.mjs"
   },
   "private": true
 }
