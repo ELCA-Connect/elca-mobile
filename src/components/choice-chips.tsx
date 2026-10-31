@@ -15,6 +15,8 @@ type ChoiceChipsProps = {
   /** Lets a second tap on the chosen option remove the choice. */
   allowClear?: boolean;
   disabled?: boolean;
+  /** The chips sit under a heading that already names them; the label is still read out. */
+  labelHidden?: boolean;
 };
 
 /**
@@ -28,13 +30,14 @@ export function ChoiceChips({
   onChange,
   allowClear = false,
   disabled = false,
+  labelHidden = false,
 }: ChoiceChipsProps) {
   const theme = useTheme();
   const stacked = options.some((option) => option.description);
 
   return (
     <View style={styles.field}>
-      <ThemedText type="label">{label}</ThemedText>
+      {labelHidden ? null : <ThemedText type="label">{label}</ThemedText>}
       <View accessibilityRole="radiogroup" accessibilityLabel={label} style={stacked ? styles.rows : styles.chips}>
         {options.map((option) => {
           const selected = option.value === value;
@@ -66,6 +69,65 @@ export function ChoiceChips({
                   </ThemedText>
                 ) : null}
               </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+type CheckChipsProps = {
+  label: string;
+  labelHidden?: boolean;
+  options: Option[];
+  value: string[];
+  onChange: (value: string[]) => void;
+  disabled?: boolean;
+};
+
+/** Pick any number of a few short options, e.g. when to be reminded. Each chip is a checkbox. */
+export function CheckChips({
+  label,
+  labelHidden = false,
+  options,
+  value,
+  onChange,
+  disabled = false,
+}: CheckChipsProps) {
+  const theme = useTheme();
+
+  return (
+    <View style={styles.field}>
+      {labelHidden ? null : <ThemedText type="label">{label}</ThemedText>}
+      <View accessibilityLabel={label} style={styles.chips}>
+        {options.map((option) => {
+          const checked = value.includes(option.value);
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked, disabled }}
+              aria-checked={checked}
+              disabled={disabled}
+              onPress={() =>
+                onChange(
+                  checked ? value.filter((item) => item !== option.value) : [...value, option.value],
+                )
+              }
+              style={({ pressed }) => [
+                styles.chip,
+                {
+                  backgroundColor: checked ? theme.backgroundSelected : theme.surface,
+                  borderColor: checked ? theme.primary : theme.outline,
+                  opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
+                },
+              ]}>
+              {/* The check marks the choice without relying on colour alone. */}
+              {checked ? <Icon name="check" size={18} color={theme.primary} /> : null}
+              <ThemedText type="label" themeColor={checked ? 'primary' : 'text'}>
+                {option.label}
+              </ThemedText>
             </Pressable>
           );
         })}

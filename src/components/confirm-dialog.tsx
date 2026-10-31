@@ -30,6 +30,8 @@ type ConfirmDialogProps = {
   children?: ReactNode;
   /** `primary` when the action is not destructive, e.g. skipping a dose. */
   confirmVariant?: 'danger' | 'primary';
+  /** The button that closes without acting. "Hủy" unless that would sit next to "Hủy lịch". */
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -47,6 +49,7 @@ export function ConfirmDialog({
   error,
   children,
   confirmVariant = 'danger',
+  cancelLabel = 'Hủy',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -94,7 +97,7 @@ export function ConfirmDialog({
                 loading={busy}
                 onPress={onConfirm}
               />
-              <Button variant="outline" label="Hủy" disabled={busy} onPress={cancel} />
+              <Button variant="outline" label={cancelLabel} disabled={busy} onPress={cancel} />
             </View>
           </ScrollView>
         </ThemedView>

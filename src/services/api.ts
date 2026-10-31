@@ -14,7 +14,17 @@ const session = { getAccessToken, refresh, signOut };
  * Throws ApiError for an error status, and a plain error when the network fails.
  */
 export async function api<T>(path: string, init?: ApiInit) {
-  return unwrap<T>(await authorizedFetch(session, fetch, backendUrl + path, init));
+  const response = await authorizedFetch(session, fetch, backendUrl + path, init);
+  // TEMP debug: remove after diagnosing the appointment PATCH 500.
+  if (!response.ok) {
+    response
+      .clone()
+      .text()
+      .then((text) =>
+        console.warn('[api-debug]', init?.method ?? 'GET', path, response.status, String(init?.body ?? ''), text),
+      );
+  }
+  return unwrap<T>(response);
 }
 
 // AppUserResponse in the backend's Swagger (`${backendUrl}/swagger-ui/index.html`). Take request
@@ -399,9 +409,9 @@ export const updateAppointment = (
   body: Partial<AppointmentBody> & { clearEstimatedDuration?: boolean },
 ) => api<Appointment>(appointmentPath(appointmentId), json('PATCH', body));
 
-/** SCHEDULED only. */
+/** SCHEDULED only. Sends `{}` like `/taken`, which rejects a missing body with 400 MALFORMED_JSON. */
 export const completeAppointment = (appointmentId: string) =>
-  api<Appointment>(`${appointmentPath(appointmentId)}/complete`, { method: 'PATCH' });
+  api<Appointment>(`${appointmentPath(appointmentId)}/complete`, json('PATCH', {}));
 
 /** SCHEDULED only. The reason is up to 500 characters. */
 export const cancelAppointment = (appointmentId: string, cancellationReason?: string) =>

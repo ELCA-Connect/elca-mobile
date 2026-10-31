@@ -223,9 +223,9 @@ function Shortcuts({
   const counted = (label: string, count?: number) =>
     count === undefined ? label : `${label} (${count})`;
   // The Schedule tab shows whichever elder the header has picked, so pick this one first.
-  const openSchedule = () => {
+  const openSchedule = (view: 'medications' | 'appointments') => {
     selectElder(elder.id);
-    router.navigate('/schedule');
+    router.navigate({ pathname: '/schedule', params: { view } });
   };
 
   return (
@@ -238,12 +238,12 @@ function Shortcuts({
           onPress={() => Linking.openURL(`tel:${phone}`)}
         />
       ) : null}
-      <Shortcut icon="medication" label={counted('Thuốc', counts.medications)} onPress={openSchedule} />
+      <Shortcut icon="medication" label={counted('Thuốc', counts.medications)} onPress={() => openSchedule('medications')} />
       <Shortcut
         icon="calendar-month"
         tone="secondary"
         label={counted('Lịch khám', counts.appointments)}
-        onPress={openSchedule}
+        onPress={() => openSchedule('appointments')}
       />
     </View>
   );

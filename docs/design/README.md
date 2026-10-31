@@ -111,7 +111,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Có, giữ nguyên |
 | `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
-| `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Đang EmptyState |
+| `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
 | `Care` | Chăm sóc | `(tabs)/care.tsx` | không | Có EmptyState, đổi theo artboard |
 | `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
 | `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có, thêm hàng thiết bị và hàng thành viên bấm được |
@@ -128,8 +128,8 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `MedicationForm` | Thêm / sửa thuốc | `elder/[id]/medications/new.tsx`, `elder/[id]/medications/[medicationId]/edit.tsx` | `POST/PATCH .../medications` | Có |
 | `ScheduleForm` | Thêm / sửa lịch uống | `elder/[id]/medications/[medicationId]/schedules/new.tsx`, `elder/[id]/medications/[medicationId]/schedules/[scheduleId].tsx` | `POST/PATCH/DELETE /medications/{id}/schedules` | Có |
 | Không có artboard | Thuốc tạm ngừng và đã lưu trữ | `elder/[id]/medications/index.tsx` | `GET .../medications` | Có |
-| `AppointmentDetail` | Chi tiết lịch khám | **mới** `appointments/[appointmentId].tsx` | appointment, reminders, complete, cancel | Chưa có |
-| `AppointmentForm` | Thêm / sửa lịch khám | **mới** `appointments/new.tsx?elderProfileId=` | `POST/PATCH /appointments`, `PUT .../reminders` | Chưa có |
+| `AppointmentDetail` | Chi tiết lịch khám | `elder/[id]/appointments/[appointmentId]/index.tsx` | appointment, reminders, complete, cancel | Có (đánh dấu / hủy chờ backend sửa lỗi PATCH 500) |
+| `AppointmentForm` | Thêm / sửa lịch khám | `elder/[id]/appointments/new.tsx`, `elder/[id]/appointments/[appointmentId]/edit.tsx` | `POST/PATCH /appointments`, `PUT/DELETE .../reminders` | Có (sửa chờ backend sửa lỗi PATCH 500) |
 
 ### Người thân đang xem
 
@@ -157,6 +157,7 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 ### Lịch trình: Lịch khám (`Appointments`)
 - Chip lọc Sắp tới / Đã khám / Đã hủy = `status` SCHEDULED / COMPLETED / CANCELLED.
 - Card: `DateBlock`, "Ngày mai • 09:00 - 10:00" (`appointmentAt` + `estimatedDurationMinutes`), `title`, `doctorName • specialty`, khối nơi khám + `notes`, dòng "Nhắc trước" từ reminders.
+- Sắp tới gồm cả lịch SCHEDULED đã qua giờ (pill cam "Chưa đánh dấu đã khám"); chỉ thẻ đầu tiên chưa tới giờ hiện đủ nơi khám, ghi chú, nhắc trước.
 
 ### Chăm sóc (`Care`)
 Giữ "Sắp ra mắt": icon, tiêu đề, mô tả, 3 tiện ích sắp có. Không có form đăng ký email vì không có API.
@@ -208,7 +209,9 @@ Giữ như `profile.tsx` hiện tại, thêm:
 
 ### Chi tiết lịch khám, Thêm lịch khám
 - **Form:** `title` (bắt buộc, 150), `appointmentType` (100; chip gợi ý), ngày + giờ ghép thành `appointmentAt` (bắt buộc) với `zoneId`, `estimatedDurationMinutes` (5–1440; chip 30 phút, 1 giờ, 2 giờ, Nửa ngày = 30, 60, 120, 240), `doctorName`, `specialty`, `facilityName`, `facilityAddress`, `facilityPhone`, `reason` (500), `notes` (2000).
-- **Nhắc trước:** chọn nhiều (1 tuần, 1 ngày, 3 giờ, 1 giờ, 30 phút = 10080, 1440, 180, 60, 30 phút). Sau khi tạo, gọi `PUT /appointments/{id}/reminders`.
+- **Loại khám** lưu mã: `FIRST_VISIT` Khám mới, `FOLLOW_UP` Tái khám, `LAB_TEST` Xét nghiệm, `OTHER` Khác; chuỗi khác mã thì hiện nguyên văn.
+- **Nhắc trước:** chọn nhiều (1 tuần, 1 ngày, 3 giờ, 1 giờ, 30 phút = 10080, 1440, 180, 60, 30 phút). Sau khi tạo / sửa, lưu bằng `PUT /appointments/{id}/reminders` (thay cả danh sách); tập rỗng dùng `DELETE` vì `PUT []` bị 400. Mốc mà giờ nhắc đã qua không được gửi (backend từ chối cả lần PUT), form ghi "Mốc đã qua sẽ không được đặt: …".
+- Số điện thoại cơ sở đã lưu chưa xóa được (`""` bị 400 Pattern). Mã lỗi field của backend được dịch sang tiếng Việt dưới ô tương ứng.
 - **Chi tiết:** reminder TRIGGERED = "Đã gửi lúc…", PENDING = "Sẽ gửi lúc…". "Đánh dấu đã khám" = `PATCH .../complete`; "Hủy lịch khám" mở ô lý do (`cancellationReason`, 500) rồi `PATCH .../cancel`. Hai nút chỉ hiện khi SCHEDULED.
 
 ### Thông báo và thiết bị (`NotificationDevices`)
@@ -250,6 +253,8 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
 4. Không có API cho chỉ số sinh tồn, vòng đeo tay, nút SOS trong app, dịch vụ chăm sóc. Phần đó của Stitch chưa được thiết kế vào app.
 5. `NotificationResponse.data` chưa có schema; màn Cảnh báo té ngã chưa dùng tới (vị trí, nhịp tim lúc ngã).
 6. BE-10: xác nhận/hỗ trợ MISSED → TAKEN/SKIPPED và mã lỗi riêng; backend hiện từ chối cả hai bằng 409 `MEDICATION_INTAKE_NOT_PENDING`, trùng lỗi liều đã được ghi nơi khác.
+7. Lịch khám, đo 31/10/2026: `PATCH /appointments/{id}`, `/complete`, `/cancel` luôn trả 500 `INTERNAL_SERVER_ERROR` (kể cả id không tồn tại, trong khi `GET` id đó trả 404). Sửa, đánh dấu đã khám và hủy trong app viết theo Swagger nhưng chưa kiểm được đầu cuối.
+8. Lịch khám: `PUT …/reminders` có mốc đã qua giờ nhắc bị từ chối cả lần (400 `APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE`, `errors: []`), app tự bỏ các mốc đó trước khi gửi. Có định tự bỏ qua mốc đã qua phía backend, hoặc cho xóa `facilityPhone` bằng chuỗi rỗng, không?
 
 ## Thứ tự làm đề xuất
 1. Token mới trong `theme.ts` và các component dùng chung ở mục trên.
