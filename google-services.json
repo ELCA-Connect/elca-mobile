@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "325935446657",
+    "project_id": "elca-connect-dev",
+    "storage_bucket": "elca-connect-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:325935446657:android:c6672f8d8cbbef585bab80",
+        "android_client_info": {
+          "package_name": "com.elca.connect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAapMNw-rY3nTBSnXurydEvpdHjihsaFPQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
