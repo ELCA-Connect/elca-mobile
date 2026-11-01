@@ -29,7 +29,7 @@ export default function WelcomeScreen() {
   const [error, setError] = useState<string>();
 
   useEffect(() => {
-    // Android and web announce through the live region below; iOS needs an explicit announcement.
+    // Android announces through the live region below; iOS needs an explicit announcement.
     if (error && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(error);
   }, [error]);
 

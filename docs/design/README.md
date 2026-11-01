@@ -133,7 +133,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 
 ### Người thân đang xem
 
-Các tab đều xem dữ liệu của **một** người thân, chọn ở header. Store `src/services/elders.ts` (đọc bằng `useElders()`) giữ `elderProfileId` đang chọn, mặc định là hồ sơ ACTIVE đầu tiên, nhớ lựa chọn bằng `expo-secure-store` (bản web không nhớ). Không có hồ sơ nào thì `ElderTab` hiện `EmptyState` kèm nút "Thêm người thân".
+Các tab đều xem dữ liệu của **một** người thân, chọn ở header. Store `src/services/elders.ts` (đọc bằng `useElders()`) giữ `elderProfileId` đang chọn, mặc định là hồ sơ ACTIVE đầu tiên, nhớ lựa chọn bằng `expo-secure-store`. Không có hồ sơ nào thì `ElderTab` hiện `EmptyState` kèm nút "Thêm người thân".
 
 ## Spec từng màn
 

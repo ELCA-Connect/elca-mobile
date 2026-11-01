@@ -13,8 +13,7 @@ export type EldersState = {
   error?: string;
 };
 
-// Not a secret, but SecureStore is the storage the app already has. It has no web
-// implementation, so the web build forgets the choice on reload.
+// Not a secret, but SecureStore is the storage the app already has.
 const KEY = 'elca.selected-elder';
 
 let state: EldersState = {};

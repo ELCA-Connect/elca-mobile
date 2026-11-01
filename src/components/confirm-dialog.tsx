@@ -37,8 +37,8 @@ type ConfirmDialogProps = {
 };
 
 /**
- * Asks before an action that cannot be undone from the app. In-app on purpose: `Alert.alert`
- * does nothing on react-native-web.
+ * Asks before an action that cannot be undone from the app. In-app rather than `Alert.alert`, so
+ * it carries the app's theme and can hold a field (e.g. the cancellation reason).
  */
 export function ConfirmDialog({
   visible,

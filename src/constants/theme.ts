@@ -3,8 +3,6 @@
  * Stitch has no dark theme, so dark values are derived from its inverse-* tokens.
  */
 
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
 export const Colors = {

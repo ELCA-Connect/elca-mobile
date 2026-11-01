@@ -18,7 +18,7 @@ import { signOut } from '@/services/session';
 
 // Firebase Cloud Messaging on Android, following the notification guide, sections 4, 5 and 12:
 // the device registers its Firebase Installation ID (FID) with the backend, which sends the pushes.
-// push.web.ts stands in on web: no permission, no registration, no pushes.
+// iOS has no Firebase app yet (no GoogleService-Info.plist), so every call below is Android only.
 
 export const pushSupported = Platform.OS === 'android';
 
