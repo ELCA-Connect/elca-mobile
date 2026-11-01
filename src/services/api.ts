@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 import { backendUrl } from '@/constants/env';
 import { getAccessToken, refresh, signOut } from '@/services/session';
 import { authorizedFetch, query, unwrap, type ApiInit } from '@/utils/api-request';
@@ -14,17 +12,7 @@ const session = { getAccessToken, refresh, signOut };
  * Throws ApiError for an error status, and a plain error when the network fails.
  */
 export async function api<T>(path: string, init?: ApiInit) {
-  const response = await authorizedFetch(session, fetch, backendUrl + path, init);
-  // TEMP debug: remove after diagnosing the appointment PATCH 500.
-  if (!response.ok) {
-    response
-      .clone()
-      .text()
-      .then((text) =>
-        console.warn('[api-debug]', init?.method ?? 'GET', path, response.status, String(init?.body ?? ''), text),
-      );
-  }
-  return unwrap<T>(response);
+  return unwrap<T>(await authorizedFetch(session, fetch, backendUrl + path, init));
 }
 
 // AppUserResponse in the backend's Swagger (`${backendUrl}/swagger-ui/index.html`). Take request
@@ -49,29 +37,16 @@ const json = (method: 'POST' | 'PUT' | 'PATCH', body: unknown): ApiInit => ({
 /**
  * `multipart/form-data` whose `data` part is JSON, for the endpoints that also take a file. Spring
  * reads that part only when it carries its own `application/json` type: React Native sends a
- * `{ string, type }` value as such a part, the web build needs a Blob. A file goes the same way:
- * `{ uri, name, type }` on native, the picker's File on web. No Content-Type header, so fetch adds
- * the boundary.
+ * `{ string, type }` value as such a part. A file goes the same way as `{ uri, name, type }`.
+ * No Content-Type header, so fetch adds the boundary.
  */
 function multipart(method: 'POST' | 'PATCH', data: unknown, avatar?: AvatarFile): ApiInit {
-  const text = JSON.stringify(data);
   const form = new FormData();
-  form.append(
-    'data',
-    Platform.OS === 'web'
-      ? new Blob([text], { type: 'application/json' })
-      : // Not in React Native's FormData typings, but its native networking reads `string`.
-        ({ string: text, type: 'application/json' } as unknown as Blob),
-  );
+  // Not in React Native's FormData typings, but its native networking reads `string`.
+  form.append('data', { string: JSON.stringify(data), type: 'application/json' } as unknown as Blob);
   if (avatar) {
-    if (Platform.OS === 'web' && avatar.file) form.append('avatar', avatar.file, avatar.name);
     // Not in React Native's FormData typings either: native networking uploads the file at `uri`.
-    else
-      form.append('avatar', {
-        uri: avatar.uri,
-        name: avatar.name,
-        type: avatar.type,
-      } as unknown as Blob);
+    form.append('avatar', { uri: avatar.uri, name: avatar.name, type: avatar.type } as unknown as Blob);
   }
   return { method, body: form };
 }

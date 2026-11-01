@@ -16,8 +16,8 @@ The package manager is **npm** (`package-lock.json`), so use `npx`, not `bunx`.
 
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server (npm start shows all targets)
-npm run web                 # dev server for one platform: web | ios | android
+npx expo start              # start the dev server (Metro) for the development build
+npm run android             # build and install the development build, then start Metro
 npx expo lint               # lint
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
@@ -34,6 +34,7 @@ npx expo install --fix      # fix incompatible package versions
   - `npm run check:pager` — paged lists (`scripts/check-pager.mjs`)
   - `npm run check:avatar` — elder profile photo rules (`scripts/check-avatar.mjs`)
   - `npm run check:appointments` — appointment cards, reminder rows and the appointment form (`scripts/check-appointments.mjs`)
+  - `npm run check:notifications` — inbox grouping, badge, filters and where a notification opens (`scripts/check-notifications.mjs`)
 
   They import the `.ts` source directly, so they need Node 22.18 or later (the repo is developed on 24). A file such a script imports must stay pure: no React Native imports and no runtime `@/` imports (`import type` is fine, Node strips it), and no imports of other `.ts` files, because `tsc` here refuses `.ts` import paths.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Never run it.
@@ -124,7 +125,7 @@ The Swagger and the handoff documents do not say these yet, or say otherwise. Ke
 - Keep it minimal. Reuse what exists before writing anything new: components in `src/components/` (`Button`, `TextField`, `ChoiceChips`, `ListCard`/`ListRow`, `StatusPill`, `DoseRow`, `SegmentedControl`, `ConfirmDialog`, `EmptyState`, `ErrorNotice`, `Skeleton`, `Avatar`), hooks in `src/hooks/`, helpers in `src/utils/`. No new dependency for what a few lines can do, no abstraction with one user. A deliberate shortcut with a known limit gets a `ponytail:` comment naming the limit and the upgrade path.
 - The React Compiler is on: do not add `useMemo` / `useCallback` without a measured reason.
 - Forms follow `src/components/elder-form.tsx`: rules in a pure `src/utils/*-form.ts` (validate, build the body, map the backend's 400 field errors), errors under the field, focus on the first invalid field, the button reads "Đang lưu…" while saving, 409 gets a sentence telling the user to reopen.
-- Destructive actions ask first with `ConfirmDialog` (`Alert.alert` does nothing on web).
+- Destructive actions ask first with `ConfirmDialog` (themed, can hold a field), not `Alert.alert`.
 
 ## Architecture
 
@@ -135,11 +136,11 @@ The Swagger and the handoff documents do not say these yet, or say otherwise. Ke
 - Roles: every elder profile carries `currentUserRole` (OWNER, EDITOR, VIEWER). Use `canEdit(role)` from `src/services/api.ts`; a viewer sees no edit, record or delete buttons at all (hidden, not disabled), and an edit route opened by a viewer redirects to the matching detail screen.
 - Auth is Keycloak (realm `elca`, public client `elca-mobile`), following `docs/ELCA_Connect_Frontend_API_Integration_Guide.docx`. `src/services/session.ts` owns the session: Authorization Code + PKCE through the system browser (`expo-auth-session`), then `POST /api/v1/users/me/bootstrap`, refresh and sign-out. It is an external store read with `useSignedIn()` (`src/hooks/use-session.ts`). Only the refresh token is persisted (`src/services/token-store.ts`, `expo-secure-store`); the access token stays in memory. There are no password fields in the app: login, registration and Google all open Keycloak.
 - Call the backend through `api()` in `src/services/api.ts`, which also holds a typed function per endpoint. Paged lists use `usePagedList` (`src/hooks/use-paged-list.ts`, logic in `src/utils/pager.ts`). The rules (bearer header, one refresh on 401, no refresh on 403, envelope and `ApiError`) are pure functions in `src/utils/api-request.ts`. Take request and response shapes from the backend's Swagger; the latest snapshot is `docs/design/api/openapi-2026-10-30.json`. `POST` / `PATCH /elder-profiles` and `POST /ai/chat` take `multipart/form-data`: build a `FormData` and never set the `Content-Type` header yourself, so the boundary is added.
-- The redirect URI depends on where the app runs, and Keycloak only accepts the ones registered on the client: `elca://auth/callback` in a development or production build, `exp://<dev machine IP>:8081/--/auth/callback` in Expo Go, `http://localhost:8081/auth/callback` on web. The last two are development-only entries that the backend team adds and removes. On web the sign-in popup lands on `src/app/auth/callback.tsx`, the refresh token lives in memory only (a reload signs out), and the backend must allow the `http://localhost:8081` origin (CORS). `src/app/+native-intent.tsx` keeps the router from navigating to the redirect URL on Android.
-- **Platform split by file suffix:** `app-tabs.tsx` / `app-tabs.web.tsx`, `token-store.ts` / `token-store.web.ts`, `use-color-scheme.ts` / `use-color-scheme.web.ts`. When changing one variant, check whether its sibling needs the same change. Metro and TypeScript resolve the `.web` file only on web.
-- **Theming:** colors and fonts are defined in `src/constants/theme.ts` and read through `src/hooks/use-theme.ts`. UI is built on `themed-text` / `themed-view`, so avoid hard-coded colors. `src/global.css` only defines web font CSS variables.
+- The redirect URI depends on where the app runs, and Keycloak only accepts the ones registered on the client: `elca://auth/callback` in a development or production build, `exp://<dev machine IP>:8081/--/auth/callback` in Expo Go (a development-only entry that the backend team adds and removes). `src/app/+native-intent.tsx` keeps the router from navigating to the redirect URL on Android.
+- Firebase messaging (`@react-native-firebase`) is native: run a development build, not Expo Go. Push is Android only; an iOS build or prebuild fails until `ios.googleServicesFile` (GoogleService-Info.plist from the Firebase project) is added.
+- **No web build.** The app targets Android (and iOS later); `react-native-web`, `react-dom` and every `.web.*` file were removed on 2026-11-01. Do not add web-only code paths or `Platform.OS === 'web'` branches.
+- **Theming:** colors and fonts are defined in `src/constants/theme.ts` and read through `src/hooks/use-theme.ts`. UI is built on `themed-text` / `themed-view`, so avoid hard-coded colors.
 - `userInterfaceStyle` is `automatic`, so every screen must work in light and dark.
-- `app.json` sets `web.output: "static"`. Expo generates no HTML for routes behind `Stack.Protected`, and every route here is protected, so switch to `"single"` before exporting the web build. The dev server is not affected.
 
 ## Design
 
@@ -155,23 +156,24 @@ The UI comes from the Stitch project **"Hệ thống ELCA"** (mobile, light mode
   - Loading is a skeleton, never a spinner. Empty states are a teal outline icon, one sentence and a call to action.
   - Layouts use flex zones with no overlapping elements. Shadows are wide, navy-tinted and faint (`rgba(29,53,87,0.06)`, via `cardShadow()`).
 
-## Visual verification (Playwright CLI)
+## Visual verification (Android emulator)
 
-`playwright-cli` (`@playwright/cli`, installed globally) drives a real browser from the shell. It runs on the **web build only** (react-native-web), so it checks layout, theme and navigation but not native-only behavior. Verify those on a device or emulator, or say they were not verified.
+Screens are checked on an Android emulator running the development build, driven from the shell with `adb`.
 
-1. Start the web target in the background: `npm run web`. Expo prints the URL, usually `http://localhost:8081`.
-2. Drive it:
-   - `playwright-cli open http://localhost:8081` opens the page. Add `--headed` to watch.
-   - `playwright-cli snapshot` returns element refs (cheap, prefer it over screenshots).
-   - `playwright-cli click <ref>` and `playwright-cli type "text"` interact with elements.
-   - `playwright-cli screenshot` captures the page for comparing against the artboard.
-   - `playwright-cli close` ends the session. `playwright-cli list` and `-s=<name>` manage multiple sessions.
-3. Check each changed screen in light and dark and at a mobile width (~390px, the width of the artboards).
-4. Every screen past Welcome needs a signed-in session against the real backend. Signing in happens in the Keycloak page; never type a password yourself. Ask the user to sign in in the opened browser (`--headed`), then continue.
-5. On web the session lives in memory: reloading the page or opening a URL directly signs out. Once signed in, move between screens by clicking inside the app.
-6. Data you create to test (a profile, a medication, a schedule) is named "Kiểm thử …" and archived when you are done. Never change or archive the user's own data.
+1. Start an emulator (Android Studio, an image **with Google Play** so Firebase messaging works) and check it with `adb devices`.
+2. The first time, and after any native change (a new native package, `app.json` plugins or permissions): `npx expo prebuild --clean --platform android`, then `npx expo run:android --device <emulator>`. If the build stops at CMake/NDK errors, point `ANDROID_HOME` / `ANDROID_SDK_ROOT` at an SDK that has a complete NDK. Never edit `android/` by hand.
+3. Afterwards only Metro is needed: `npx expo start` (port 8081), then `adb reverse tcp:8081 tcp:8081` and open the app. Press `r` in Metro, or send `adb shell input keyevent 46 46`, to reload the JS.
+4. Drive and read it:
+   - `adb exec-out uiautomator dump /dev/tty` lists text, `content-desc` (accessibility labels) and bounds: cheap, prefer it over screenshots.
+   - `adb shell input tap X Y`, `adb shell input text "..."` (ASCII only), `adb shell input keyevent 4` (back).
+   - `adb exec-out screencap -p > shot.png` captures the screen for comparing against the artboard.
+   - `adb logcat -d ReactNativeJS:V AndroidRuntime:E *:S` shows JS logs, errors and crashes.
+   - Dark mode: `adb shell "cmd uimode night yes"`, and `no` to restore it afterwards.
+5. Check each changed screen in light and dark. The emulator's width is close to the artboards' 390 px; say so when a layout depends on width.
+6. Every screen past Welcome needs a signed-in session against the real backend. Signing in happens in the Keycloak page; never type a password yourself. Ask the user to sign in on the emulator, then continue. The session survives reloads (the refresh token is in SecureStore).
+7. Data you create to test (a profile, a medication, a schedule) is named "Kiểm thử …" and archived when you are done. Never change or archive the user's own data.
 
-If your agent runs in a sandbox (Codex does), `npm`, `playwright-cli` and calls to the backend need network access: ask for it when a command is blocked, and do not report the check as passed. Quote paths that contain parentheses, such as `"src/app/(app)/(tabs)/schedule.tsx"`, in the shell.
+If your agent runs in a sandbox (Codex does), `npm`, `adb` and calls to the backend need network access: ask for it when a command is blocked, and do not report the check as passed. Quote paths that contain parentheses, such as `"src/app/(app)/(tabs)/schedule.tsx"`, in the shell.
 
 ## Building with EAS
 

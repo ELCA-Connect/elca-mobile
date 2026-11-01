@@ -1,16 +1,15 @@
 // Rules for an elder profile photo (T-027, BR-46): which picked images are sent, and how the
 // `avatar` part is described. Pure, so scripts/check-avatar.mjs can run it under Node.
 
-/** The fields of an expo-image-picker asset used here. `file` is set on web only. */
+/** The fields of an expo-image-picker asset used here. */
 export type PickedImage = {
   uri: string;
   mimeType?: string | null;
   fileName?: string | null;
-  file?: Blob;
 };
 
 /** A photo ready for the `avatar` part. `uri` also previews it before saving. */
-export type AvatarFile = { uri: string; name: string; type: string; file?: Blob };
+export type AvatarFile = { uri: string; name: string; type: string };
 
 export const AVATAR_TYPE_ERROR = 'Chọn ảnh JPG, PNG hoặc WebP.';
 
@@ -35,11 +34,11 @@ function typeFromPath(path: string) {
 
 /** The picked image as an `avatar` part, or the message to show when its type is not accepted. */
 export function avatarFile(image: PickedImage): AvatarFile | { error: string } {
-  const reported = image.mimeType || image.file?.type || undefined;
+  const reported = image.mimeType || undefined;
   const type =
     (reported === 'image/jpg' ? 'image/jpeg' : reported) ??
     typeFromPath(image.fileName ?? '') ??
     typeFromPath(image.uri);
   if (!type || !ACCEPTED[type]) return { error: AVATAR_TYPE_ERROR };
-  return { uri: image.uri, name: `avatar.${ACCEPTED[type]}`, type, file: image.file };
+  return { uri: image.uri, name: `avatar.${ACCEPTED[type]}`, type };
 }

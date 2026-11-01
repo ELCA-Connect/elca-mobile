@@ -3,8 +3,6 @@
  * Stitch has no dark theme, so dark values are derived from its inverse-* tokens.
  */
 
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
 export const Colors = {
@@ -96,6 +94,12 @@ export const Radius = {
   input: 8,
   button: 12,
   card: 16,
+} as const;
+
+/** The round count on the header bell. */
+export const Badge = {
+  size: 18,
+  border: 2,
 } as const;
 
 export const Spacing = {

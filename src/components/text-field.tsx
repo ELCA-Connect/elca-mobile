@@ -169,11 +169,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.twoHalf,
     fontFamily: Fonts.regular,
     fontSize: 16,
-    // The box border already shows focus; hide the browser's own outline on web.
-    // `outlineWidth: 0` alone is not enough: Chrome still draws its `auto` ring unless
-    // the style is a non-auto one.
-    outlineStyle: 'solid',
-    outlineWidth: 0,
   },
   multiline: {
     minHeight: 96,

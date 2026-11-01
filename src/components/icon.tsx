@@ -1,7 +1,7 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { View, type ColorValue } from 'react-native';
 
-// SF Symbols on iOS, Material Symbols (the set Stitch uses) on Android and web.
+// SF Symbols on iOS, Material Symbols (the set Stitch uses) on Android.
 const symbols = {
   add: { ios: 'plus', android: 'add', web: 'add' },
   schedule: { ios: 'clock', android: 'schedule', web: 'schedule' },
@@ -24,6 +24,7 @@ const symbols = {
   'expand-more': { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
   'chevron-right': { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
+  close: { ios: 'xmark', android: 'close', web: 'close' },
   'check-circle': { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   group: { ios: 'person.2', android: 'group', web: 'group' },

@@ -17,7 +17,7 @@ import { accountUrl } from '@/constants/keycloak';
 import { BottomTabInset, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getElderProfiles, getMe, type AppUser, type ElderProfile } from '@/services/api';
-import { signOut } from '@/services/session';
+import { signOutWithPush } from '@/services/push';
 import { errorMessage } from '@/utils/api-request';
 import { displayName } from '@/utils/format';
 
@@ -130,7 +130,7 @@ export default function ProfileScreen() {
           </>
         ) : null}
 
-        <Button variant="outline" label="Đăng xuất" onPress={signOut} />
+        <Button variant="outline" label="Đăng xuất" onPress={signOutWithPush} />
       </ScrollView>
     </ThemedView>
   );

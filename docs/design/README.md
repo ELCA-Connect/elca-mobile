@@ -95,7 +95,7 @@ Màu đỏ khẩn cấp không dùng cho liều lỡ hay dị ứng: những cá
 | Trạng thái trống / lỗi / đang tải | `EmptyState`, `ErrorNotice`, `Skeleton` | Loading luôn là skeleton. |
 
 **Component dùng chung mới** (đã có trong `src/components/`):
-- `ElderSwitcherHeader`: header tab (avatar, tên, tuổi + vai trò, mũi tên đổi người). Chuông + badge thêm cùng màn Thông báo (T-070, T-071). Tab dùng qua `ElderTab`.
+- `ElderSwitcherHeader`: header tab (avatar, tên, tuổi + vai trò, mũi tên đổi người). Đã có chuông + badge số chưa đọc (E8): icon teal, vùng chạm 48 px, badge 18 px viền 2 px, mở màn Thông báo. Tab dùng qua `ElderTab`.
 - `SegmentedControl`: Thuốc / Lịch khám, 7 ngày / 30 ngày. Nền `backgroundSelected`, mục chọn trắng.
 - `StatusPill`: pill nhỏ cho trạng thái liều, lịch khám, thông báo (màu theo bảng semantic).
 - `DoseRow`: giờ | đường kẻ | tên thuốc + liều | trạng thái, kèm 2 nút "Đã uống" / "Bỏ qua" khi PENDING hoặc MISSED.
@@ -122,7 +122,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `ElderDetail` | Chi tiết hồ sơ | **mới** `elder/[id]/index.tsx` | `GET /elder-profiles/{id}`, `DELETE` (lưu trữ) | Chưa có |
 | `MemberEdit` | Quyền thành viên | **mới** `elder/[id]/members/[memberId].tsx` | `PATCH`/`DELETE .../members/{memberId}` | Chưa có |
 | `NotificationDevices` | Thông báo và thiết bị | **mới** `notification-devices.tsx` | `GET /push-subscriptions`, `DELETE .../{deviceId}` | Chưa có |
-| `Notifications` | Thông báo | **mới** `notifications/index.tsx` | `GET /notifications`, `PATCH .../read-all`, `PATCH .../{id}/read` | Chưa có |
+| `Notifications` | Thông báo | `notifications.tsx` | `GET /notifications`, `PATCH .../read-all`, `PATCH .../{id}/read`, `GET .../unread-count` | Đã làm (E8) |
 | `FallAlert` | Cảnh báo té ngã | **mới** `notifications/[id].tsx` (khi `severity=CRITICAL`) | `GET /notifications/{id}`, `PATCH .../read` | Chưa có |
 | `MedicationDetail` | Chi tiết thuốc | `elder/[id]/medications/[medicationId]/index.tsx` | medication, schedules, intakes | Có |
 | `MedicationForm` | Thêm / sửa thuốc | `elder/[id]/medications/new.tsx`, `elder/[id]/medications/[medicationId]/edit.tsx` | `POST/PATCH .../medications` | Có |
@@ -133,7 +133,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 
 ### Người thân đang xem
 
-Các tab đều xem dữ liệu của **một** người thân, chọn ở header. Store `src/services/elders.ts` (đọc bằng `useElders()`) giữ `elderProfileId` đang chọn, mặc định là hồ sơ ACTIVE đầu tiên, nhớ lựa chọn bằng `expo-secure-store` (bản web không nhớ). Không có hồ sơ nào thì `ElderTab` hiện `EmptyState` kèm nút "Thêm người thân".
+Các tab đều xem dữ liệu của **một** người thân, chọn ở header. Store `src/services/elders.ts` (đọc bằng `useElders()`) giữ `elderProfileId` đang chọn, mặc định là hồ sơ ACTIVE đầu tiên, nhớ lựa chọn bằng `expo-secure-store`. Không có hồ sơ nào thì `ElderTab` hiện `EmptyState` kèm nút "Thêm người thân".
 
 ## Spec từng màn
 
@@ -143,7 +143,7 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 - **Thuốc hôm nay:** `x/y liều đã uống`, thanh chia đoạn theo từng liều (teal TAKEN, cam MISSED, xám SKIPPED, nhạt PENDING), pill "n liều bị lỡ" khi có MISSED.
 - **Liều tiếp theo:** liều PENDING gần nhất. Nút "Đã uống" gọi `POST /medication-intakes/{intakeId}/taken`, "Bỏ qua" gọi `.../skip`. Hết liều trong ngày thì thay bằng dòng "Đã xong thuốc hôm nay".
 - **Lịch khám sắp tới:** lịch SCHEDULED gần nhất, bấm sang Chi tiết lịch khám. Không có thì ẩn cả khối.
-- **Thông báo gần đây:** 3 thông báo mới nhất; chấm teal = `read=false`; FALL_ALERT/SOS_ALERT dùng màu emergency.
+- **Thông báo gần đây:** 3 thông báo mới nhất; chấm teal = `read=false`; màu theo `severity` (CRITICAL dùng emergency), không theo `type`.
 - Badge chuông: `GET /notifications/unread-count`, ẩn khi 0, hiện "9+" khi lớn hơn 9.
 - Không có nút SOS và không có chỉ số sinh tồn: backend chưa có API.
 
@@ -193,7 +193,7 @@ Giữ như `profile.tsx` hiện tại, thêm:
 `memberRole` VIEWER / EDITOR + `relationshipType`, gửi kèm `version`. "Thu hồi quyền truy cập": xác nhận rồi `DELETE ...?version=`. Chỉ OWNER vào được.
 
 ### Thông báo (`Notifications`)
-- Lọc: Tất cả, Chưa đọc (`read=false`), Thuốc (`MEDICATION_REMINDER`), Lịch khám (`APPOINTMENT_REMINDER`), Khẩn cấp (`FALL_ALERT`, `SOS_ALERT`). Nhóm Hôm nay / Hôm qua / Trước đó theo `occurredAt`. Phân trang bằng `page` + "Xem thông báo cũ hơn".
+- Lọc: Tất cả, Chưa đọc (`read=false`), Thuốc (`MEDICATION_REMINDER`), Lịch khám (`APPOINTMENT_REMINDER`). Đã bỏ chip "Khẩn cấp" (`FALL_ALERT`, `SOS_ALERT`) vì app chưa có SOS hay cảnh báo té ngã; thông báo loại này vẫn hiện trong "Tất cả" và "Chưa đọc"; màu theo `severity` (CRITICAL dùng emergency), không theo `type`. Nhóm Hôm nay / Hôm qua / Trước đó theo `occurredAt`. Phân trang bằng `page` + "Xem thông báo cũ hơn".
 - Màu icon theo `severity`: INFO teal/xanh, WARNING cam, CRITICAL đỏ. Mở một thông báo thì gọi `PATCH /notifications/{id}/read` rồi đi tới màn liên quan (`sourceType` + `sourceId`).
 
 ### Cảnh báo té ngã (`FallAlert`)
@@ -255,6 +255,11 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
 6. BE-10: xác nhận/hỗ trợ MISSED → TAKEN/SKIPPED và mã lỗi riêng; backend hiện từ chối cả hai bằng 409 `MEDICATION_INTAKE_NOT_PENDING`, trùng lỗi liều đã được ghi nơi khác.
 7. Lịch khám, đo 31/10/2026: `PATCH /appointments/{id}`, `/complete`, `/cancel` luôn trả 500 `INTERNAL_SERVER_ERROR` (kể cả id không tồn tại, trong khi `GET` id đó trả 404). Sửa, đánh dấu đã khám và hủy trong app viết theo Swagger nhưng chưa kiểm được đầu cuối.
 8. Lịch khám: `PUT …/reminders` có mốc đã qua giờ nhắc bị từ chối cả lần (400 `APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE`, `errors: []`), app tự bỏ các mốc đó trước khi gửi. Có định tự bỏ qua mốc đã qua phía backend, hoặc cho xóa `facilityPhone` bằng chuỗi rỗng, không?
+9. (E8) Schema chính thức của `data` trong push và `NotificationResponse.data`: đủ `notificationId`, `type`, `sourceType`, `sourceId`, `appointmentId`, `elderProfileId`, `screen`? Giá trị đều là chuỗi? Chưa đo được trên backend thật.
+10. (E8) Tin FCM có phần `notification` (title, body) để Android tự hiện khi app nền / đã tắt không, hay chỉ `data`? Chỉ `data` thì app phải tự hiện thông báo hệ thống (cần `expo-notifications` và `setBackgroundMessageHandler`), ngoài phạm vi E8.
+11. (E8) Backend gửi theo FID (Installation ID messaging) hay FCM registration token? Docx nói FID, Swagger ghi "FCM token".
+12. (E8) `google-services.json` (`elca-connect-dev`) có commit vào repo không? EAS build cần file; nếu không commit thì đưa vào EAS file secret.
+13. (E8) iOS: push chỉ chạy trên Android. Build/prebuild iOS lỗi cho tới khi thêm `ios.googleServicesFile` (GoogleService-Info.plist của project Firebase).
 
 ## Thứ tự làm đề xuất
 1. Token mới trong `theme.ts` và các component dùng chung ở mục trên.
