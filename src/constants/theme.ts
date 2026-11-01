@@ -98,6 +98,12 @@ export const Radius = {
   card: 16,
 } as const;
 
+/** The round count on the header bell. */
+export const Badge = {
+  size: 18,
+  border: 2,
+} as const;
+
 export const Spacing = {
   half: 2,
   one: 4,

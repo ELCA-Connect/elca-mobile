@@ -5,6 +5,8 @@
   "dependencies": {
     "@expo-google-fonts/lexend": "^0.4.1",
     "@expo/ui": "~58.0.25",
+    "@react-native-firebase/app": "^27.1.0",
+    "@react-native-firebase/messaging": "^27.1.0",
     "expo": "~58.0.21",
     "expo-auth-session": "~58.0.16",
     "expo-build-properties": "~58.0.12",
@@ -56,7 +58,8 @@
     "check:intakes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-intakes.mjs",
     "check:pager": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-pager.mjs",
     "check:avatar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-avatar.mjs",
-    "check:appointments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-appointments.mjs"
+    "check:appointments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-appointments.mjs",
+    "check:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-notifications.mjs"
   },
   "private": true
 }

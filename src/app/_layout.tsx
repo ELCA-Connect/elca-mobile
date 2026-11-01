@@ -17,7 +17,8 @@ import { ThemedView } from '@/components/themed-view';
 import { Colors, Spacing } from '@/constants/theme';
 import { useLaunchError, useSignedIn } from '@/hooks/use-session';
 import { useTheme } from '@/hooks/use-theme';
-import { restore, signOut } from '@/services/session';
+import { signOutWithPush, skipLaunchNotification } from '@/services/push';
+import { restore } from '@/services/session';
 
 SplashScreen.preventAutoHideAsync();
 // Refreshes the stored session and bootstraps it. The splash stays up until this and the fonts
@@ -34,6 +35,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
+
+  // A push that launched the app while signed out is ignored, even after a later sign-in.
+  useEffect(() => {
+    if (signedIn === false) skipLaunchNotification();
+  }, [signedIn]);
 
   // The native splash stays up until the fonts and the stored session are ready (see the effect above).
   if (!ready) return null;
@@ -107,7 +113,7 @@ function LaunchError({ message }: { message: string }) {
         </ThemedText>
       </View>
       <Button label={retrying ? 'Đang đăng nhập…' : 'Thử lại'} loading={retrying} onPress={retry} />
-      <Button variant="outline" label="Đăng xuất" disabled={retrying} onPress={signOut} />
+      <Button variant="outline" label="Đăng xuất" disabled={retrying} onPress={signOutWithPush} />
     </ThemedView>
   );
 }

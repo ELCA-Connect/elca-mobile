@@ -85,7 +85,7 @@ Dùng Swagger production (`${EXPO_PUBLIC_BACKEND_URL}/swagger-ui/index.html`) v�
 
 **Kiểm tra:** không có lệnh; báo cáo là bảng kết quả 6 bước.
 
-_Kết quả Task 0:_ (điền khi làm)
+_Kết quả Task 0 (đo trên máy ảo 01/11/2026, qua hành vi app):_ hộp thư có 45 mục, chỉ hai loại `MEDICATION_REMINDER` và `APPOINTMENT_REMINDER`, `title` là tiếng Anh do backend soạn. Bấm mục nhắc thuốc mở Chi tiết thuốc, bấm mục nhắc lịch khám mở Chi tiết lịch khám, nên `data` có đủ `appointmentId` và `elderProfileId`. Thuốc đã bị xóa thì ở lại hộp thư (fallback). Đọc từng mục làm badge giảm 1. Chưa đo trực tiếp kiểu giá trị trong `data` và việc gọi read hai lần.
 
 ---
 
@@ -111,7 +111,7 @@ _Kết quả Task 0:_ (điền khi làm)
 - `notificationTarget(source: Record<string, unknown> | undefined): NotificationTarget`
 - `inboxSource(item): Record<string, unknown>`
 
-- [ ] **Bước 1: Viết check trước** — `scripts/check-notifications.mjs`:
+- [x] **Bước 1: Viết check trước** — `scripts/check-notifications.mjs`:
 
 ```js
 import assert from 'node:assert/strict';
@@ -262,12 +262,12 @@ Thêm vào `package.json` → `scripts`, sau `check:appointments`:
 "check:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-notifications.mjs"
 ```
 
-- [ ] **Bước 2: Chạy và thấy check hỏng**
+- [x] **Bước 2: Chạy và thấy check hỏng**
 
 Run: `npm run check:notifications`
 Expected: FAIL, `Cannot find module …/src/utils/notifications.ts`.
 
-- [ ] **Bước 3: Viết `src/utils/notifications.ts`**
+- [x] **Bước 3: Viết `src/utils/notifications.ts`**
 
 ```ts
 // Rules of the notification inbox and of opening a notification: day groups, times, the badge,
@@ -404,12 +404,12 @@ export function inboxSource(
 }
 ```
 
-- [ ] **Bước 4: Chạy lại**
+- [x] **Bước 4: Chạy lại**
 
 Run: `npm run check:notifications`
 Expected: `notifications: all checks passed`. (Hai dấu chấm `09:00..` trong check là cố ý: body đã có dấu chấm và label nối các phần bằng `'. '`; screen reader đọc bình thường.)
 
-- [ ] **Bước 5:** `AGENTS.md`, danh sách check script dưới "Commands", thêm sau dòng `check:appointments`:
+- [x] **Bước 5:** `AGENTS.md`, danh sách check script dưới "Commands", thêm sau dòng `check:appointments`:
 
 ```md
   - `npm run check:notifications` — inbox grouping, badge, filters and where a notification opens (`scripts/check-notifications.mjs`)
@@ -431,7 +431,7 @@ Expected: `notifications: all checks passed`. (Hai dấu chấm `09:00..` trong 
 - Consumes (Task 1): `FILTERS`, `filterQuery`, `groupByDay`, `inboxSource`, `notificationLabel`, `notificationTarget`, `severityTone`, `subline`, `typeIcon`, `type Filter`, `type NotificationTarget`.
 - Produces: `refreshUnread(): Promise<void>`, `decrementUnread(): void`, `clearUnread(): void`, `getUnread(): number`, `subscribe(listener): () => void` (unread.ts); `useUnreadCount(): number`; `openNotification(target: NotificationTarget): Promise<void>`, `openFromPush(data: Record<string, unknown> | undefined): void` (notification-links.ts); route `/notifications`.
 
-- [ ] **Bước 1: `src/services/unread.ts`**
+- [x] **Bước 1: `src/services/unread.ts`**
 
 ```ts
 import { getUnreadCount } from '@/services/api';
@@ -478,7 +478,7 @@ export const decrementUnread = () => set(Math.max(0, count - 1));
 export const clearUnread = () => set(0);
 ```
 
-- [ ] **Bước 2: `src/hooks/use-unread-count.ts`**
+- [x] **Bước 2: `src/hooks/use-unread-count.ts`**
 
 ```ts
 import { useSyncExternalStore } from 'react';
@@ -491,7 +491,7 @@ export function useUnreadCount() {
 }
 ```
 
-- [ ] **Bước 3: `src/services/notification-links.ts`**
+- [x] **Bước 3: `src/services/notification-links.ts`**
 
 ```ts
 import { router } from 'expo-router';
@@ -537,7 +537,7 @@ export function openFromPush(data: Record<string, unknown> | undefined) {
 }
 ```
 
-- [ ] **Bước 4: `src/app/(app)/notifications.tsx`**
+- [x] **Bước 4: `src/app/(app)/notifications.tsx`**
 
 ```tsx
 import { Stack, useIsFocused } from 'expo-router';
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
 
 Đối chiếu artboard `Notifications.dc.html` trước khi chốt cỡ ô icon (40), chấm (10) và cỡ chữ. Nếu artboard khác, sửa theo artboard; số mới không có trong `theme.ts` thì thêm token ở đó trước (Ràng buộc chung).
 
-- [ ] **Bước 5: `src/app/(app)/_layout.tsx`** — khai báo màn và tải số chưa đọc. Thêm import và effect, thêm `Stack.Screen` cuối danh sách:
+- [x] **Bước 5: `src/app/(app)/_layout.tsx`** — khai báo màn và tải số chưa đọc. Thêm import và effect, thêm `Stack.Screen` cuối danh sách:
 
 ```tsx
 import { Stack } from 'expo-router';
@@ -814,7 +814,7 @@ Cuối `<Stack>`:
       <Stack.Screen name="notifications" options={{ ...formHeader, title: 'Thông báo' }} />
 ```
 
-- [ ] **Bước 6:** Chạy `npx expo start` một lần (hoặc `npm run web`) để sinh lại typed routes, rồi `npx tsc --noEmit`.
+- [x] **Bước 6:** Chạy `npx expo start` một lần (hoặc `npm run web`) để sinh lại typed routes, rồi `npx tsc --noEmit`.
 
 **Kiểm tra:**
 - `npx tsc --noEmit`, `npx expo lint`, `npm run check:notifications`.
@@ -833,7 +833,7 @@ Cuối `<Stack>`:
 - Consumes: `useUnreadCount()` (Task 2), `badgeText()` (Task 1), route `/notifications` (Task 2).
 - Produces: `Badge` trong `theme.ts`: `{ size: 20 }`.
 
-- [ ] **Bước 1: Token.** `src/constants/theme.ts`, sau `Radius`:
+- [x] **Bước 1: Token.** `src/constants/theme.ts`, sau `Radius`:
 
 ```ts
 /** The round count on the header bell. */
@@ -842,7 +842,7 @@ export const Badge = {
 } as const;
 ```
 
-- [ ] **Bước 2: Header.** `src/components/elder-switcher-header.tsx`:
+- [x] **Bước 2: Header.** `src/components/elder-switcher-header.tsx`:
   - Xóa comment `ponytail: the design's bell and unread badge come with the Notifications screen …` (hai dòng).
   - Import thêm:
 
@@ -965,15 +965,15 @@ import { badgeText } from '@/utils/notifications';
   - `startPush(handlers: { onForeground: (message: PushMessage) => void; onOpen: (data: PushMessage['data']) => void }): () => void`
   - `signOutWithPush(): Promise<void>` (Task 6 dùng)
 
-- [ ] **Bước 1: Đọc docs.** Mở `https://docs.expo.dev/versions/v58.0.0/` và `https://rnfirebase.io/` (mục Expo). Ghi lại nếu SDK 58 / RN 0.88 cần thêm gì (ví dụ `expo-build-properties`). Nếu RN Firebase 27 không chạy với SDK 58, **dừng và báo**.
+- [x] **Bước 1: Đọc docs.** Mở `https://docs.expo.dev/versions/v58.0.0/` và `https://rnfirebase.io/` (mục Expo). Ghi lại nếu SDK 58 / RN 0.88 cần thêm gì (ví dụ `expo-build-properties`). Nếu RN Firebase 27 không chạy với SDK 58, **dừng và báo**.
 
-- [ ] **Bước 2: Cài**
+- [x] **Bước 2: Cài**
 
 ```bash
 npx expo install @react-native-firebase/app @react-native-firebase/messaging
 ```
 
-- [ ] **Bước 3: `app.json`** — trong `expo.android` thêm:
+- [x] **Bước 3: `app.json`** — trong `expo.android` thêm:
 
 ```json
 "googleServicesFile": "./google-services.json",
@@ -989,7 +989,7 @@ Trong `expo.plugins` thêm cuối:
 
 `app.config.js` giữ nguyên (nó nối thêm `expo-build-properties`).
 
-- [ ] **Bước 4: `src/services/push.ts`**
+- [x] **Bước 4: `src/services/push.ts`**
 
 ```ts
 import Constants from 'expo-constants';
@@ -1106,7 +1106,7 @@ export function startPush({ onForeground, onOpen }: PushHandlers) {
 
 (`signOutWithPush` thêm ở Task 6; `startPush` được gọi ở Bước 7 và handler thật gắn ở Task 5.)
 
-- [ ] **Bước 5: `src/services/push.web.ts`**
+- [x] **Bước 5: `src/services/push.web.ts`**
 
 ```ts
 // The web build has no Firebase messaging: no permission, no registration, no pushes.
@@ -1127,7 +1127,7 @@ export const enablePush = async () => {};
 export const startPush = () => () => {};
 ```
 
-- [ ] **Bước 6: `src/components/push-prompt.tsx`**
+- [x] **Bước 6: `src/components/push-prompt.tsx`**
 
 ```tsx
 import { useEffect, useState } from 'react';
@@ -1214,7 +1214,7 @@ const styles = StyleSheet.create({
 
 (Cỡ ô icon 36 / bo 10 giống thẻ trong `appointment-form.tsx`.)
 
-- [ ] **Bước 7:** `src/app/(app)/notifications.tsx`: import `PushPrompt` và đặt `<PushPrompt />` đầu `ScrollView`, trước `ChoiceChips`. `src/app/(app)/_layout.tsx`: trong effect của Task 2 gọi `startPush` với handler tạm (Task 5 thay):
+- [x] **Bước 7:** `src/app/(app)/notifications.tsx`: import `PushPrompt` và đặt `<PushPrompt />` đầu `ScrollView`, trước `ChoiceChips`. `src/app/(app)/_layout.tsx`: trong effect của Task 2 gọi `startPush` với handler tạm (Task 5 thay):
 
 ```tsx
 import { startPush } from '@/services/push';
@@ -1235,7 +1235,7 @@ import { startPush } from '@/services/push';
   }, []);
 ```
 
-- [ ] **Bước 8: Dev build mới**
+- [x] **Bước 8: Dev build mới**
 
 ```bash
 npx expo prebuild --clean --platform android
@@ -1270,13 +1270,13 @@ Chạy nền (lệnh dài). Build lỗi thì đọc log, sửa cấu hình theo 
 - Consumes: `startPush`, `PushMessage` (Task 4), `openFromPush` (Task 2), `refreshUnread` (Task 2).
 - Produces: `NotificationBanner({ message, onOpen, onClose })`, `type BannerMessage = { id: number; title: string; body?: string; data?: PushMessage['data'] }`.
 
-- [ ] **Bước 1: Icon `close`.** `src/components/icon.tsx`, thêm vào bảng (theo thứ tự chữ cái gần `check`):
+- [x] **Bước 1: Icon `close`.** `src/components/icon.tsx`, thêm vào bảng (theo thứ tự chữ cái gần `check`):
 
 ```ts
   close: { ios: 'xmark', android: 'close', web: 'close' },
 ```
 
-- [ ] **Bước 2: `src/components/notification-banner.tsx`**
+- [x] **Bước 2: `src/components/notification-banner.tsx`**
 
 ```tsx
 import { useEffect } from 'react';
@@ -1370,7 +1370,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-- [ ] **Bước 3: `src/app/(app)/_layout.tsx`** — handler thật và banner:
+- [x] **Bước 3: `src/app/(app)/_layout.tsx`** — handler thật và banner:
 
 ```tsx
 import { Stack } from 'expo-router';
@@ -1465,7 +1465,7 @@ const styles = StyleSheet.create({
 **Interfaces:**
 - Produces: `signOutWithPush(): Promise<void>` ở cả hai file push.
 
-- [ ] **Bước 1: `src/services/push.ts`**, thêm cuối file:
+- [x] **Bước 1: `src/services/push.ts`**, thêm cuối file:
 
 ```ts
 const STEP_MS = 5000;
@@ -1488,13 +1488,13 @@ export async function signOutWithPush() {
 }
 ```
 
-- [ ] **Bước 2: `src/services/push.web.ts`**, thêm:
+- [x] **Bước 2: `src/services/push.web.ts`**, thêm:
 
 ```ts
 export { signOut as signOutWithPush } from '@/services/session';
 ```
 
-- [ ] **Bước 3:** `src/app/(app)/(tabs)/profile.tsx`: đổi `import { signOut } from '@/services/session';` thành `import { signOutWithPush } from '@/services/push';` và `onPress={signOut}` thành `onPress={signOutWithPush}`. `src/app/_layout.tsx`: giữ `restore` từ session, thêm `import { signOutWithPush } from '@/services/push';`, nút "Đăng xuất" của `LaunchError` dùng `onPress={signOutWithPush}`, bỏ `signOut` khỏi import nếu không còn dùng.
+- [x] **Bước 3:** `src/app/(app)/(tabs)/profile.tsx`: đổi `import { signOut } from '@/services/session';` thành `import { signOutWithPush } from '@/services/push';` và `onPress={signOut}` thành `onPress={signOutWithPush}`. `src/app/_layout.tsx`: giữ `restore` từ session, thêm `import { signOutWithPush } from '@/services/push';`, nút "Đăng xuất" của `LaunchError` dùng `onPress={signOutWithPush}`, bỏ `signOut` khỏi import nếu không còn dùng.
 
 **Kiểm tra:**
 - `npx tsc --noEmit`, `npx expo lint`.
@@ -1511,10 +1511,10 @@ export { signOut as signOutWithPush } from '@/services/session';
 **Files:**
 - Modify: `docs/design/README.md`, plan này
 
-- [ ] **Bước 1: README.** Bảng route: dòng `Notifications` → route `(app)/notifications.tsx`, trạng thái "Đã làm (E8)". Dòng `NotificationDevices`, `FallAlert` giữ "Chưa có". Mục "Thông báo (`Notifications`)": ghi bỏ chip "Khẩn cấp" và lý do. Mục `ElderSwitcherHeader` trong danh sách component: bỏ câu "Chuông + badge thêm cùng màn Thông báo (T-070, T-071)", ghi đã có. "Việc cần hỏi backend": thêm 4 câu của spec (schema `data`, phần `notification` trong tin FCM, FID hay token, commit `google-services.json`).
+- [x] **Bước 1: README.** Bảng route: dòng `Notifications` → route `(app)/notifications.tsx`, trạng thái "Đã làm (E8)". Dòng `NotificationDevices`, `FallAlert` giữ "Chưa có". Mục "Thông báo (`Notifications`)": ghi bỏ chip "Khẩn cấp" và lý do. Mục `ElderSwitcherHeader` trong danh sách component: bỏ câu "Chuông + badge thêm cùng màn Thông báo (T-070, T-071)", ghi đã có. "Việc cần hỏi backend": thêm 4 câu của spec (schema `data`, phần `notification` trong tin FCM, FID hay token, commit `google-services.json`).
 - [ ] **Bước 2: Finish review** (AGENTS.md "Working rules") cho màn Thông báo, chuông, banner, thẻ "Bật thông báo": 390 px, sáng và tối; đủ trạng thái (skeleton, trống, lỗi + Thử lại, tên dài xuống dòng); nhãn trợ năng; vùng chạm 44 px; tiếng Việt có dấu.
-- [ ] **Bước 3:** Ghi vào "Việc cần hỏi backend" dưới đây những gì đã quan sát ở Task 0–6.
-- [ ] **Bước 4:** Chạy tất cả: `npx expo lint`, `npx tsc --noEmit`, `npm run check:api`, `check:format`, `check:profile-form`, `check:elder-form`, `check:medication-form`, `check:intakes`, `check:pager`, `check:avatar`, `check:appointments`, `check:notifications`.
+- [x] **Bước 3:** Ghi vào "Việc cần hỏi backend" dưới đây những gì đã quan sát ở Task 0–6.
+- [x] **Bước 4:** Chạy tất cả: `npx expo lint`, `npx tsc --noEmit`, `npm run check:api`, `check:format`, `check:profile-form`, `check:elder-form`, `check:medication-form`, `check:intakes`, `check:pager`, `check:avatar`, `check:appointments`, `check:notifications`.
 
 **Kiểm tra:** Bước 4 pass; báo những gì chưa kiểm được (máy thật, iOS).
 
@@ -1528,3 +1528,4 @@ export { signOut as signOutWithPush } from '@/services/session';
 2. Tin FCM có phần `notification` (title, body) để Android tự hiện khi app nền / đã tắt không, hay chỉ `data`? (Chỉ `data` thì app phải tự hiện thông báo hệ thống: cần thêm `expo-notifications` và `setBackgroundMessageHandler`, ngoài phạm vi plan này.)
 3. Backend gửi theo FID (Installation ID messaging) hay FCM registration token? Docx nói FID, Swagger ghi "FCM token".
 4. `google-services.json` (`elca-connect-dev`) có commit vào repo không? EAS build cần file; nếu không commit thì đưa vào EAS file secret.
+5. **Backend không gửi push (đo 01/11/2026, máy ảo có Google Play).** App đăng ký đúng: `register()` → `onRegistered(FID)` → `POST /push-subscriptions` 200, và `GET /push-subscriptions` trả một thiết bị `ACTIVE`. Đến giờ uống thuốc (09:43, 09:46, 09:49, 10:01, 10:15, 10:28), backend vẫn tạo mục `MEDICATION_REMINDER` trong hộp thư, nhưng không có tin FCM nào tới máy, ở cả foreground (`onMessage` không chạy) lẫn background (không có thông báo hệ thống). Subscription vẫn `ACTIVE`, tức backend cũng không đánh dấu FID hỏng. Cần backend kiểm tra: notification delivery scheduler có chạy không, trạng thái các delivery `PUSH` (`PENDING`/`FAILED`/`SKIPPED`), Firebase project và credentials đang dùng có phải `elca-connect-dev` không, và có gửi theo FID không.

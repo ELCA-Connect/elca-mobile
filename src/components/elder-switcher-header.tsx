@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,11 +9,13 @@ import { Icon } from '@/components/icon';
 import { ListCard, ListRow } from '@/components/list-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { Badge, Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useUnreadCount } from '@/hooks/use-unread-count';
 import type { ElderProfile } from '@/services/api';
 import { selectElder } from '@/services/elders';
 import { ageFrom } from '@/utils/format';
+import { badgeText } from '@/utils/notifications';
 
 const details = (elder: ElderProfile) => {
   const age = ageFrom(elder.dateOfBirth);
@@ -26,14 +29,14 @@ type ElderSwitcherHeaderProps = {
   selected: ElderProfile;
 };
 
-// ponytail: the design's bell and unread badge come with the Notifications screen (T-070, T-071),
-// so the header does not show a button that leads nowhere.
 /** Tab header: the elder being looked at, and a sheet to pick another one when there are several. */
 export function ElderSwitcherHeader({ elders, selected }: ElderSwitcherHeaderProps) {
   const theme = useTheme();
   const { top, bottom } = useSafeAreaInsets();
   const [picking, setPicking] = useState(false);
   const canSwitch = elders.length > 1;
+  const unread = useUnreadCount();
+  const badge = badgeText(unread);
 
   const identity = (
     <>
@@ -56,17 +59,36 @@ export function ElderSwitcherHeader({ elders, selected }: ElderSwitcherHeaderPro
     <ThemedView
       type="surface"
       style={[styles.header, { paddingTop: top, borderBottomColor: theme.border }]}>
-      {canSwitch ? (
+      <View style={styles.bar}>
+        {canSwitch ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Đang xem ${selected.fullName}. Đổi người thân đang xem`}
+            onPress={() => setPicking(true)}
+            style={({ pressed }) => [styles.identity, pressed && styles.pressed]}>
+            {identity}
+          </Pressable>
+        ) : (
+          <View style={styles.identity}>{identity}</View>
+        )}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Đang xem ${selected.fullName}. Đổi người thân đang xem`}
-          onPress={() => setPicking(true)}
-          style={({ pressed }) => [styles.identity, pressed && styles.pressed]}>
-          {identity}
+          accessibilityLabel={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}
+          onPress={() => router.push('/notifications')}
+          style={({ pressed }) => [styles.bell, pressed && styles.pressed]}>
+          <Icon name="notifications" color={theme.primary} />
+          {badge ? (
+            <View style={[
+                styles.badge,
+                { backgroundColor: theme.primary, borderColor: theme.surface },
+              ]}>
+              <ThemedText type="micro" themeColor="onPrimary" style={styles.badgeText}>
+                {badge}
+              </ThemedText>
+            </View>
+          ) : null}
         </Pressable>
-      ) : (
-        <View style={styles.identity}>{identity}</View>
-      )}
+      </View>
 
       <Modal
         visible={picking}
@@ -117,11 +139,40 @@ const styles = StyleSheet.create({
     paddingLeft: Spacing.three,
     paddingRight: Spacing.two,
   },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
   identity: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
     minHeight: 64,
+  },
+  bell: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // On the bell's top-right corner, inside the 48 px target.
+  badge: {
+    position: 'absolute',
+    top: Spacing.two,
+    right: Spacing.one + Spacing.half,
+    minWidth: Badge.size,
+    height: Badge.size,
+    borderRadius: Badge.size / 2,
+    borderWidth: Badge.border,
+    paddingHorizontal: Spacing.one,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  badgeText: {
+    fontFamily: Fonts.bold,
   },
   pressed: {
     opacity: 0.7,
