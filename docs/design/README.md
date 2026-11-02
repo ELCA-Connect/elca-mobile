@@ -9,13 +9,13 @@ Bộ thiết kế màn hình cho app ELCA Connect (người nhà theo dõi ngư�
 
 ## Xem nhanh
 
-Mở `prototype.html` bằng trình duyệt (double-click là được, không cần server). Trang có 21 màn hình trong khung điện thoại, bấm được tab, nút quay lại, chip, mở/đóng section. Dữ liệu là dữ liệu mẫu, nút bấm không gọi API.
+Mở `prototype.html` bằng trình duyệt (double-click là được, không cần server). Trang có 26 màn hình trong khung điện thoại, bấm được tab, nút quay lại, chip, mở/đóng section. Dữ liệu là dữ liệu mẫu, nút bấm không gọi API.
 
 ## Cấu trúc thư mục
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `artboards/*.dc.html` | 21 màn hình, mỗi file một màn. HTML + inline style, đọc như spec: mọi kích thước, màu, chữ đều nằm trong `style`. |
+| `artboards/*.dc.html` | 26 màn hình, mỗi file một màn. HTML + inline style, đọc như spec: mọi kích thước, màu, chữ đều nằm trong `style`. |
 | `artboards/canvas.json` | Vị trí và tên các màn trên canvas. |
 | `prototype.html` | Bản bấm thử dựng từ `artboards/`. Đừng sửa tay. |
 | `tools/build-prototype.mjs` | Dựng lại `prototype.html`: `node docs/design/tools/build-prototype.mjs` (Node 22+). |
@@ -23,7 +23,24 @@ Mở `prototype.html` bằng trình duyệt (double-click là được, không c
 | `api/openapi-2026-10-23.json` | Snapshot Swagger dùng khi thiết kế. So với Swagger mới để biết API đã đổi gì so với thiết kế. |
 | `api/openapi-2026-10-30.json` | Snapshot Swagger mới nhất: thêm API Trợ lý AI, ảnh đại diện người thân, `POST` / `PATCH /elder-profiles` đổi sang multipart. |
 
-Ảnh trong `Main.dc.html` trỏ tới `/_blob/...` của canvas. Bản trong repo là `assets/images/splash-icon.png` và `assets/images/google-g-light.png`.
+Ảnh trong `Main.dc.html` trỏ tới `/_blob/...` của canvas. Bản trong repo là `assets/images/splash-icon.png` và `assets/images/google-g-light.png`. Ảnh mascot trỏ tới `/_blob/...` của canvas; bản trong repo ở `assets/mascot/` (xem mục Mascot).
+
+## Mascot
+
+Mascot chính của ELCA Connect (bông sen trắng, áo choàng teal, huy hiệu logo). Ảnh gốc: `assets/mascot/mascot-sheet.webp`. Các tư thế đã tách nền, PNG 512 × 512 trong suốt (avatar 256 × 256):
+
+| File | Tư thế | Dùng ở |
+|---|---|---|
+| `mascot-wave.png` | Vẫy tay chào | `AiChatNew`: lời chào đầu cuộc trò chuyện (132 px) |
+| `mascot-avatar.png` | Mặt, mắt nhắm (cắt từ `calm`) | Avatar của Elly (Trợ lý AI) cạnh bong bóng trả lời (36 px, nền `backgroundSelected`, bo tròn) |
+| `mascot-peek.png` | Ló đầu, hai tay bám mép sóng, mắt tròn tò mò, trái tim nhỏ (580 × 400, cắt từ `welcome-reference.webp`) | `Main` (Welcome): 180 × 124 trên mép sóng |
+| `mascot-heart.png` | Ôm trái tim | Thẻ "Trợ lý AI (Elly)" ở tab Chăm sóc (72 px) |
+| `mascot-care.png` | Xách hộp y tế | Khối "Sắp ra mắt" của tab Chăm sóc (120 px) |
+| `mascot-calm.png` | Ngồi thiền, mắt nhắm | Chưa dùng; hợp với trạng thái trống hoặc chờ |
+
+- Khi code: chép file cần dùng sang `assets/images/mascot/` và hiện bằng `expo-image` hoặc `Image`, `accessibilityElementsHidden` / `alt=""` vì chỉ để trang trí; chữ bên cạnh đã nói đủ.
+- Không dùng mascot ở cảnh báo khẩn cấp (té ngã, SOS) hay báo lỗi: ở đó giữ icon và màu theo quy tắc.
+- Ảnh được tách nền tự động, viền có thể còn vài điểm nhạt khi phóng to. Nếu cần bản sắc nét hơn, xin file gốc có nền trong suốt (PNG hoặc SVG) từ người vẽ.
 
 **Cập nhật khi thiết kế đổi:** sửa trên canvas, tải các file `project/*.dc.html` của canvas về `artboards/`, rồi chạy lại script build.
 
@@ -32,6 +49,17 @@ Mở `prototype.html` bằng trình duyệt (double-click là được, không c
 ### Khung và bố cục
 - Màn rộng 390 px (cùng cỡ màn Stitch). Lề ngang `Spacing.three` (16). Khoảng giữa các khối `Spacing.three` (16) hoặc `Spacing.four` (24).
 - Tab có header trắng 64 px: avatar người thân + tên + nút đổi người thân, chuông thông báo có badge số chưa đọc. Header dính trên cùng, tab bar dính dưới cùng.
+- **Tab bar sáng có khấc** (đổi 02/11/2026, theo ảnh tham chiếu thanh tab sáng có chấm teal): thanh nổi `#F1F3F4` rộng 358 (cách mép trái phải 16, đáy 10 cộng safe area), cao 64, bo 24, đổ bóng teal nhạt `drop-shadow(0 10px 24px rgba(0,104,93,0.14))` cộng một lớp `0 1px 2px rgba(0,27,60,0.06)` để tách thanh khỏi nền. Nội dung cuộn chạy bên dưới thanh, nên cuối mỗi tab chừa khoảng trống bằng chiều cao thanh.
+  - **Khấc:** mép trên thanh lõm nhẹ ở tab đang mở, sâu 11, rộng 68, khoét thật (nhìn xuyên qua thấy nội dung phía sau). Đường khoét quanh tâm tab `cx`: `M cx-34 -2 C cx-20 -2 cx-19 11 cx 11 C cx+19 11 cx+20 -2 cx+34 -2 Z`, dùng làm mask cắt khỏi thanh. Tâm tab thứ i (0–4): `cx = 35.8 + 71.6 × i`.
+  - **Chấm:** tròn bán kính 6, teal `#14B8A0`, tâm cao hơn mép trên thanh 4 px (lơ lửng trên khấc), có quầng sáng `drop-shadow(0 3px 6px rgba(20,184,160,0.45))`.
+  - **Icon:** nét 1,8, cỡ 26, không chữ. Tab thường `#6B7378`, tab đang mở teal `#00897A` có quầng sáng `drop-shadow(0 0 6px rgba(20,184,160,0.45))`. Hai màu đều đạt tương phản ≥ 3:1 trên nền thanh (mức tối thiểu cho icon). Chấm `#14B8A0` chỉ để trang trí nên sáng hơn.
+  - **Chuyển động khi đổi tab** (0,5 s, `cubic-bezier(.3,1.25,.5,1)`, có nảy nhẹ):
+    1. Khấc trượt ngang từ tab cũ sang tab mới.
+    2. Chấm đi cùng khấc nhưng nhảy vòng cung: lên cao 16 px ở giữa đường rồi rơi vào khấc mới.
+    3. Icon tab mới nảy 0,8 → 1,12 → 1 (0,4 s, trễ 0,15 s) và đổi màu sang nhấn; icon tab cũ về xám.
+    Lần đầu mở app (không có tab cũ): chỉ chấm nhảy lên rồi rơi vào khấc. Reduce motion: đổi ngay, không trượt, không nảy.
+  - **Trợ năng:** mỗi nút có `accessibilityLabel` bằng tên tab (Trang chủ, Lịch trình, Chăm sóc, Báo cáo, Hồ sơ) và `accessibilityState={{ selected }}`; vùng chạm 71 × 64. Không có nhãn chữ nên người lớn tuổi có thể khó nhận ra tab; nếu thử nghiệm thấy nhầm, thêm nhãn 11 px dưới icon.
+  - **Code:** `src/components/app-tabs.tsx` hiện dùng tab bar native; kiểu này cần tab bar tuỳ biến: `react-native-svg` vẽ thanh với `Mask` (hoặc `Path` dựng sẵn cả khấc theo `cx`), `react-native-reanimated` cho `cx` (`withSpring`, damping khoảng 14) và vòng cung của chấm. Kiểm tra docs Expo SDK 58 về `Tabs` tuỳ biến (`expo-router/ui` hoặc `tabBar` của React Navigation) trước khi chọn.
 - Màn stack dùng header của `Stack` (nút quay lại + tiêu đề 18 bold), đúng như `src/app/_layout.tsx` đang làm. Nút phụ bên phải (ví dụ "Sửa") là `headerRight`.
 - Thiết kế chỉ vẽ light mode. App đang `userInterfaceStyle: automatic`, nên mọi màu phải lấy từ `useTheme()` để dark mode tự chạy; giá trị dark lấy theo bảng token bên dưới.
 
@@ -112,7 +140,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
-| `Care` | Chăm sóc | `(tabs)/care.tsx` | không | Có EmptyState, đổi theo artboard |
+| `Care` | Chăm sóc | `(tabs)/care.tsx` | không (thẻ Trợ lý AI đếm `GET /ai/conversations` → `totalElements`) | Có EmptyState, đổi theo artboard |
 | `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
 | `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có, thêm hàng thiết bị và hàng thành viên bấm được |
 | `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có, đổi bố cục |
@@ -130,6 +158,10 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | Không có artboard | Thuốc tạm ngừng và đã lưu trữ | `elder/[id]/medications/index.tsx` | `GET .../medications` | Có |
 | `AppointmentDetail` | Chi tiết lịch khám | `elder/[id]/appointments/[appointmentId]/index.tsx` | appointment, reminders, complete, cancel | Có (đánh dấu / hủy chờ backend sửa lỗi PATCH 500) |
 | `AppointmentForm` | Thêm / sửa lịch khám | `elder/[id]/appointments/new.tsx`, `elder/[id]/appointments/[appointmentId]/edit.tsx` | `POST/PATCH /appointments`, `PUT/DELETE .../reminders` | Có (sửa chờ backend sửa lỗi PATCH 500) |
+| `AiConversations` | Trợ lý AI: danh sách cuộc trò chuyện | **mới** `ai/index.tsx` | `GET /ai/conversations?page=&size=20` | Chưa có |
+| `AiChatNew` | Cuộc trò chuyện mới | **mới** `ai/new.tsx` | `POST /ai/chat` (không `conversationId`) | Chưa có |
+| `AiChat`, `AiChatError` | Trò chuyện (đang trả lời, gửi lỗi, đính kèm ảnh) | **mới** `ai/[conversationId].tsx` | `GET /ai/conversations/{id}`, `POST /ai/chat` | Chưa có |
+| `AiChatActions` | Đổi tên, lưu trữ (sheet) | trong `ai/[conversationId].tsx` | `PATCH /ai/conversations/{id}`, `DELETE ...?version=` | Chưa có |
 
 ### Người thân đang xem
 
@@ -160,7 +192,9 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 - Sắp tới gồm cả lịch SCHEDULED đã qua giờ (pill cam "Chưa đánh dấu đã khám"); chỉ thẻ đầu tiên chưa tới giờ hiện đủ nơi khám, ghi chú, nhắc trước.
 
 ### Chăm sóc (`Care`)
-Giữ "Sắp ra mắt": icon, tiêu đề, mô tả, 3 tiện ích sắp có. Không có form đăng ký email vì không có API.
+- Thẻ "Trợ lý AI (Elly)" ở đầu tab (thêm 02/11/2026): nút "Hỏi Elly" mở `AiChatNew`; hàng "Cuộc trò chuyện đã lưu" mở `AiConversations`, số bên phải là `totalElements`, ẩn số khi 0.
+- Bên dưới giữ "Sắp ra mắt": icon, tiêu đề, mô tả, 3 tiện ích sắp có. Không có form đăng ký email vì không có API.
+- Lý do đặt ở đây: tab bar đã đủ 5 tab, và Trợ lý AI không gắn với người thân đang chọn nên không nằm trong `ElderTab`.
 
 ### Báo cáo (`Reports`)
 - Segment 7 ngày / 30 ngày. Tuân thủ = TAKEN / (TAKEN + MISSED + SKIPPED), không tính PENDING.
@@ -214,6 +248,35 @@ Giữ như `profile.tsx` hiện tại, thêm:
 - Số điện thoại cơ sở đã lưu chưa xóa được (`""` bị 400 Pattern). Mã lỗi field của backend được dịch sang tiếng Việt dưới ô tương ứng.
 - **Chi tiết:** reminder TRIGGERED = "Đã gửi lúc…", PENDING = "Sẽ gửi lúc…". "Đánh dấu đã khám" = `PATCH .../complete`; "Hủy lịch khám" mở ô lý do (`cancellationReason`, 500) rồi `PATCH .../cancel`. Hai nút chỉ hiện khi SCHEDULED.
 
+### Trợ lý AI: Elly (`AiConversations`, `AiChatNew`, `AiChat`, `AiChatError`, `AiChatActions`)
+**Tên hiển thị của trợ lý là "Elly"** (đặt 02/11/2026), mascot làm avatar. Trên màn hình gọi trợ lý là Elly: tiêu đề danh sách "Elly", nhãn bong bóng "Elly", "Elly đang trả lời…", "Elly chưa trả lời kịp.". Chỉ thẻ ở tab Chăm sóc giữ "Trợ lý AI (Elly)" để người mới biết đây là AI.
+
+Theo `docs/ELCA_Media_AI_Chatbot_Frontend_Handoff.docx` và Swagger `openapi-2026-10-30.json`. App chỉ có người đã đăng nhập nên chỉ dùng luồng có token; luồng khách (không token, `conversationId: null`) không thiết kế.
+
+- **Danh sách:** `GET /ai/conversations` (chỉ ACTIVE). Mỗi hàng: `title` (xuống dòng, không cắt), `lastMessageAt` (giờ nếu hôm nay, "Hôm qua, HH:mm", còn lại `dd/MM/yyyy`), nhóm Hôm nay / Hôm qua / Trước đó như Thông báo. "Xem cuộc trò chuyện cũ hơn" tải `page` tiếp (`usePagedList`). Trống: `EmptyState` icon chat + "Chưa có cuộc trò chuyện nào." + nút "Hỏi Elly". Dòng cuối: cuộc trò chuyện chỉ người dùng đó xem được.
+- **Cuộc trò chuyện mới:** gợi ý câu hỏi là nút gửi luôn câu đó. Khối lưu ý (`secondarySoft`): chỉ để tham khảo, gọi 115 khi khẩn cấp; Elly không đọc hồ sơ người thân (API không nhận `elderProfileId`). Câu gửi đầu tiên không có `conversationId`; nhận `conversationId` từ response rồi `router.replace` sang `ai/[conversationId]`.
+- **Gửi câu hỏi:** `POST /ai/chat` multipart: `clientMessageId` (UUID mới cho mỗi câu, **giữ nguyên khi Thử lại**), `message` (trim, tối đa 4000; gửi được khi có chữ hoặc có ảnh), `images` (tối đa 3, JPG/PNG/WebP, tổng ≤ 20 MB, chặn trước khi gửi), `conversationId` từ câu thứ hai. Swagger ghi `conversationId`, `clientMessageId`, `message` là query param còn docx ghi là field form: hỏi backend (câu 14), thử form trước.
+- **Trạng thái tin nhắn:** USER "Đang gửi…" → "Đã gửi"; ASSISTANT đang chờ là bong bóng skeleton 3 dòng kèm "Elly • Đang trả lời…" (`role="status"`, không spinner). Trong lúc chờ, ô nhập, nút ảnh và nút gửi khoá. `duplicate: true` thì không thêm bong bóng thứ hai. Mở lại cuộc trò chuyện có tin `PROCESSING` thì giữ skeleton và tải lại sau vài giây (`AI_MESSAGE_PROCESSING_CONFLICT`).
+- **Bong bóng:** người dùng bên phải, nền `primary`, chữ trắng, góc dưới phải 4. Elly bên trái, card trắng viền `border`, avatar mascot 36 px (`mascot-avatar.png`), nhãn "Elly", góc trên trái 4. Câu trả lời là văn bản thường; nếu backend trả Markdown thì hiện đoạn, danh sách gạch đầu dòng và chữ đậm, không hiện bảng hay link lạ. Ảnh đính kèm hiện trên bong bóng (180 × 220, `readUrl` là signed URL 10 phút: lấy lại từ `GET /ai/conversations/{id}` khi tải lỗi, không lưu lâu).
+- **Lỗi:** câu gửi lỗi giữ trong danh sách, dưới bong bóng là dòng cảnh báo (`warningStrong`, `role="alert"`) và nút viền "Thử lại" (cùng `clientMessageId`, cùng nội dung). Chữ theo mã:
+
+  | Mã | Chữ hiện | Thử lại |
+  |---|---|---|
+  | `AI_PROVIDER_TIMEOUT`, lỗi mạng | Elly chưa trả lời kịp. | Có |
+  | `AI_PROVIDER_RATE_LIMITED` | Elly đang bận. Thử lại sau ít phút. | Có, không tự thử |
+  | `AI_PROVIDER_MODEL_ACCESS_DENIED`, 5xx | Elly tạm thời không hoạt động. | Có |
+  | `AI_MESSAGE_EMPTY` | (chặn trước, nút gửi khoá) | |
+  | `MESSAGE_CONTENT_TOO_LONG` | Câu hỏi tối đa 4.000 ký tự. (đếm hiện từ 3.600) | |
+  | `AI_ATTACHMENT_LIMIT_EXCEEDED` / `_SIZE_EXCEEDED` / `_TYPE_NOT_SUPPORTED` | Tối đa 3 ảnh. / Tổng dung lượng ảnh quá 20 MB. / Chỉ gửi được ảnh JPG, PNG hoặc WebP. (dưới khay ảnh) | |
+  | `AI_CLIENT_MESSAGE_ID_CONFLICT` | (không hiện: tạo UUID mới, gửi lại một lần) | |
+  | `AI_CONVERSATION_ARCHIVED` | Cuộc trò chuyện đã lưu trữ. Hãy bắt đầu cuộc trò chuyện mới. (ẩn ô nhập) | |
+  | `AI_CONVERSATION_NOT_FOUND` | quay về danh sách, bỏ id khỏi state | |
+
+- **Khay ảnh:** nút "Thêm ảnh" (44 px, `expo-image-picker`, chọn nhiều, giới hạn còn lại). Ảnh chờ gửi 64 px bo 12, nút bỏ "Bỏ ảnh n" (vùng chạm 44), đếm "n/3 ảnh". Đủ 3 ảnh thì khoá nút thêm.
+- **Đổi tên, lưu trữ (sheet từ nút ⋮):** ô "Tên cuộc trò chuyện" (bắt buộc, tối đa 200, đếm ký tự), "Lưu tên" gửi `PATCH {title, version}`. "Lưu trữ cuộc trò chuyện" (viền `error`) hỏi lại bằng `ConfirmDialog` rồi `DELETE ...?version=`, xong quay về danh sách. `AI_CONVERSATION_VERSION_CONFLICT`: tải lại cuộc trò chuyện rồi báo câu 409 chung. Không có cách xem lại cuộc đã lưu trữ (API chỉ liệt kê ACTIVE).
+- **Đăng xuất:** xoá cuộc trò chuyện đang mở và danh sách khỏi state.
+- Thiết kế chưa vẽ dark mode; màu lấy từ token như các màn khác.
+
 ### Thông báo và thiết bị (`NotificationDevices`)
 Thiết bị này lên đầu (so `deviceId`). Thiết bị khác ACTIVE có nút "Ngừng nhận" (`DELETE /push-subscriptions/{deviceId}`). INACTIVE hiện mờ, không có nút. Đăng ký thiết bị (`POST /push-subscriptions`) chạy sau khi đăng nhập và cần dev build vì dùng native module.
 
@@ -236,6 +299,19 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
 - Bấm nút: `opacity 0.85` + `scale 0.98` (như `Button`). Hàng danh sách: `opacity 0.7`.
 - Section mở/đóng: chevron xoay 180°, nội dung hiện ngay, không animate chiều cao.
 - Pulse ở Cảnh báo té ngã: phóng 1 → 1,5 và mờ dần, 1,6 s, lặp. Tắt khi reduce motion.
+- Mascot ở Welcome (`Main`), theo ảnh tham chiếu `assets/mascot/welcome-reference.webp` (02/11/2026): mascot ló đầu, hai tay bám mép sóng, mắt tròn tò mò, ba vạch sáng vàng bên cạnh.
+  - **Chiều cao:** vùng teal co giãn theo màn nhưng tối thiểu 230 px, để mascot và vạch sáng không bị cắt. Phần chữ và nút bên dưới cao khoảng 534 px, nên màn dưới khoảng 770 px sẽ phải cuộn.
+  - **Sóng:** vẽ theo ảnh tham chiếu, trong hệ toạ độ của ảnh (1254 px) rồi thu về 390 px: `viewBox="0 380 1254 700"`, khung 390 × 218 sát đáy vùng teal. Đường: `M0 812 C110 772 220 738 330 736 C450 734 560 786 690 856 C810 922 920 962 1010 958 C1120 954 1200 922 1254 900 V1080 H0 Z`, nền `#F4FAF9` (cùng màu nền màn).
+  - **Mascot:** `mascot-peek.png` 180 × 124 ở `left` 12, `bottom` 86, **vẽ sau sóng** (đè lên sóng) vì hai bàn tay nằm trên mép sóng. Mép dưới ảnh đã cắt theo đúng đường sóng.
+  - **Vạch sáng:** 3 nét vàng `#F2DC5D`, dày 10 (đơn vị ảnh), đầu tròn, ở góc trên phải đầu mascot: `M512 424 L522 458`, `M534 466 L562 446`, `M540 492 L578 486` (cùng `viewBox` với sóng).
+  - **Chuyển động** (tính từ lúc splash ẩn):
+    1. 0,3 s: mascot hiện dần và nảy lên từ thấp 28 px (vượt 6 px, lùi 2 px, về 0), 1,2 s.
+    2. 1,4 s: vạch sáng bật ra (0,5 → 1,15 → 1, 0,4 s).
+    3. Từ 2,4 s: vạch sáng nhấp nháy, chu kỳ 3 s (mờ xuống 25% rồi sáng lại, lặp).
+  - RN: `react-native-reanimated` (đã cài): `withDelay` + `withSpring` cho mascot, `withRepeat(withSequence(...))` cho vạch sáng; sóng và vạch sáng dùng `react-native-svg`.
+  - Chỉ chạy một lần mỗi lần mở Welcome (trừ vạch sáng). Reduce motion (`useReducedMotion()`): hiện sẵn ở vị trí cuối, không nhấp nháy.
+  - Ảnh trang trí, ẩn khỏi trình đọc màn hình.
+  - Muốn mascot thật sự trồi lên từ sau sóng thì cần đầu và hai tay là hai lớp ảnh riêng (đầu sau sóng, tay trước sóng). Ảnh tham chiếu là một khối nên hiện tại chỉ nảy lên tại chỗ.
 - Lỗi field: rung ngang một lần như `TextField` hiện tại.
 
 ## Trợ năng
@@ -260,6 +336,11 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
 11. (E8) Backend gửi theo FID (Installation ID messaging) hay FCM registration token? Docx nói FID, Swagger ghi "FCM token".
 12. (E8) `google-services.json` (`elca-connect-dev`) có commit vào repo không? EAS build cần file; nếu không commit thì đưa vào EAS file secret.
 13. (E8) iOS: push chỉ chạy trên Android. Build/prebuild iOS lỗi cho tới khi thêm `ios.googleServicesFile` (GoogleService-Info.plist của project Firebase).
+14. (AI) `POST /ai/chat`: Swagger khai `conversationId`, `clientMessageId`, `message` là query param, còn docx khai là field trong form-data. Backend nhận cách nào (hay cả hai)? Câu dài 4000 ký tự trong query có thể vượt giới hạn URL.
+15. (AI) Docx mục 8 ghi model `qwen/qwen3.8-27b` còn bị chặn quyền, E2E guest và đăng nhập đang "Chờ model được bật". Đã chạy được chưa?
+16. (AI) Trợ lý có biết gì về người thân không (system prompt có đưa hồ sơ vào không)? API không nhận `elderProfileId`, nên thiết kế ghi "Elly không đọc hồ sơ người thân trong app".
+17. (AI) `answer` trả văn bản thường hay Markdown? Quyết định cách hiện danh sách và chữ đậm trong bong bóng.
+18. (AI) Có API xem hoặc khôi phục cuộc trò chuyện đã lưu trữ không? Hiện chỉ liệt kê ACTIVE.
 
 ## Thứ tự làm đề xuất
 1. Token mới trong `theme.ts` và các component dùng chung ở mục trên.
@@ -268,3 +349,4 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
 4. Trang chủ và Thông báo.
 5. Chi tiết hồ sơ, Quyền thành viên, Thông báo và thiết bị.
 6. Báo cáo, sau khi backend trả lời câu 1.
+7. Trợ lý AI (thẻ ở Chăm sóc, danh sách, trò chuyện, sheet), sau khi backend trả lời câu 14 và 15.

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tùy chọn cuộc trò chuyện</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00685D}a:hover{color:#004E46}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C; overflow: hidden">
+
+  <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 4px">
+      <span style="width: 48px; height: 48px"></span>
+      <span style="flex: 1; font-weight: 700; font-size: 18px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Nhịp tim bình thường của người lớn tuổi là bao nhiêu</span>
+      <span style="width: 48px; height: 48px"></span>
+    </div>
+    <div style="align-self: flex-end; margin: 0 16px; max-width: 300px; padding: 12px 14px; border-radius: 18px 18px 4px 18px; background: #00685D; color: #FFFFFF; font-size: 16px; line-height: 24px">Nhịp tim bình thường của người lớn tuổi là bao nhiêu</div>
+    <div style="align-self: flex-start; margin: 0 16px 0 56px; width: 286px; height: 220px; border-radius: 4px 18px 18px 18px; background: #FFFFFF; border: 1px solid rgba(42,157,143,0.12)"></div>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,27,60,0.45)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 32px; background: #FFFFFF; border-radius: 24px 24px 0 0">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #C3CBC9"></span>
+    <h2 id="sheet-title" style="margin: 4px 0 0; font-weight: 700; font-size: 20px; line-height: 26px">Cuộc trò chuyện</h2>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="conv-title" style="font-weight: 500; font-size: 16px; line-height: 22px">Tên cuộc trò chuyện</label>
+      <input id="conv-title" type="text" maxlength="200" value="Nhịp tim của mẹ" style="height: 52px; box-sizing: border-box; padding: 0 14px; border: 2px solid #00685D; border-radius: 8px; background: #FFFFFF; color: #001B3C; font-size: 16px">
+      <span style="display: flex; justify-content: space-between; font-weight: 400; font-size: 13px; line-height: 18px; color: #3D4947"><span>Mặc định là câu hỏi đầu tiên.</span><span>15/200</span></span>
+    </div>
+    <button type="button" style="height: 52px; border: 0; border-radius: 12px; background: #00685D; color: #FFFFFF; font-weight: 500; font-size: 17px; cursor: pointer">Lưu tên</button>
+
+    <div style="height: 1px; background: rgba(42,157,143,0.12)"></div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border: 1px solid #BA1A1A; border-radius: 12px; background: #FFFFFF; color: #BA1A1A; font-weight: 500; font-size: 17px; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>
+        Lưu trữ cuộc trò chuyện
+      </button>
+      <span style="font-weight: 400; font-size: 13px; line-height: 18px; color: #3D4947; text-align: center">Sẽ không còn trong danh sách và không gửi thêm câu hỏi được.</span>
+    </div>
+
+    <a href="AiChat.dc.html" style="align-self: center; min-height: 44px; display: flex; align-items: center; padding: 0 16px; color: #00685D; text-decoration: none; font-weight: 500; font-size: 15px">Đóng</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

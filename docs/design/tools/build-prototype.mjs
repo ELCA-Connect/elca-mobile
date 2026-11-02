@@ -26,13 +26,23 @@ const GROUPS = [
     ['MedicationForm', 'Thêm thuốc'], ['ScheduleForm', 'Thêm lịch uống'], ['AppointmentDetail', 'Chi tiết lịch khám'],
     ['AppointmentForm', 'Thêm lịch khám'],
   ]],
+  ['Trợ lý AI', [
+    ['AiConversations', 'Cuộc trò chuyện'], ['AiChatNew', 'Cuộc trò chuyện mới'], ['AiChat', 'Đang trả lời'],
+    ['AiChatError', 'Gửi lỗi, đính kèm ảnh'], ['AiChatActions', 'Đổi tên, lưu trữ'],
+  ]],
 ];
 
 // The artboards point at images uploaded to the canvas; the prototype embeds the repo's copies instead.
-const dataUri = (file) => 'data:image/png;base64,' + fs.readFileSync(path.join(imgDir, file)).toString('base64');
+const dataUri = (file, from = imgDir) => 'data:image/png;base64,' + fs.readFileSync(path.join(from, file)).toString('base64');
+const mascotDir = path.join(root, 'docs/design/assets/mascot');
 const BLOBS = {
   '/_blob/3b4cfddf95cc1ae1954d0452e2051174': dataUri('splash-icon.png'),
   '/_blob/ddf45b729e05ab5926e44bbfd1e1f2f3': dataUri('google-g-light.png'),
+  '/_blob/8e7b4eddc8d3e6c8d2c55742d8c96e98': dataUri('mascot-wave.png', mascotDir),
+  '/_blob/6cad1da6b360e21ace317fd01ab1e073': dataUri('mascot-heart.png', mascotDir),
+  '/_blob/30602f6813d5da77866729df01d61356': dataUri('mascot-care.png', mascotDir),
+  '/_blob/7a8919f9486176b6b27054fd12729552': dataUri('mascot-avatar.png', mascotDir),
+  '/_blob/9c7bccf73eebc6e6160bbbc7e9c1d834': dataUri('mascot-peek.png', mascotDir),
 };
 
 const screens = [];
@@ -45,6 +55,7 @@ for (const [, items] of GROUPS) {
     body = body.replace(/href="([A-Za-z]+)\.dc\.html"/g, 'href="#$1"');
     // Every screen reuses ids like "phone", so scope them to keep labels pointing at the right field.
     body = body.replace(/\b(id|for|aria-labelledby|aria-describedby)="([^"]+)"/g, `$1="${id}-$2"`);
+    body = body.replace(/url\(#([^)]+)\)/g, `url(#${id}-$1)`);
     screens.push(`<section class="screen" id="s-${id}" data-screen="${id}" data-label="${label}" hidden>\n${body}\n</section>`);
   }
 }

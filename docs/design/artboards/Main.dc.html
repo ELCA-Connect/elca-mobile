@@ -13,11 +13,17 @@
 <style>
 body{margin:0}
 a{color:#00685D}a:hover{color:#004E46}
+@keyframes elca-peek{0%,15%{opacity:0;transform:translateY(28px)}55%{opacity:1;transform:translateY(-6px)}75%{transform:translateY(2px)}100%{opacity:1;transform:none}}
+@keyframes elca-spark{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
+@keyframes elca-twinkle{0%,70%,100%{opacity:1;transform:none}80%{opacity:.25;transform:scale(.85)}90%{opacity:1;transform:scale(1.12)}}
+.elca-peek{animation:elca-peek 1.2s cubic-bezier(.34,1.3,.64,1) .3s both}
+.elca-spark{transform-box:fill-box;transform-origin:0% 100%;animation:elca-spark .4s ease-out 1.4s both,elca-twinkle 3s ease-in-out 2.4s infinite}
+@media (prefers-reduced-motion: reduce){.elca-peek,.elca-spark{animation:none}}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C; overflow: hidden">
 
-  <div aria-hidden="true" style="position: relative; flex: 1 1 auto; min-height: 140px; background: #00685D; overflow: hidden">
+  <div aria-hidden="true" style="position: relative; flex: 1 1 auto; min-height: 230px; background: #00685D; overflow: hidden">
     <svg width="390" height="500" viewBox="0 0 390 500" style="position: absolute; left: 0; top: 0" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2" stroke-linejoin="round">
       <g transform="translate(23.4 40) rotate(-12 30 30) scale(2.5)"><path vector-effect="non-scaling-stroke" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"></path></g>
       <g transform="translate(167.7 40) rotate(10 20 20) scale(1.6667)"><path vector-effect="non-scaling-stroke" d="M12 20.5C5.5 15.5 3 12.3 3 8.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.8c0 3.5-2.5 6.7-9 11.7z"></path></g>
@@ -30,7 +36,16 @@ a{color:#00685D}a:hover{color:#004E46}
       <g transform="translate(132.6 253) rotate(12 20 20) scale(1.6667)"><path vector-effect="non-scaling-stroke" d="M12 20.5C5.5 15.5 3 12.3 3 8.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.8c0 3.5-2.5 6.7-9 11.7z"></path></g>
       <g transform="translate(245.7 275) rotate(20 27 27) scale(2.25)"><path vector-effect="non-scaling-stroke" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"></path></g>
     </svg>
-    <svg width="390" height="120" viewBox="0 0 390 120" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: -1px"><path d="M0 33 C72 4 144 19 202 66 C264 113 336 109 390 77 V120 H0 Z" fill="#F4FAF9"></path></svg>
+    
+    <svg width="390" height="218" viewBox="0 380 1254 700" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: -1px; overflow: visible">
+      <path d="M0 812 C110 772 220 738 330 736 C450 734 560 786 690 856 C810 922 920 962 1010 958 C1120 954 1200 922 1254 900 V1080 H0 Z" fill="#F4FAF9"></path>
+      <g class="elca-spark" fill="none" stroke="#F2DC5D" stroke-width="10" stroke-linecap="round">
+        <path d="M512 424 L522 458"></path>
+        <path d="M534 466 L562 446"></path>
+        <path d="M540 492 L578 486"></path>
+      </g>
+    </svg>
+    <img class="elca-peek" src="/_blob/9c7bccf73eebc6e6160bbbc7e9c1d834" alt="" width="180" height="124" style="position: absolute; left: 12px; bottom: 86px; width: 180px; height: 124px">
   </div>
 
   <div style="display: flex; flex-direction: column; gap: 12px; padding: 8px 24px 50px">
