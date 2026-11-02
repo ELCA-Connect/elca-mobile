@@ -7,6 +7,16 @@ Bộ thiết kế màn hình cho app ELCA Connect (người nhà theo dõi ngư�
 - **Prototype bấm thử online:** https://claude.ai/artifact/7pK68CpvAmDbJdkaJyyPHH
 - **API dùng để thiết kế:** `api/openapi-2026-10-23.json` (Swagger của `elca-backend-production`, lấy ngày 23/10/2026).
 
+## Mốc triển khai UI — 02/11/2026
+
+Đã kiểm kê đủ 26 artboard. Trạng thái code trong bảng dưới phản ánh source hiện có, chưa phải kết quả nghiệm thu visual. Theo dõi task và coverage tại [plan redesign](../superpowers/plans/2026-11-02-ui-redesign.md).
+
+- Welcome theo artboard Main và timeline mascot ngày 02/11; thay ghi chú cũ “giữ nguyên”.
+- ElderDetail, MemberEdit, progress/BMI/avatar người thân đã có code; audit trước khi sửa.
+- Notifications còn chip “Khẩn cấp” trong artboard cũ; triển khai giữ bốn filter theo spec Thông báo bên dưới, không thêm lại chip.
+- Tab bar mới chưa triển khai; token đã chuẩn bị trong Task 1. Home, Reports và Elly vẫn chưa có flow hoàn chỉnh.
+- Reports chờ contract dữ liệu đầy đủ/quy tắc thống kê; FallAlert chờ trigger và chính sách đã đọc; Elly chờ xác minh contract chat/model.
+
 ## Xem nhanh
 
 Mở `prototype.html` bằng trình duyệt (double-click là được, không cần server). Trang có 26 màn hình trong khung điện thoại, bấm được tab, nút quay lại, chip, mở/đóng section. Dữ liệu là dữ liệu mẫu, nút bấm không gọi API.
@@ -95,6 +105,18 @@ Mascot chính của ELCA Connect (bông sen trắng, áo choàng teal, huy hiệ
 
 Màu đỏ khẩn cấp không dùng cho liều lỡ hay dị ứng: những cái đó dùng `warning` (quy tắc trong CLAUDE.md).
 
+### Token cho redesign 02/11 (Task 1)
+
+| Semantic token | Light | Dark |
+|---|---|---|
+| `tabSurface` | #F1F3F4 | #183153 |
+| `tabActive` | #00897A | #6FD8C8 |
+| `tabInactive` | #6B7378 | #BCC9C6 |
+| `tabIndicator` | #14B8A0 | #6FD8C8 |
+| `mascotSpark` | #F2DC5D | #F2DC5D |
+
+Kích thước/timing lấy từ `TabBar` và `WelcomeArt` trong theme; bóng lấy từ `tabShadow`, `tabIndicatorShadow`, `tabIconShadow` với màu semantic `tabShadow`, `tabEdgeShadow`, `tabIndicatorGlow`. Token chưa được gắn vào màn cho tới Task 2–3. Không thay font/props của primitive UI đang có.
+
 ### Chữ (map sang `ThemedText`)
 
 | Kiểu trong artboard | `type` |
@@ -117,7 +139,7 @@ Màu đỏ khẩn cấp không dùng cho liều lỡ hay dị ứng: những cá
 | Nút chính / nút viền | `Button` (`primary` / `outline`) | Cao 52. "Đang lưu…" qua `loading`, không spinner. |
 | Ô nhập có nhãn, icon, helper, ô khóa | `TextField` | `readOnly` cho email; `multiline` cho ô 96 px. |
 | Chip chọn một / hàng có mô tả | `ChoiceChips` | Có `description` thì xếp dọc (role cards ở Mời, Quyền thành viên). |
-| Card section có chevron, đếm `x/y` | `Section` trong `elder-form.tsx` | Cần thêm: icon tile và badge đếm số mục đã điền. |
+| Card section có chevron, đếm `x/y` | `Section` trong `elder-form.tsx` | Đã có icon tile và badge đếm số mục đã điền. |
 | Thẻ người thân + nhóm chăm sóc | `ElderCard` | Hàng thành viên thành `Pressable` sang Quyền thành viên khi bạn là OWNER. |
 | Avatar | `Avatar` | Prop `uri`: hiện ảnh người thân (`avatarUrl`, signed URL 10 phút, luôn lấy từ response mới nhất); không có ảnh hoặc tải lỗi thì chữ cái (T-027). |
 | Trạng thái trống / lỗi / đang tải | `EmptyState`, `ErrorNotice`, `Skeleton` | Loading luôn là skeleton. |
@@ -136,19 +158,19 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 
 | Artboard | Màn | Route | API | Trạng thái code |
 |---|---|---|---|---|
-| `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Có, giữ nguyên |
+| `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Có luồng auth; cần cập nhật sóng/mascot theo thiết kế 02/11 |
 | `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
 | `Care` | Chăm sóc | `(tabs)/care.tsx` | không (thẻ Trợ lý AI đếm `GET /ai/conversations` → `totalElements`) | Có EmptyState, đổi theo artboard |
 | `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
-| `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có, thêm hàng thiết bị và hàng thành viên bấm được |
-| `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có, đổi bố cục |
-| `ElderNew` | Thêm người thân | `elder/new.tsx` | `POST /elder-profiles` | Có, thêm thanh tiến độ, icon section |
-| `ElderEdit` | Sửa hồ sơ | `elder/[id]/edit.tsx` | `GET/PATCH /elder-profiles/{id}` | Có, như trên |
+| `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có hàng thành viên và link chi tiết; thiếu hàng thiết bị và chuông |
+| `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có bố cục Họ/Tên cùng hàng; chờ đối chiếu visual |
+| `ElderNew` | Thêm người thân | `elder/new.tsx` | `POST /elder-profiles` | Có progress, icon/badge section, BMI và avatar; chờ đối chiếu visual |
+| `ElderEdit` | Sửa hồ sơ | `elder/[id]/edit.tsx` | `GET/PATCH /elder-profiles/{id}` | Có progress, icon/badge section, BMI và avatar; chờ đối chiếu visual |
 | `Invite` | Mời người cùng theo dõi | `elder/[id]/invite.tsx` | `POST .../members` | Có, thêm thẻ người thân + icon quyền |
-| `ElderDetail` | Chi tiết hồ sơ | **mới** `elder/[id]/index.tsx` | `GET /elder-profiles/{id}`, `DELETE` (lưu trữ) | Chưa có |
-| `MemberEdit` | Quyền thành viên | **mới** `elder/[id]/members/[memberId].tsx` | `PATCH`/`DELETE .../members/{memberId}` | Chưa có |
+| `ElderDetail` | Chi tiết hồ sơ | `elder/[id]/index.tsx` | `GET /elder-profiles/{id}`, `DELETE` (lưu trữ) | Có; chờ đối chiếu visual |
+| `MemberEdit` | Quyền thành viên | `elder/[id]/members/[memberId].tsx` | `PATCH`/`DELETE .../members/{memberId}` | Có; chỉ OWNER, chờ đối chiếu visual |
 | `NotificationDevices` | Thông báo và thiết bị | **mới** `notification-devices.tsx` | `GET /push-subscriptions`, `DELETE .../{deviceId}` | Chưa có |
 | `Notifications` | Thông báo | `notifications.tsx` | `GET /notifications`, `PATCH .../read-all`, `PATCH .../{id}/read`, `GET .../unread-count` | Đã làm (E8) |
 | `FallAlert` | Cảnh báo té ngã | **mới** `notifications/[id].tsx` (khi `severity=CRITICAL`) | `GET /notifications/{id}`, `PATCH .../read` | Chưa có |

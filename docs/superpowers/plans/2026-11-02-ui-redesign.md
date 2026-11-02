@@ -1,0 +1,403 @@
+# UI Redesign theo design ngày 02/11/2026 — Implementation Plan
+
+> **Cho agent thực thi:** đọc `AGENTS.md`, toàn bộ plan và các file trong “Bản đồ file” của giai đoạn được giao trước khi sửa. REQUIRED SUB-SKILL: `superpowers:executing-plans`; chỉ dùng `superpowers:subagent-driven-development` nếu người dùng chọn cách đó. Làm từng task, tick checkbox khi đã có bằng chứng. Cuối mỗi task chạy “Kiểm tra”, dừng và báo kết quả, phần chưa xác minh và commit message đề xuất. Không `git commit` / `git push`. Người dùng đã yêu cầu bắt đầu triển khai; thực hiện từng task và dừng báo cuối task theo AGENTS.md.
+
+**Goal:** đưa toàn bộ 26 artboard trong `docs/design/artboards/` vào lộ trình triển khai, cập nhật UI đang có trước và tách các tính năng mới cần backend xác nhận.
+
+**Architecture:** giữ Expo Router, các store/session/API và quy tắc nghiệp vụ hiện có; thay đổi qua token, component dùng chung rồi tới từng nhóm màn. Thanh tab chuyển từ NativeTabs sang JavaScript tabs với thanh SVG tùy biến. Home tận dụng API hiện có; Reports, cảnh báo khẩn cấp và Elly có điều kiện mở riêng, không tạo dữ liệu giả trong bản app giao người dùng.
+
+**Tech Stack:** `expo ~58.0.22`, `expo-router ~58.0.29`, React Native `0.88.1`, React `19.3.0`, TypeScript strict, React Compiler, Reanimated `4.7.1`, Worklets `0.13.0`, SVG `15.16.0`. Dùng dependency đã cài, npm và Node ≥22.18.
+
+**Spec:** `docs/design/README.md`, 26 file `docs/design/artboards/*.dc.html`, `docs/design/assets/mascot/`, Swagger `docs/design/api/openapi-2026-10-30.json`, ba tài liệu handoff `.docx` trong `docs/` và các ngoại lệ backend trong `AGENTS.md`.
+
+**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1 đã thực hiện, Task 2 chưa bắt đầu. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
+
+## Ràng buộc chung
+
+- Android trước; giữ tương thích iOS trong code nhưng push iOS chưa có cấu hình Firebase. Không thêm web build, `.web.*`, CSS/Tailwind hay UI kit web.
+- Artboard rộng 390 px là mốc so sánh, không cố định chiều rộng màn thật. Nội dung dài xuống dòng; hàng/pill không che nhau; kiểm tra thêm màn hẹp và tăng cỡ chữ hệ thống.
+- Lexend; nền light `#F4FAF9`, text `#001B3C`, primary `#00685D`. Lề thường 16, Welcome 24; radius input/button/card 8/12/16. Giá trị chỉ khai báo trong `theme.ts`, theo lớp primitive → semantic → component.
+- Thiết kế chỉ có light; dark lấy semantic token tương ứng. Không dùng nền trắng/chữ trắng cố định cho dark, kể cả bong bóng chat.
+- Loading = `Skeleton`; lỗi = `ErrorNotice` + “Thử lại”; refresh lỗi giữ dữ liệu cũ; không biến lỗi tải thành số 0 hoặc trạng thái rỗng.
+- VIEWER không thấy nút sửa/ghi nhận/xóa. Route sửa vẫn kiểm quyền. Destructive action hỏi bằng `ConfirmDialog`; 400 focus field đầu tiên, 409 dùng thông điệp và mã lỗi hiện có.
+- Icon-only có nhãn; tab có selected, chip radio/checkbox có checked; touch target ≥44 px; cảnh báo có role alert. Không chỉ dùng màu để phân biệt trạng thái.
+- Reanimated 4 và Worklets; reduce motion hiện ngay trạng thái cuối, không loop. Không RN Animated, không thêm Babel config. Ngoài worklet dùng `.get()` / `.set()`.
+- Không thay auth Keycloak, cách giữ token, multipart `data` của elder, quy tắc nhắc lịch hoặc tự suy MISSED từ đồng hồ trong công việc redesign.
+- Giữ T-051/T-052 chờ BE-10 và các thao tác PATCH lịch khám chờ sửa lỗi 500. Làm đẹp màn không đồng nghĩa các thao tác đó đã được backend sửa.
+- Chỉ thêm check Node cho logic mới/đổi; không cài Jest hay viết test kiểm lại từng dòng style. Check thuần không runtime import React Native, alias `@/` hoặc file `.ts` khác.
+- Thêm route trước nơi link tới nó; chạy Metro sinh typed routes trước `tsc`. Không sửa `.expo/types/router.d.ts` bằng tay.
+
+## Hiện trạng và khác biệt đã xác minh
+
+Mốc nguồn là commit `53865e4` (`chore: visualize UI before implement`). Working tree sạch trước khi lập plan.
+
+| Nhóm | Code hiện tại | Khoảng cách tới design |
+|---|---|---|
+| Welcome | Có luồng Keycloak và AuthHeader SVG | Chưa có mascot peek, sóng và timeline mới |
+| Thanh tab | `app-tabs.tsx` dùng NativeTabs, có chữ | Design mới là thanh nổi sáng, khấc trong suốt, chấm teal, icon nét, không chữ |
+| Thuốc, lịch uống, lịch khám | Có route, form, danh sách, detail và check | Đối chiếu và sửa phần lệch; không xây lại nghiệp vụ |
+| Hồ sơ người thân | Có progress, icon section, BMI, avatar, detail và quyền thành viên | README ghi một số màn “chưa có” nhưng code đã có; cần audit trước khi sửa |
+| Thông báo | Có grouping, filter, unread store, push/banner | Thiếu chuông ở Hồ sơ, quản lý thiết bị và route cảnh báo |
+| Home / Reports | Đang EmptyState | Là tính năng đọc dữ liệu mới, không chỉ sửa style |
+| Care | EmptyState “Sắp ra mắt” | Thiếu bố cục dịch vụ, mascot và thẻ Elly |
+| Elly | Chưa có API wrapper, logic hoặc route AI | Năm artboard mới cần triển khai cả flow, không chỉ dựng bong bóng |
+
+### Sai khác nguồn cần xử lý trước khi code phần liên quan
+
+1. Bảng route README đánh dấu `ElderDetail`, `MemberEdit` là mới; cả hai đã có. Mục `Main` ghi “giữ nguyên”, nhưng spec chuyển động ngày 02/11 và artboard đã đổi. Task 1 cập nhật bảng theo bằng chứng và ghi mốc phiên bản.
+2. `Notifications.dc.html` còn chip “Khẩn cấp”, trong khi README và code đã bỏ vì chưa có flow SOS/té ngã. **Giữ 4 filter đã có**, không khôi phục chip. Ghi khác biệt vào README khi người dùng duyệt plan này.
+3. Reports ghi ngưỡng cam dưới 80% là đề xuất cần chốt; API không có tổng hợp liều theo người thân/khoảng ngày. Không triển khai thống kê trên dữ liệu bị cắt trang.
+4. Chat: Swagger đặt `conversationId`, `clientMessageId`, `message` trong query; handoff đặt chúng trong multipart. Task 12 phải đo/xác nhận trước khi chọn body.
+5. README yêu cầu mọi CRITICAL mở màn FallAlert, trong khi type có cả FALL/SOS/SYSTEM và artboard nói riêng “Phát hiện té ngã”. Cần chốt loại nào dùng màn này và lúc đánh dấu đã đọc; không route mọi CRITICAL vào một thông điệp té ngã.
+6. Mẫu iPhone/Web trong artboard thiết bị là dữ liệu minh họa. Hiển thị platform mà backend trả về không có nghĩa thêm push iOS/web vào app.
+
+## Hướng triển khai và quyết định
+
+- **Đã chọn về phạm vi:** toàn bộ design, chia giai đoạn. Giai đoạn A hoàn thiện UI đang có; B thêm màn có thể dùng API hiện tại; C mở theo điều kiện backend/sản phẩm; D nghiệm thu tổng thể.
+- **Đề xuất kỹ thuật:** triển khai tăng dần trên component có sẵn. Viết lại toàn bộ màn sẽ phải làm lại quyền, form và xử lý lỗi đã có; sửa từng màn độc lập lại dễ lệch token và nhân bản component. Vì vậy làm nền chung trước, giữ các rule/service hiện hữu.
+- **Thanh tab:** dùng `Tabs` và `BottomTabBarProps` từ `expo-router/js-tabs`, giữ năm route `index`, `schedule`, `care`, `reports`, `profile`. Dùng `tabBar` tùy biến thay vì dựng navigator mới. `expo-router/ui` linh hoạt nhưng experimental và không cần thiết cho năm route hiện tại.
+- **API SDK 58 đã kiểm trên package cài:** `BottomTabBarProps` có `state`, `descriptors`, `emitter`, `navigateToTab(routeKey)`, `insets`; không chép mẫu cũ dùng `props.navigation.navigate`. Đọc `build/layouts/Tabs.d.ts` và `build/react-navigation/bottom-tabs/types.d.ts` khi bắt đầu Task 3.
+- **Không làm lại cái đã có:** progress/BMI/section elder, layout Họ/Tên, detail/member và intake actions chỉ sửa sau khi so ảnh có sai khác cụ thể.
+- **Component mới có phạm vi rõ:** `FloatingTabBar` chỉ vẽ/điều khiển thanh tab; `NotificationBell` tách chuông đang có để dùng ở header người thân và Hồ sơ; `useTabContentInset` quản lý khoảng cuối tab. Các component AI chỉ mở ở Task 13–15, theo đúng artboard; skeleton/error/empty dùng component chung.
+- **Home:** cho phép dùng fan-out per-medication giống Lịch trình cho dữ liệu hôm nay. Phải đọc đủ danh sách thuốc ACTIVE, giới hạn đồng thời request và báo lỗi nếu `dosesBetween` không đọc đủ; không mở rộng cách này thành báo cáo 30 ngày một cách ngầm định.
+- **Ngoài phạm vi:** Keycloak UI, dữ liệu chỉ số sinh tồn/vòng tay/SOS chưa có API, đặt dịch vụ chăm sóc thật, guest AI, streaming AI, backend fixes và thiết kế màn “Thuốc tạm ngừng và đã lưu trữ” mới (chưa có artboard). Route thuốc lưu trữ hiện có vẫn phải hoạt động và nhận token chung.
+
+## Review Focus
+
+1. Tab nổi che dòng cuối hoặc cản nút bấm: Task 3 kiểm cuộn cuối cả năm tab, gesture/3-button navigation, bàn phím và stack overlay.
+2. Kết quả người thân A trả về sau khi đã chọn B: Task 9 bỏ response cũ, không hiện/ghi nhận liều của A trên B; kiểm đổi qua lại nhanh và trở về app sau nửa đêm.
+3. Thiếu trang hoặc một API lỗi làm báo cáo sai: Task 9/11 kiểm trang vượt giới hạn, thuốc tạm ngừng/lưu trữ, một nhánh tải lỗi; không hiển thị tỷ lệ từ dữ liệu thiếu.
+4. Retry chat tạo hai cuộc trò chuyện hoặc trùng câu trả lời: Task 12/13/14 đo cả câu đầu chưa có conversationId và câu tiếp theo; cùng clientMessageId, duplicate không thêm bong bóng.
+5. Đã đọc thông báo quá sớm làm pulse/đếm sai, hoặc CRITICAL không phải té ngã: Task 10 chốt chính sách đọc và route, kiểm mở từ inbox/push/banner, đọc từ thiết bị khác, 403/404.
+
+## Các giai đoạn và phụ thuộc
+
+| Giai đoạn | Task | Điều kiện và kết quả |
+|---|---|---|
+| A — UI hiện hữu | 1–7 | Làm được sau khi duyệt plan; baseline, token, Welcome, tab, hồ sơ, thuốc, lịch khám và inbox |
+| B — Màn dùng API sẵn có | 8–9 | Thiết bị trước link từ Profile; Home dùng dữ liệu thật theo ngày |
+| C — Hoàn tất design có điều kiện | 10–15 | Cảnh báo cần chốt trigger/read; Reports cần dữ liệu đủ và quy tắc; Elly cần hợp đồng chat/model |
+| D — Nghiệm thu | 16 | Tất cả task trong phạm vi được giao có bằng chứng; phần chưa mở ghi blocked, không tick xong |
+
+Thực thi từng task theo số. Nếu một task ở C chưa đủ điều kiện, **dừng báo**, không tự chuyển sang task sau. Khi người dùng yêu cầu chạy toàn bộ plan, có thể làm tiếp nhánh độc lập sau khi báo task bị chặn; giữ checkbox của nhánh đó chưa hoàn tất.
+
+## Bản đồ file
+
+Các đường dẫn dưới đây là tương đối với root repo. “Đọc” nghĩa là nguồn tham khảo, không mặc định sửa. Mọi task đều đọc `AGENTS.md`, README design và artboard được nêu ở task.
+
+| File | Vai trò / thay đổi | Task |
+|---|---|---|
+| `docs/superpowers/plans/2026-11-02-ui-redesign.md`, `docs/design/README.md` | Tracking, khác biệt nguồn, trạng thái đúng theo code | 1, 16 |
+| `docs/design/artboards/*.dc.html`, `docs/design/artboards/canvas.json`, `docs/design/prototype.html` | Đọc nguồn của 26 màn; không sửa prototype tay | 1–16 |
+| `package.json`, `package-lock.json`, `app.json` | Đọc version/config; thêm npm check khi có logic mới; không đổi dependency cho style | 1, 9, 11, 13 |
+| `src/constants/theme.ts`, `src/hooks/use-theme.ts`, `src/components/themed-text.tsx`, `src/components/themed-view.tsx` | Token light/dark, typography; chỉ sửa phần thiếu | 1 |
+| `docs/design/assets/mascot/mascot-peek.png`, `welcome-reference.webp` | Đọc ảnh Welcome | 2 |
+| `assets/images/mascot/mascot-peek.png` | Mới, chép nguyên asset từ docs | 2 |
+| `src/components/auth-header.tsx`, `src/app/(auth)/welcome.tsx`, `src/app/_layout.tsx` | Sóng/mascot và thời điểm splash; root chỉ sửa nếu thật sự cần đồng bộ timeline | 2 |
+| `src/components/app-tabs.tsx`, `src/app/(app)/(tabs)/_layout.tsx` | JavaScript tabs; layout hiện là wrapper, giữ nếu không cần đổi | 3 |
+| `src/components/floating-tab-bar.tsx`, `src/hooks/use-tab-content-inset.ts` | Mới, thanh SVG và inset động | 3 |
+| `src/components/empty-state.tsx`, `src/components/elder-tab.tsx`, năm file `src/app/(app)/(tabs)/{index,schedule,care,reports,profile}.tsx` | Inset tab, tránh dùng BottomTabInset cố định trong stack/nested state | 3 |
+| `src/components/elder-card.tsx`, `elder-form.tsx`, `src/app/(app)/edit-profile.tsx`, `src/app/(app)/elder/new.tsx`, `elder/[id]/edit.tsx`, `elder/[id]/index.tsx`, `elder/[id]/invite.tsx`, `elder/[id]/members/[memberId].tsx` | Audit/chỉnh nhóm hồ sơ, giữ flow/permission | 4 |
+| `src/components/notification-bell.tsx`, `src/components/elder-switcher-header.tsx`, `src/app/(app)/(tabs)/profile.tsx` | Mới NotificationBell tách từ header, dùng thêm ở Profile | 4 |
+| `src/components/dose-row.tsx`, `medication-form.tsx`, `schedule-form.tsx`, `segmented-control.tsx`, `status-pill.tsx`, `list-card.tsx`, `src/app/(app)/(tabs)/schedule.tsx` | UI Thuốc/Lịch uống | 5 |
+| `src/app/(app)/elder/[id]/medications/new.tsx`, `[medicationId]/edit.tsx`, `[medicationId]/index.tsx`, `[medicationId]/schedules/new.tsx`, `[medicationId]/schedules/[scheduleId].tsx` | Đọc/chỉnh màn thuốc và lịch uống dưới thư mục medications | 5 |
+| `src/app/(app)/elder/[id]/medications/index.tsx` | Đọc; smoke route chưa có artboard | 5 |
+| `src/components/appointment-pane.tsx`, `appointment-form.tsx`, `date-block.tsx`, `src/app/(app)/elder/[id]/appointments/new.tsx`, `appointments/[appointmentId]/edit.tsx`, `appointments/[appointmentId]/index.tsx` | UI lịch khám; không đổi request rules | 6 |
+| `src/app/(app)/notifications.tsx`, `src/components/notification-banner.tsx`, `push-prompt.tsx`, `src/services/unread.ts`, `src/hooks/use-unread-count.ts` | Inbox và badge; đọc store chung | 7, 9, 10 |
+| `src/app/(app)/notification-devices.tsx`, `src/services/push.ts`, `src/app/(app)/_layout.tsx`, `src/app/(app)/(tabs)/profile.tsx` | Route mới, export deviceId hiện có, gắn row/count sau route | 8 |
+| `src/services/api.ts`, `src/services/elders.ts`, `src/hooks/use-elders.ts`, `src/hooks/use-paged-list.ts`, `src/utils/pager.ts` | Đọc contract/store/pager; API chỉ bổ sung ở các task có endpoint mới | 8–15 |
+| `src/utils/home.ts`, `scripts/check-home.mjs`, `src/app/(app)/(tabs)/index.tsx` | Mới helper thuần/check và UI Home | 9 |
+| `src/app/(app)/notifications/[id].tsx`, `src/utils/notifications.ts`, `src/services/notification-links.ts`, `scripts/check-notifications.mjs` | Route cảnh báo mới và điều hướng sau gate | 10 |
+| `src/utils/reports.ts`, `scripts/check-reports.mjs`, `src/app/(app)/(tabs)/reports.tsx` | Mới rule/check Reports sau gate dữ liệu | 11 |
+| `src/utils/ai-chat.ts`, `scripts/check-ai-chat.mjs`, `src/services/api.ts` | Mới rule/check AI và typed wrapper sau khi chốt contract | 13 |
+| `src/app/(app)/ai/index.tsx`, `ai/new.tsx`, `ai/[conversationId].tsx`, `src/components/ai-chat.tsx`, `ai-composer.tsx`, `ai-message.tsx`, `ai-conversation-actions.tsx` | Route và component AI mới, giới hạn trong epic AI | 14 |
+| `assets/images/mascot/mascot-avatar.png`, `mascot-wave.png`, `mascot-heart.png`, `mascot-care.png`, `src/app/(app)/(tabs)/care.tsx` | Chép nguyên file từ `docs/design/assets/mascot/`, UI Care hoàn chỉnh | 14–15 |
+| `src/components/icon.tsx`, `button.tsx`, `text-field.tsx`, `choice-chips.tsx`, `confirm-dialog.tsx`, `skeleton.tsx`, `error-notice.tsx`, `enter.tsx` | Đọc/reuse; chỉ bổ sung prop/icon khi task có nhu cầu cụ thể | 1–15 |
+| `src/utils/api-request.ts`, `format.ts`, `profile-form.ts`, `elder-form.ts`, `medication-form.ts`, `intakes.ts`, `appointments.ts`, `avatar.ts` | Đọc, giữ rule đã kiểm; nếu đổi logic phải mở rộng check tương ứng | 4–14 |
+| `docs/design/api/openapi-2026-10-30.json`, ba handoff `.docx`, các plan epic cũ trong `docs/superpowers/plans/` | Đọc contract, quyết định đã chốt và blocker lịch sử | 8–14 |
+
+## Kiểm tra bắt buộc K — áp dụng cuối mỗi task có code
+
+Chạy `npx expo lint`, `npx tsc --noEmit` và toàn bộ check hiện có:
+
+```powershell
+npm run check:api
+npm run check:format
+npm run check:profile-form
+npm run check:elder-form
+npm run check:medication-form
+npm run check:intakes
+npm run check:pager
+npm run check:avatar
+npm run check:appointments
+npm run check:notifications
+```
+
+Kỳ vọng mọi lệnh exit 0; chạy thêm `check:home`, `check:reports`, `check:ai-chat` khi đã được tạo. Các task chỉ audit/docs không cần chạy lại K nếu không đổi code kể từ lần K đã ghi nhận.
+
+Mỗi màn thay đổi: development build Android, light/dark gần 390 px; loading, empty, lỗi và retry, tên dài, quyền OWNER/EDITOR/VIEWER phù hợp. Dùng UI dump đọc nhãn/bounds, screenshot so artboard; ảnh bằng chứng lưu ngoài asset runtime, báo đường dẫn và độ rộng thực tế. Không có phiên đăng nhập thì nhờ người dùng tự đăng nhập, không điền mật khẩu. Fixture chỉ dùng khi backend không tạo được trạng thái, tách khỏi dữ liệu production và nói rõ chưa E2E. Không coi lint/typecheck là visual pass.
+
+## Giai đoạn A — Nền và các màn đã có
+
+### Task 1: Khóa nguồn, baseline và token còn thiếu
+
+**Files:** README design, plan này, `theme.ts`; đọc các primitive UI và `package.json`.
+
+- [x] Đếm đủ 26 artboard, lập bảng sai khác theo màn: đã khớp / cần chỉnh / mới / chờ điều kiện. Sửa trạng thái README của các route đã có; ghi rõ mốc 02/11 và ba sai khác nguồn tại mục trên, không sửa artboard để che sai khác.
+- [x] Chạy K làm baseline; ghi lỗi sẵn có riêng. Kiểm tra `adb devices`, development build và khả năng đăng nhập phục vụ QA; không chạy prebuild clean khi không có native change.
+- [x] Thêm token còn thiếu cho tab/mascot: primitive màu tab light `#F1F3F4`, active `#00897A`, inactive `#6B7378`, dot `#14B8A0`, spark `#F2DC5D`; semantic `tabSurface`, `tabActive`, `tabInactive`, `tabIndicator`, `mascotSpark` cho cả light/dark. Đề xuất dark lần lượt tái dùng `backgroundElement`, `primary`, `textSecondary`, `primary`, màu spark; kiểm tương phản icon ≥3:1 trên tabSurface.
+- [x] Khai báo component tokens `TabBar` (height 64, marginX 16, marginBottom 10, radius 24, notchWidth 68/depth 11, dotRadius 6/dotOffsetY -4, iconSize 26/strokeWidth 1.8, arcHeight 16, duration 500, iconDuration 400/iconDelay 150) và `WelcomeArt` (minHeight 230, waveHeight 218, mascot 180×124/left12/bottom86, delay300/duration1200/sparkDelay1400/twinkleDelay2400/twinkleDuration3000). Thêm bóng tab hai lớp và màu quầng vào theme, không copy hex sang component.
+- [x] Audit token/typography có sẵn; không đổi hàng loạt Button/TextField nếu đã khớp. Chỉ mở rộng Radius/typography khi artboard đang triển khai cần giá trị chưa có.
+
+**Interfaces:** `Colors` hai scheme có cùng key mới; `TabBar` và `WelcomeArt` là nguồn kích thước/timing cho Task 2–3. Không đổi public props component ở task này.
+
+**Kiểm tra:** K, so dark token và màu tab. **Commit đề xuất:** `style(theme): add tokens for the updated mobile design`
+
+### Task 2: Welcome — sóng và mascot
+
+**Files:** `auth-header.tsx`, `welcome.tsx`, asset peek; root layout chỉ đọc trừ khi cần tín hiệu splash.
+
+- [ ] Đối chiếu `Main.dc.html`, ảnh `welcome-reference.webp` và mục timeline README. Chép peek sang asset runtime, không tạo ảnh mới hay dùng URL `/_blob/`.
+- [ ] Giữ auth actions và error handling. Vùng teal co giãn min230; sóng đúng path/viewBox README, mascot vẽ sau sóng, spark ba nét; màn thấp cuộn để luôn tới Google và dòng bảo mật.
+- [ ] Chạy timeline sau khi Welcome xuất hiện sau splash: mascot delay300/nảy1200, spark bật1400 rồi loop từ2400. Không sửa session restore để chạy animation. Reduce motion: hiện đầy đủ ngay, không twinkle; ảnh trang trí ẩn khỏi accessibility.
+- [ ] So Welcome light/dark ở chiều cao 844 và dưới770; kiểm bấm auth vẫn mở browser, cancel quay lại và lỗi đọc được.
+
+**Interfaces:** giữ `AuthHeader()` và các prop Button/GoogleButton, `signIn(mode)` hiện có.
+
+**Kiểm tra:** K + visual Welcome + reduce motion. **Commit:** `style(auth): match the welcome mascot and wave design`
+
+### Task 3: Thanh tab nổi có khấc thật và khoảng cuộn an toàn
+
+**Files:** AppTabs, FloatingTabBar mới, hook inset mới, theme, EmptyState/ElderTab và năm tab.
+
+- [ ] Chuyển AppTabs sang `Tabs` từ `expo-router/js-tabs`; header tab ẩn như hiện tại. `FloatingTabBar(props: BottomTabBarProps)` đọc index từ state; phát `tabPress`/`tabLongPress` bằng emitter và gọi `navigateToTab(route.key)` nếu event không bị chặn. Giữ route URL, protected stack, back và segment `schedule?view=appointments`.
+- [ ] Vẽ thanh SVG bằng Mask, khoét nhìn xuyên nội dung; không lấy miếng màu nền phủ lên. Ở width390: bar358, tâm `35.8 + 71.6*i`; ở màn khác tâm `(i+.5)*barWidth/5`. Icon SVG nét theo path của artboard, không thay bằng icon filled; đủ 5 nhãn accessibility và selected, hit area chia đều toàn chiều cao64.
+- [ ] Khấc trượt500, chấm arc16, icon scale `.8→1.12→1` trong400 trễ150; lần đầu chỉ chấm rơi vào vị trí. Đổi tab nhanh lấy vị trí animation hiện tại, không queue nhiều lượt. Reduce motion đồng bộ ngay. Không setState từng frame.
+- [ ] Tạo `useTabContentInset(): number` = safe-area-bottom + bar64 + bottomGap10 + phần clearance phía trên26 + khoảng nội dung16. Chỉ tab tự áp dụng vào content cuối; stack screen dùng safe-area hiện tại. Bỏ `BottomTabInset` cố định khỏi EmptyState (parent tab chịu inset), cập nhật mọi tab consumer và nhánh ElderTab no-profile/loading/error; tránh đệm hai lần.
+- [ ] Đặt thanh absolute với wrapper `pointerEvents` phù hợp: chỉ thanh/nút nhận chạm, vùng ngoài không chặn nội dung. Bàn phím mở thì ẩn thanh; stack screen phủ lên không có thanh. Cuộn dòng cuối vượt khỏi thanh; test bấm qua phần khấc và đổi theme/chiều ngang mà mask vẫn đúng.
+
+**Interfaces:** `FloatingTabBar(BottomTabBarProps)`, `useTabContentInset(): number`; route names không đổi. Toàn bộ screen về sau dùng hook này nếu nằm trong tab.
+
+**Kiểm tra:** K + năm tab light/dark, back/deep link/segment, nhấn liên tiếp, reduce motion, bàn phím và bottom safe area. **Commit:** `style(nav): add the floating notched tab bar`
+
+### Task 4: Hồ sơ, biểu mẫu người thân và chuông dùng chung
+
+**Artboards:** Profile, EditProfile, ElderNew, ElderEdit, ElderDetail, Invite, MemberEdit.
+
+- [ ] Chụp từng màn hiện tại để ghi đúng phần lệch. Giữ phần đã có: progress 21/20 field, icon/badge section, BMI/tuổi, avatar88 và chọn ảnh, Họ/Tên cùng hàng, detail/role editing. Không viết lại các helper form.
+- [ ] Chỉnh spacing, card/typography, nội dung/bố cục theo 7 artboard trên. Tên dài xuống dòng, field trống ẩn đúng khối; lời mời có identity người thân, role cards có mô tả/icon. Giữ row Đổi mật khẩu đang hoạt động; artboard bỏ row này không tự coi là yêu cầu xóa tính năng.
+- [ ] Tách chuông từ ElderSwitcherHeader thành `NotificationBell()` dùng `useUnreadCount()` và `badgeText()`. Dùng thêm trong header Hồ sơ như artboard, badge0 ẩn/10 thành9+, label đọc số thật, vùng chạm48. Giữ elder switcher/store hiện tại.
+- [ ] Giữ detail/member đã có: OWNER quản lý thành viên/lưu trữ; EDITOR sửa hồ sơ; VIEWER ẩn thao tác. Không gắn row thiết bị trước Task8.
+
+**Interfaces:** NotificationBell không tạo store hoặc polling mới; form/service APIs không đổi.
+
+**Kiểm tra:** K + 7 màn/3 role, field400/409, tên dài và avatar lỗi; kiểm 0/1/10 notification. **Commit:** `style(profile): align profile screens with the revised design`
+
+### Task 5: Lịch trình Thuốc, Chi tiết thuốc và hai form
+
+**Artboards:** Schedule, MedicationDetail, MedicationForm, ScheduleForm.
+
+- [ ] Audit và sửa khác biệt card/timeline/segment/pill, header identity trên form, lịch sử uống, lịch uống và tóm tắt cuối form. Reuse DoseRow/ListCard/StatusPill/ChoiceChips, không đổi schema/request.
+- [ ] Giữ ghi nhận PENDING, ConfirmDialog ghi chú Bỏ qua, trạng thái đang gửi theo intake và xử lý code `MEDICATION_INTAKE_NOT_PENDING`. MISSED không giả thành TAKEN hoặc khẳng định người khác đã ghi.
+- [ ] Giữ create→schedule, restore/inactive/archive hiện có, các route sửa và quyền redirect. Chỉ bổ sung count “Lịch khám (n)” nếu đã đo được ý nghĩa số đếm; chưa chốt thì giữ nhãn không số theo plan lịch khám cũ và ghi sai khác.
+- [ ] Smoke route “Thuốc tạm ngừng và đã lưu trữ” với token mới; không tự tạo layout riêng vì không có artboard.
+
+**Interfaces:** API và pure helper hiện tại không đổi; nếu thấy cần đổi quy tắc nghiệp vụ thì dừng, mô tả và thêm check trước.
+
+**Kiểm tra:** K + bốn artboard/VIEWER, loading/error/history pagination, số liều dài, form focus/keyboard; BE-10 ghi chưa E2E. **Commit:** `style(medications): align dose and medication screens`
+
+### Task 6: Lịch khám — list, detail và form
+
+**Artboards:** Appointments, AppointmentDetail, AppointmentForm.
+
+- [ ] Đối chiếu DateBlock56, full card của lịch đầu chưa tới giờ, chip trạng thái, khối nơi khám/ghi chú/nhắc lịch, section form. Chỉ sửa phần lệch hình ảnh.
+- [ ] Giữ SCHEDULED đã qua giờ và pill warning; giữ mã loại khám, reminder past-offset, DELETE khi rỗng, timezone/giờ đã chốt trong plan E6. Nếu README và plan E6 còn khác cách hiển thị timezone thì ghi nhận để chốt riêng, không âm thầm thay trong redesign.
+- [ ] Kiểm OWNER/EDITOR/VIEWER, SCHEDULED/COMPLETED/CANCELLED; complete/cancel hỏi ConfirmDialog, form busy/error không mất dữ liệu.
+
+**Interfaces:** AppointmentPane/AppointmentForm và `utils/appointments.ts` giữ contract. **Kiểm tra:** K + visual ba artboard, fixtures trạng thái không tạo được; PATCH500 vẫn ghi blocker. **Commit:** `style(appointments): align appointment cards and forms`
+
+### Task 7: Inbox và trạng thái thông báo đang có
+
+**Artboard:** Notifications; đọc thêm Profile/Home để thống nhất row/badge.
+
+- [ ] So card, icon tile theo severity, nhóm ngày, dot chưa đọc, filter4 mục và header Đọc tất cả. Không thêm chip Khẩn cấp theo artboard cũ.
+- [ ] Giữ unread store, push prompt, banner, phân trang và mở appointment/intake hiện có. Tên/body dài không cắt; lỗi tải thêm không xóa trang cũ, retry tải đúng trang.
+- [ ] Kiểm quyền đọc403, lỗi API và badge cập nhật từ inbox/header. Chưa thêm route FallAlert ở task này.
+
+**Interfaces:** giữ notificationTarget/inboxSource/openNotification; Task10 mở rộng sau gate. **Kiểm tra:** K + visual inbox các filter và badge. **Commit:** `style(notifications): align the inbox with shared design tokens`
+
+## Giai đoạn B — Màn mới dùng API hiện có
+
+### Task 8: Thông báo & thiết bị, rồi gắn link ở Hồ sơ
+
+**Artboard:** NotificationDevices; API `getPushSubscriptions`, `removePushSubscription` đã có.
+
+- [ ] Export `getOrCreateDeviceId(): Promise<string>` đang có trong `services/push.ts`, dùng cùng UUID SecureStore của đăng ký push; không tạo ID thứ hai và không đổi đăng ký/sign-out.
+- [ ] Tạo `notification-devices.tsx`, khai báo Stack title “Thông báo & thiết bị”. Đọc danh sách và deviceId đồng thời; nhóm thiết bị hiện tại trước, thiết bị khác sau; dùng thông tin server, không copy iPhone/tên/version mẫu. Không có subscription của máy này thì không dựng hàng ACTIVE giả.
+- [ ] Skeleton, EmptyState, ErrorNotice+retry và dữ liệu cũ khi refresh lỗi. ACTIVE thiết bị khác có “Ngừng nhận”, hỏi ConfirmDialog rồi DELETE/reload; INACTIVE mờ và không có nút. Không xóa máy thật khác chỉ để thử.
+- [ ] Sau khi route tồn tại, thêm row trong Profile với count ACTIVE. Count lỗi thì giữ link nhưng không hiện số0; lấy lại khi trở về từ màn thiết bị.
+
+**Interfaces:** `getOrCreateDeviceId()` được tái sử dụng; API wrapper đã có, không thêm endpoint. **Kiểm tra:** Metro nếu cần sinh route, K + light/dark danh sách, active/inactive/null name, fixture revoke; E2E DELETE chỉ trên subscription kiểm thử. **Commit:** `feat(profile): add notification device management`
+
+### Task 9: Home — dữ liệu hôm nay và các liên kết thật
+
+**Artboard:** Home. Có thể làm bằng API hiện có; BE-01 vẫn là giới hạn hiệu năng cần ghi nhận.
+
+- [ ] Viết `scripts/check-home.mjs` trước, import helper mới từ `src/utils/home.ts`, thêm `check:home`. Kiểm `summarizeToday(intakes)` trả counts4 trạng thái (loại CANCELLED), next là PENDING sớm nhất, tất cả xong khi không còn PENDING, tổng0 không chia0; MISSED chỉ theo status, không suy từ giờ. Chạy thấy fail trước khi viết helper.
+- [ ] Implement helper thuần `summarizeToday(intakes: MedicationIntake[]): { total: number; taken: number; missed: number; skipped: number; pending: number; next?: MedicationIntake }`. Kiểm PENDING quá giờ vẫn PENDING, TAKEN thiếu takenAt vẫn đếm theo status, cùng giờ sắp ổn định theo intakeId.
+- [ ] Home giữ ElderTab. Đọc hết các trang thuốc ACTIVE; gọi `dosesBetween`/getIntakes cho từng thuốc với tối đa4 thuốc đồng thời, giữ giới hạn MAX_PAGES có báo lỗi. Không dùng trang100 đầu rồi coi là toàn bộ. Dữ liệu liều thiếu thì cả summary/next-dose báo lỗi và retry; nhánh appointment/notifications vẫn hoạt động.
+- [ ] Lịch khám gần nhất: GET SCHEDULED asc với cặp from/to hợp lệ cho tương lai; tái dùng cùng khoảng đã được xác nhận ở chi tiết hồ sơ, ghi rõ giới hạn10 năm hiện có. Notifications là 3 mới nhất của tài khoản (endpoint không có elder filter), không tự ghi là “của người thân” hoặc lọc3 phần tử rồi coi đầy đủ. Nếu muốn lọc riêng phải chốt backend trước.
+- [ ] Dựng đủ khối: segmented progress, next DoseRow, upcoming appointment (không có thì ẩn), recent notifications và Xem tất cả. Ghi PENDING qua wrapper có sẵn, skip ConfirmDialog, VIEWER không nút, chống double tap, refresh summary sau ghi. Dùng canEdit và unread store hiện tại.
+- [ ] Bỏ response cũ khi đổi elder/unmount; refresh khi focus, app foreground và qua ngày như Schedule. Empty hôm nay khác lỗi tải; chưa có thuốc khác đã hoàn tất liều. Không hard-code các số/tên/thời gian mẫu trong artboard.
+
+**Interfaces:** helper summary trên chỉ phục vụ Home; reuse `dosesBetween`, không tạo global cache mới. **Kiểm tra:** `check:home` đỏ→xanh, K + toàn bộ Review Focus2/3, lỗi từng nhánh, OWNER/VIEWER và detail links. **Commit:** `feat: build the home overview from current care data`
+
+## Giai đoạn C — Mở theo điều kiện, không gộp vào sửa style
+
+### Task 10: Cảnh báo té ngã — gate trước route
+
+**Artboard:** FallAlert. **Điều kiện mở:** trả lời D1–D2 bên dưới và có NotificationResponse mẫu; không cần API vitals/location để dùng các field sẵn có.
+
+- [ ] Chốt trigger có phải chỉ FALL_ALERT/CRITICAL không, CRITICAL khác đi đâu, và chính sách đánh dấu đọc. Ghi câu trả lời vào plan; nếu chưa có thì task dừng trước code, inbox/banner vẫn theo Task7.
+- [ ] Viết check trước trong `check-notifications`: payload thiếu/sai type giữ inbox, notificationId hợp lệ của loại đã chốt mở alert, APPOINTMENT/INTAKE giữ target cũ. Thêm id vào inboxSource khi cần. Chạy fail rồi mới sửa union `NotificationTarget`/resolver.
+- [ ] Tạo route `notifications/[id].tsx` trong protected stack **trước** nối target. Đọc notification mới từ GET; đọc elder emergency contact khi có id/quyền. Hiện title/body/time/name từ server, không mặc định “té ngã” cho nội dung khác; thiếu contact ẩn nút gọi, không đưa số/tên mẫu vào.
+- [ ] Nút gọi tel115 và contact theo artboard; “Đã xem, đóng cảnh báo” gọi markRead rồi refresh unread/đóng theo chính sách đã chốt. Không tự gọi điện để QA. Pulse1.6s chỉ khi chưa đọc, giảm motion tắt; lỗi GET403/404 có đường về, đánh dấu lỗi không đóng như thành công.
+- [ ] Nối inbox/push/banner qua chung resolver; tránh mark read sớm tại openFromPush/inbox nếu gate chốt đọc khi đóng. Test đọc từ thiết bị khác và không stack hai alert khi double tap.
+
+**Kiểm tra:** K + check-notifications đỏ→xanh + visual/reduce motion; payload/FCM chưa có thì ghi fixture-only. **Commit:** `feat(notifications): add the fall alert detail flow`
+
+### Task 11: Reports — dữ liệu đủ trước thống kê
+
+**Artboard:** Reports. **Điều kiện mở:** D3–D6 được chốt; BE-01 có endpoint đầy đủ hoặc backend xác nhận phương án đọc đủ lịch sử/thuốc với giới hạn chấp nhận được. Không dùng `dosesBetween` tối đa5 trang để công bố báo cáo30 ngày.
+
+- [ ] Ghi contract được chấp nhận: danh sách thuốc gồm ACTIVE/INACTIVE/ARCHIVED có lịch sử trong kỳ, khoảng ngày, paging/completeness, zone và ý nghĩa count lịch khám. Chưa có thì dừng, giữ EmptyState; không thêm endpoint suy đoán vào api.ts.
+- [ ] Viết `check-reports` trước cho `buildMedicationReport(intakes: MedicationIntake[], start: number, end: number)` trong `utils/reports.ts`: mẫu17TAKEN/2MISSED/1SKIPPED + PENDING + CANCELLED cho85%, denominator0 trả percentage undefined; khoảng `[start,end)`, không trùng intakeId, thuốc lưu trữ vẫn nằm trong lịch sử. Chạy đỏ→xanh. Màu/ngưỡng theo D3, không tự chốt80.
+- [ ] Đọc dữ liệu theo contract đã đo, quản lý response cũ khi đổi elder/kỳ; thiếu trang/nhánh báo lỗi, không vẽ tỷ lệ từ phần tải được. Chốt output chi tiết của helper (day cells, từng thuốc, liều lỡ/bỏ qua) ngay sau gate bằng schema thật trước khi code UI.
+- [ ] Dựng segment7/30, metric, counts, lưới liều, theo từng thuốc, liều lỡ/bỏ qua và appointment counts theo artboard. Lưới30 ngày vẫn đọc được bằng nhóm/scroll ngang theo lựa chọn D6; không nén30 cột vào358. Dùng View/SVG đã cài, có accessibilityLabel đọc số; không thêm chart library.
+- [ ] Count lịch khám bấm sang Schedule đúng filter đã chốt; mở detail từ item, giữ row không có permission action. Đổi filter qua URL chỉ khi cần và có check cho trạng thái hiện tại; không tự làm route mới cho Reports detail.
+
+**Kiểm tra:** check-reports đỏ→xanh, K + hai kỳ/full-data-error/0denominator/archived medication; so light/dark và chữ lớn. **Commit:** `feat: add medication adherence and appointment reports`
+
+### Task 12: Chốt hợp đồng Elly bằng backend, chưa dựng UI
+
+**Nguồn:** 5 artboard AI, README AI, Media/AI handoff và Swagger. **Kết quả:** ghi bằng chứng vào “Việc cần hỏi backend”; không cần commit nếu chỉ trao đổi.
+
+- [ ] Người dùng tự đăng nhập trên emulator; thử bằng session của app, không in token. Dùng cuộc trò chuyện/nội dung “Kiểm thử …”; không đọc/sửa cuộc trò chuyện thật của người dùng để thử.
+- [ ] Xác nhận query hay form cho3 scalar chat; đo text-only, ảnh-only, first prompt/next prompt và lỗi field. Ghi HTTP/code/schema, không đoán từ tên lỗi. Không tự thử gửi cả hai nơi để che hợp đồng chưa rõ.
+- [ ] Xác nhận model đã hoạt động; answer plain text hay Markdown; giới hạn20MB là byte nào; retry first prompt khi mất response có được chống trùng conversation không; PROCESSING/conflict trả shape gì và khoảng retry phù hợp.
+- [ ] Đo GET list/detail, PATCH title/version, DELETE/version, duplicate, expired attachment readUrl; ghi fallback lỗi/403/404. Lưu trữ các cuộc “Kiểm thử …” khi xong nếu endpoint hoạt động; ghi chưa dọn được nếu lỗi.
+- [ ] Ghi quyết định đủ rõ để Task13 có một contract; nếu backend chưa bật model hoặc scalar contract chưa chốt, giữ Task13–15 chờ và không gắn CTA giả ở Care.
+
+**Kiểm tra:** bảng bằng chứng status/code/response cho từng bước; không tuyên bố E2E nếu chỉ đọc Swagger. **Commit nếu cập nhật tài liệu:** `docs: record the verified Elly API contract`
+
+### Task 13: Logic thuần và typed API cho Elly
+
+**Files:** `utils/ai-chat.ts`, `scripts/check-ai-chat.mjs`, package scripts, `services/api.ts`. **Phụ thuộc:** Task12 xong.
+
+- [ ] Viết check: trim/empty; message4000 hợp lệ/4001 lỗi; ảnh0–3/4 lỗi, JPG/PNG/WebP và tổng bytes theo contract; text rỗng+ảnh hợp lệ được gửi; title trim required/max200; retry giữ ID+nội dung+ảnh, prompt mới có ID mới; duplicate không append; errorCode→copy đúng bảng README. Chạy fail trước implementation.
+- [ ] Định nghĩa type theo schema `AiConversationResponse`, `AiConversationDetailResponse` (`conversation`+`messages`), `AiMessageResponse`, `AiMessageAttachmentResponse`, `AiChatResponse`. Reuse Page, api/json/multipart hiện có; không giữ token trong store AI, không đặt Content-Type FormData, không gửi ảnh base64.
+- [ ] Thêm wrapper `getAiConversations({page?,size?})`, `getAiConversation(id)`, `renameAiConversation(id,{title,version})`, `archiveAiConversation(id,version)`, `sendAiChat({conversationId?,clientMessageId,message,images})`, kiểu request/response theo Task12. List size20, tối đa50 theo Swagger; không thêm elderProfileId/guest flow.
+- [ ] Implement helper validate/build/retry theo check, chốt chữ theo README. ID_CONFLICT tạo ID mới/gửi lại tối đa1 lần chỉ theo contract đã xác minh; timeout/rate limit retry cùng ID, không tự loop gửi. PROCESSING chỉ GET reload có hủy khi blur/unmount.
+
+**Interfaces:** xuất types/wrappers trên từ api.ts; pure helper không runtime import file khác. **Kiểm tra:** check-ai-chat đỏ→xanh + K + một request thật theo hợp đồng nếu backend sẵn sàng. **Commit:** `feat: add Elly chat rules and typed API requests`
+
+### Task 14: Danh sách, cuộc mới, chat và sheet Elly
+
+**Artboards:** AiConversations, AiChatNew, AiChat, AiChatError, AiChatActions. **Phụ thuộc:** Task13.
+
+- [ ] Tạo cả3 route `ai/index`, `ai/new`, `ai/[conversationId]` và Stack titles trước link. Components nội bộ epic: AiChat dùng chung new/detail, AiComposer, AiMessage, AiConversationActions; không dựng design system chat tổng quát. Chép avatar36/wave132 từ asset docs.
+- [ ] List usePagedList size20, title xuống dòng, group/time theo README, EmptyState “Hỏi Elly”, privacy copy. New hiện3 gợi ý gửi đúng câu và khối lưu ý; gửi đầu không conversationId, thành công replace sang detail. Giữ draft/failed prompt qua replace mà không gửi lại khi mount.
+- [ ] Composer có keyboard/safe-area, chọn ảnh nhiều còn slot, preview64/remove44, count3, char counter từ3600; gửi chỉ khi chữ hoặc ảnh hợp lệ. Loading khóa input/image/send, bubble USER bên phải và skeleton ASSISTANT3 dòng bên trái, không spinner. Scroll list không kéo người đang đọc tin cũ về cuối khi refresh không cần thiết.
+- [ ] Detail lấy messages theo sequenceNumber; dùng response GET sau gửi để hòa giải messageId/clientMessageId/duplicate, không nối answer hai lần. Retry lỗi giữ payload gốc; state PROCESSING reload theo Task12 khi focused, hủy timer/request state khi rời màn, không tự POST lại.
+- [ ] Hiện text/Markdown tối thiểu theo Task12, không render WebView/HTML. Ảnh180×220 theo artboard, readUrl lỗi thì lấy lại detail một lần theo lượt lỗi; không loop refetch vô hạn hoặc persist signed URL lâu.
+- [ ] Sheet rename200/version và archive ConfirmDialog, 409 tải lại + thông báo, archived ẩn composer, not-found xóa id khỏi state/quay list. Mọi state AI chỉ trong protected subtree để logout unmount sạch; nếu thật sự cần store shared thì phải có reset tại logout/đổi tài khoản và check riêng, không tự thêm persist.
+- [ ] Review5 artboard light/dark, keyboard, TalkBack, retry/idempotency, long text/name và attachment lỗi; không hard-code câu trả lời y tế mẫu vào runtime.
+
+**Interfaces:** route AI sẵn sàng cho Care; dùng wrappers Task13 và components chung hiện có cho state/dialog. **Kiểm tra:** Metro sinh typed routes, K + check-ai-chat + visual5 artboard và E2E theo contract. **Commit:** `feat: add Elly conversations and chat screens`
+
+### Task 15: Care hoàn chỉnh với entry Elly và dịch vụ sắp ra mắt
+
+**Artboard:** Care. **Phụ thuộc:** cả3 route AI đã có từ Task14; không thêm ElderTab vì AI thuộc tài khoản.
+
+- [ ] Chép mascot-heart72 và mascot-care120 sang asset runtime. Dựng thẻ “Trợ lý AI (Elly)”, nút “Hỏi Elly”→ai/new, row “Cuộc trò chuyện đã lưu”→ai/index; đọc `totalElements` size1, ẩn count0, lỗi count không vô hiệu link hoặc giả0.
+- [ ] Dựng phần “Sắp ra mắt”, tiêu đề/mô tả và3 tiện ích đúng artboard, reuse ListCard/ListRow/themed primitives. Phần giới thiệu là nội dung tĩnh, không thêm nút đặt dịch vụ/email.
+- [ ] Áp dụng inset tab của Task3, mọi chữ xuống dòng và mascot ẩn khỏi accessibility. Refresh count khi focus và sau archive; backend AI lỗi vẫn xem được nội dung Care/link tới state lỗi của màn AI.
+
+**Kiểm tra:** K + Care light/dark, count0/>0/lỗi, đủ3 link hoạt động và cuộn cuối. **Commit:** `feat: connect Care to Elly and the revised service preview`
+
+## Giai đoạn D — Nghiệm thu và cập nhật handoff
+
+### Task 16: Review đủ26 artboard, regression và bằng chứng
+
+- [ ] Duyệt theo bảng coverage bên dưới, ghi mỗi màn: width/theme/role/state/screenshot-path hoặc lý do chưa kiểm. Không coi một ảnh light của happy path là review đủ màn.
+- [ ] Smoke login/cancel/logout/session restore, chọn elder giữa tab, Profile→edit/member/invite, medication→schedule, Schedule segment/filter/back, reminder error, notification→detail, push foreground/background/cold-start nếu có payload và device. Không thay data thật; mọi dữ liệu thử “Kiểm thử …”, dọn bằng archive theo API hỗ trợ.
+- [ ] Kiểm reduce motion bằng `adb shell settings put global transition_animation_scale 0`, restart và so final state; khôi phục1. Dark mode kiểm xong khôi phục theo thiết lập trước phiên. Không gọi115 trong kiểm thử.
+- [ ] Chạy K và mọi check mới, ghi output/exit; chỉ chạy expo-doctor nếu đổi dependency/config hoặc có nghi vấn native tương thích. Backend500, BE-10, push iOS và các gate còn đóng được báo riêng, không đánh dấu pass.
+- [ ] Cập nhật README trạng thái màn theo code cuối, giữ câu hỏi chưa có đáp án; không sửa prototype/generated router types tay. Tick plan theo bằng chứng, liệt kê từng nhóm path và commit message. Để toàn bộ thay đổi chưa commit.
+
+**Commit tài liệu đề xuất:** `docs: record UI redesign coverage and verification`
+
+## Coverage của26 artboard
+
+| Artboard | Task nghiệm thu | Điều kiện |
+|---|---|---|
+| Main | 2 | Welcome + motion + scroll |
+| Profile, EditProfile, ElderNew, ElderEdit, ElderDetail, Invite, MemberEdit | 4 | 7 màn đã có, audit trước sửa |
+| Schedule, MedicationDetail, MedicationForm, ScheduleForm | 5 | 4 màn, BE-10 giữ blocker nghiệp vụ |
+| Appointments, AppointmentDetail, AppointmentForm | 6 | 3 màn, PATCH500 giữ blocker E2E |
+| Notifications | 7 | 4 filter theo README hiện hành |
+| NotificationDevices | 8 | Route mới, API sẵn có |
+| Home | 9 | Dữ liệu hôm nay đầy đủ |
+| FallAlert | 10 | Gate trigger/read/payload |
+| Reports | 11 | Gate data completeness và quy tắc thống kê |
+| AiConversations, AiChatNew, AiChat, AiChatError, AiChatActions | 14 | 5 màn, contract/model và Task13 |
+| Care | 15 | Routes AI sẵn sàng |
+
+## Kết quả Task 1 — 02/11/2026
+
+- Đã bổ sung Palette → Colors semantic → TabBar/WelcomeArt, bóng tab và quầng sáng trong theme. Giữ nguyên primitive UI và public props, không thêm dependency hay đổi API Expo/RN.
+- Đã kiểm kê 26/26 artboard và cập nhật README: detail/member, progress/BMI/avatar và Họ/Tên đã có; Welcome cần mascot mới; chip Khẩn cấp giữ ngoại lệ theo spec. Coverage bên trên là phân loại source: nhóm Task 2/4/5/6/7 cần audit visual, Task 8/9 là mới, Task 10/11/14/15 mới và có điều kiện. Chưa có màn nào được đánh dấu khớp visual nếu chưa chụp trên emulator.
+- Baseline và sau sửa: expo lint, tsc --noEmit, cả 10 check Node exit 0. Kiểm tra trực tiếp token: cùng key giữa hai scheme; tương phản icon active/inactive trên tab light = 3,88/4,34:1; dark = 7,69/7,68:1 (đều ≥3:1). git diff --check không có lỗi whitespace.
+- ADB cần chạy ngoài sandbox để khởi động daemon; chạy lại thành công nhưng danh sách thiết bị rỗng. Chưa kiểm development build, đăng nhập hay visual trên thiết bị. Task 1 mới chuẩn bị token, chưa gắn vào màn.
+- Quyết định thực thi: giữ checkout nhánh feature/redesign-UI-UX hiện tại cùng file plan chưa commit, không tạo worktree khác. Task 1 chỉ đổi token/docs, không thêm test mô phỏng từng hằng số; kiểm tương phản trực tiếp và suite hiện có. Ledger theo dõi ngay trong plan, không tạo commit hay dùng script skill yêu cầu commit.
+- Interface kế tiếp: Task 2 dùng Colors.mascotSpark và WelcomeArt; Task 3 dùng Colors.tab*, TabBar và ba helper bóng; các interface cũ giữ nguyên.
+- Dừng tại Task 1 theo AGENTS.md; chưa bắt đầu Task 2.
+
+## Việc cần hỏi backend
+
+Chưa đo backend trong lượt lập plan. Các mục sau kế thừa README/handoff/AGENTS, không phải kết quả mới.
+
+| ID | Quan sát / câu hỏi | Chặn |
+|---|---|---|
+| BE-01 | Intake list bắt buộc medicationId, không date filter; cần endpoint theo elder/from/to hoặc cam kết đọc đủ có paging để tổng hợp7/30 ngày, kể cả thuốc INACTIVE/ARCHIVED | Task11; Task9 giữ fan-out có giới hạn và lỗi rõ |
+| BE-10 | MISSED taken/skip trả409 NOT_PENDING như intake đã ghi; cần contract riêng và hỗ trợ thao tác | Nghiệm thu hành vi MISSED, không chặn chỉnh UI Task5 |
+| BE-APPT | PATCH/update/complete/cancel luôn500 tại31/10; đo lại, không coi redesign là đã sửa backend | E2E ghi lịch khám |
+| BE-PUSH | Schema payload chính thức và dữ liệu mẫu FALL/SOS/CRITICAL, notification hay data-only; FID/token vẫn cần xác nhận theo E8 | Task10 E2E/cold-start |
+| BE-AI-1 | Query scalar hay form scalar POST/chat? Giới hạn ảnh20MB tính chính xác theo bytes? | Task12–15 |
+| BE-AI-2 | Model đã bật chưa, answer plain/Markdown, PROCESSING polling và retry prompt đầu chưa biết conversationId được dedup thế nào? | Task12–15 |
+| BE-AI-3 | Attachment signedURL hết hạn, duplicate và version conflict có schema đúng Swagger không? | Task13–14 |
+
+## Quyết định sản phẩm/design còn mở
+
+Các mục này cần câu trả lời trước task tương ứng; chấp thuận “toàn bộ design” chưa phải chốt những chỗ tài liệu tự ghi là chưa chốt.
+
+- **D1 (Task10):** chỉ FALL_ALERT/CRITICAL dùng FallAlert hay mọi CRITICAL? Nếu SOS/SYSTEM cũng dùng, cần copy/artboard phù hợp trước code.
+- **D2 (Task10):** đánh dấu đọc lúc mở như inbox hiện tại, hay chỉ khi bấm “Đã xem, đóng cảnh báo” để pulse tồn tại khi đang xem? Một chính sách chung cho inbox/push/banner.
+- **D3 (Task11):** chốt ngưỡng warning dưới80% và trạng thái không có liều đã kết thúc (không hiện0% tuân thủ giả).
+- **D4 (Task11):** kỳ7/30 gồm hôm nay theo giờ thiết bị như các màn hiện tại hay zone của hồ sơ? Chốt trước boundary tests, không âm thầm đổi timezone toàn app.
+- **D5 (Task5/11):** số trên segment Lịch khám và thống kê Sắp tới tính mọi SCHEDULED hay chỉ lịch tương lai; count trong Reports theo kỳ hay toàn bộ? Giữ quy tắc E6 cũ tới khi chốt.
+- **D6 (Task11):** artboard chỉ vẽ7 cột. Đề xuất kỳ30 ngày có viewport cuộn ngang, giữ cỡ cell và label; cần duyệt vì chưa có artboard30 ngày.
+
+## Kết quả lượt lập plan — 02/11/2026
+
+- Đã đọc hướng dẫn repo, README/design artboard, API snapshot, cấu trúc route/component, các đoạn liên quan của ba handoff; đã kiểm version package và type tab đang cài.
+- Đã xác minh `npx expo lint` exit0, `npx tsc --noEmit` exit0 và cả10 check hiện có PASS trên Node `v24.18.1` trong phiên này. Các check chạy bằng đúng Node arguments mà npm scripts khai báo.
+- Đã tự rà plan: đủ26/26 artboard trong coverage,16 task liên tục,72 bước chưa tick; kiểm whitespace không có lỗi. Working tree chỉ thêm file plan này.
+- Chưa sửa code UI, chưa cài package, chưa gọi backend, chưa chạy emulator/visual QA. Không có kết quả E2E hay screenshot để tuyên bố UI khớp design.
+- Tài liệu kỹ thuật đã tra: [SDK58](https://docs.expo.dev/versions/v58.0.0/), [index corrections](https://docs.expo.dev/llms.txt), [Router UI SDK58](https://docs.expo.dev/versions/v58.0.0/sdk/router/ui/), [JavaScript tabs](https://docs.expo.dev/router/advanced/tabs/), [custom tabs](https://docs.expo.dev/router/advanced/custom-tabs/), [migration57→58](https://docs.expo.dev/router/migrate/sdk-57-to-58/). Guide tabs còn có ví dụ import cũ; entrypoint và props trong plan đã đối chiếu `expo-router58.0.29` cài tại repo.
+
+**Commit chỉ cho tài liệu plan này:**
+
+```text
+docs: plan the UI redesign against the revised design handoff
+```
