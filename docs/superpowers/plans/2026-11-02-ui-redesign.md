@@ -10,7 +10,7 @@
 
 **Spec:** `docs/design/README.md`, 26 file `docs/design/artboards/*.dc.html`, `docs/design/assets/mascot/`, Swagger `docs/design/api/openapi-2026-10-30.json`, ba tài liệu handoff `.docx` trong `docs/` và các ngoại lệ backend trong `AGENTS.md`.
 
-**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1 đã thực hiện; Task 2 đã viết code, đang chờ nghiệm thu visual. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
+**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1 và Task 2 đã thực hiện; Task 3 chưa bắt đầu. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
 
 ## Ràng buộc chung
 
@@ -160,7 +160,7 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 - [x] Đối chiếu `Main.dc.html`, ảnh `welcome-reference.webp` và mục timeline README. Chép peek sang asset runtime, không tạo ảnh mới hay dùng URL `/_blob/`.
 - [x] Giữ auth actions và error handling. Vùng teal co giãn min230; sóng đúng path/viewBox README, mascot vẽ sau sóng, spark ba nét; màn thấp cuộn để luôn tới Google và dòng bảo mật.
 - [x] Chạy timeline sau khi Welcome xuất hiện sau splash: mascot delay300/nảy1200, spark bật1400 rồi loop từ2400. Không sửa session restore để chạy animation. Reduce motion: hiện đầy đủ ngay, không twinkle; ảnh trang trí ẩn khỏi accessibility.
-- [ ] So Welcome light/dark ở chiều cao 844 và dưới770; kiểm bấm auth vẫn mở browser, cancel quay lại và lỗi đọc được.
+- [x] So Welcome light/dark ở chiều cao 844 và dưới770; kiểm bấm auth mở browser và cancel quay lại. Đã sửa Enter khi reduce motion; lỗi auth hiển thị có kiểm tra source nhưng chưa tạo được lỗi backend thật (xem kết quả 03/11).
 
 **Interfaces:** giữ `AuthHeader()` và các prop Button/GoogleButton, `signIn(mode)` hiện có.
 
@@ -411,3 +411,12 @@ docs: plan the UI redesign against the revised design handoff
 - Không thêm test kiểm lại từng dòng style hay keyframe; dùng typecheck/lint/check hiện có và nghiệm thu thiết bị. Task 3 chưa bắt đầu.
 
 - Metro đã khởi động nhưng request bundle localhost bị sandbox chặn; thử lại ngoài sandbox bị timeout, chưa xác minh bundle Android. Lượt kiểm cuối không còn tiến trình emulator, nên chưa có screenshot hay kết quả motion.
+
+## Bổ sung nghiệm thu Task 2 — 03/11/2026
+
+- Emulator-5554 đã boot, development build com.elca.connect có sẵn. Chạy Metro ngoài sandbox và adb reverse: Android bundle 2040 modules thành công trong8184ms, app mở Welcome. Không cần build lại native.
+- Đã kiểm gần390×844dp (wm1080×2337/density443) light/dark; màn thấp gần390×701dp (1080×1940) cuộn tới Google và dòng bảo mật. Asset/sóng/mascot và nền dark hiện đúng; nút Tools nổi là overlay development build, không thuộc design app. Bằng chứng: .superpowers/welcome-qa/light-final.png, dark-reduced-final.png, low-light-final.png.
+- Regression trước sửa: transition_animation_scale=0 rồi force-stop/mở lại khiến chữ/nút trong Enter biến mất, trong khi mascot hiện. Đặt lại1 rồi mở lại: nội dung trở lại. Sửa Enter dùng chung: useReducedMotion bỏ entering khi bật; tương tự khối FadeIn lỗi Welcome. Sau sửa cold-start ở0: UI dump có tiêu đề/3 nút, cuộn xem được dòng bảo mật; ảnh dark-reduced-final xác nhận final state đầy đủ. Không thêm test mirror style; tái hiện và kiểm lại bằng cùng thao tác trên thiết bị.
+- Bấm Đăng nhập mở Chrome custom tab tới elca-keycloak-production.up.railway.app; Back quay Welcome và cả3 nút hiện lại. Không nhập mật khẩu hoặc tạo tài khoản. Chưa kiểm đăng nhập thành công/backend-error vì không có bước đăng nhập người dùng; khối lỗi được review source và bỏ entering dưới reduce motion để tránh cùng lỗi.
+- Kiểm sau sửa: npx expo lint và npx tsc --noEmit exit0; 10 check Node PASS. Logcat ReactNativeJS/AndroidRuntime sau cold-start không ghi lỗi. Không đo timing animation theo từng frame; đã kiểm layout và trạng thái reduce motion trên máy.
+- Đã khôi phục emulator: kích thước1080×2400, density420, night=no, transition_animation_scale=1. Không sửa dữ liệu người dùng. Task 3 chưa bắt đầu theo quy tắc dừng cuối task.

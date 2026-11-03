@@ -158,7 +158,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 
 | Artboard | Màn | Route | API | Trạng thái code |
 |---|---|---|---|---|
-| `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Đã cập nhật sóng/mascot 02/11; chờ visual light/dark và motion |
+| `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Đã kiểm light/dark, màn thấp và reduce motion trên Android 03/11; auth success chưa E2E |
 | `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
