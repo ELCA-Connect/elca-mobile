@@ -4,12 +4,17 @@ import { ScrollView, StyleSheet, View, type TextInputInstance } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { Avatar } from '@/components/avatar';
 import { ChoiceChips } from '@/components/choice-chips';
+import { ErrorNotice } from '@/components/error-notice';
+import { Skeleton } from '@/components/skeleton';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
-import { addElderMember, getElderProfile, type ElderRole } from '@/services/api';
+import { Radius, RoleCard, Spacing, cardShadow } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { addElderMember, getElderMembers, getElderProfile, type ElderProfileDetail } from '@/services/api';
+import { ageFrom } from '@/utils/format';
 import { ApiError, errorMessage } from '@/utils/api-request';
 import {
   INVITE_ROLES,
@@ -25,6 +30,7 @@ import { leave } from '@/utils/navigation';
 export default function InviteMemberScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { bottom } = useSafeAreaInsets();
+  const theme = useTheme();
   // "Chỉ xem" first: the narrower permission is the safer default.
   const [values, setValues] = useState<InviteValues>({
     email: '',
@@ -36,12 +42,24 @@ export default function InviteMemberScreen() {
   const [sending, setSending] = useState(false);
   const email = useRef<TextInputInstance>(null);
   const relationship = useRef<TextInputInstance>(null);
-  const [role, setRole] = useState<ElderRole>();
+  const [elder, setElder] = useState<ElderProfileDetail>();
+  const [memberCount, setMemberCount] = useState<number>();
+  const [loadError, setLoadError] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
 
-  // Only the owner invites (BR-17). The form shows meanwhile: the card only links here for owners.
+  // Resolve the profile and permission before showing an actionable invitation form.
   useEffect(() => {
-    getElderProfile(id).then((elder) => setRole(elder.currentUserRole), () => {});
-  }, [id]);
+    let active = true;
+    getElderProfile(id).then(
+      (found) => { if (active) { setElder(found); setLoadError(undefined); } },
+      (caught: unknown) => { if (active) setLoadError(errorMessage(caught)); },
+    );
+    getElderMembers(id).then(
+      (members) => { if (active) setMemberCount(members.filter((member) => member.status === 'ACTIVE').length); },
+      () => {},
+    );
+    return () => { active = false; };
+  }, [id, attempt]);
 
   function change(field: 'email' | 'relationshipType', text: string) {
     setValues({ ...values, [field]: text });
@@ -84,7 +102,16 @@ export default function InviteMemberScreen() {
     }
   }
 
-  if (role && role !== 'OWNER') {
+  if (!elder) {
+    return (
+      <ThemedView style={[styles.screen, styles.content]}>
+        {loadError ? <ErrorNotice message={loadError} onRetry={() => {
+          setLoadError(undefined); setAttempt((value) => value + 1);
+        }} /> : <Skeleton width="100%" height={RoleCard.avatarSize + Spacing.five} />}
+      </ThemedView>
+    );
+  }
+  if (elder.currentUserRole !== 'OWNER') {
     return <Redirect href={{ pathname: '/elder/[id]', params: { id } }} />;
   }
 
@@ -94,6 +121,18 @@ export default function InviteMemberScreen() {
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: bottom + Spacing.four }]}>
+        <ThemedView type="surface" style={[styles.identity, {
+          borderColor: theme.border, boxShadow: cardShadow(theme.shadow),
+        }]}>
+          <Avatar name={elder.fullName} uri={elder.avatarUrl} size={RoleCard.avatarSize} />
+          <View style={styles.text}>
+            <ThemedText type="label">{elder.fullName}</ThemedText>
+            <ThemedText type="micro" themeColor="textSecondary">
+              {[ageFrom(elder.dateOfBirth) !== undefined && `${ageFrom(elder.dateOfBirth)} tuổi`,
+                memberCount !== undefined && `${memberCount} người đang theo dõi`].filter(Boolean).join(' • ')}
+            </ThemedText>
+          </View>
+        </ThemedView>
         <ThemedText type="body" themeColor="textSecondary">
           Người được mời sẽ thấy hồ sơ này trong ứng dụng của họ.
         </ThemedText>
@@ -117,6 +156,7 @@ export default function InviteMemberScreen() {
         <ChoiceChips
           label="Quyền"
           options={INVITE_ROLES}
+          icons={{ VIEWER: 'visibility', EDITOR: 'edit' }}
           value={values.memberRole}
           disabled={sending}
           onChange={(value) => setValues({ ...values, memberRole: value as InviteValues['memberRole'] })}
@@ -155,12 +195,17 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.four,
+    paddingTop: Spacing.two,
     gap: Spacing.four,
   },
   spacer: {
     flexGrow: 1,
   },
+  identity: {
+    flexDirection: 'row', alignItems: 'center', gap: Spacing.twoHalf,
+    padding: Spacing.three, borderWidth: 1, borderRadius: Radius.card,
+  },
+  text: { flex: 1 },
   centered: {
     textAlign: 'center',
   },

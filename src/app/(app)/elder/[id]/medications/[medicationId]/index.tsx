@@ -33,7 +33,7 @@ import {
 import { errorMessage } from '@/utils/api-request';
 import { dayMonth, decimal, displayName, timeOf } from '@/utils/format';
 import { intakeDetail } from '@/utils/intakes';
-import { dateRange, medicationTitle, recurrenceText, timeText } from '@/utils/medication-form';
+import { dateRange, recurrenceText, timeText } from '@/utils/medication-form';
 import { leave } from '@/utils/navigation';
 
 const INTAKE_PILLS: Record<IntakeStatus, { label: string; tone: PillTone }> = {
@@ -195,7 +195,7 @@ export default function MedicationDetailScreen() {
                 <Icon name="medication" size={30} color={theme.primary} />
               </View>
               <View style={styles.flex}>
-                <ThemedText type="subheading">{medicationTitle(medication)}</ThemedText>
+                <ThemedText type="subheading">{medication.name}</ThemedText>
                 {details ? (
                   <ThemedText type="caption" themeColor="textSecondary">
                     {details}

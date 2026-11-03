@@ -14,7 +14,7 @@ Bộ thiết kế màn hình cho app ELCA Connect (người nhà theo dõi ngư�
 - Welcome theo artboard Main và timeline mascot ngày 02/11; thay ghi chú cũ “giữ nguyên”.
 - ElderDetail, MemberEdit, progress/BMI/avatar người thân đã có code; audit trước khi sửa.
 - Notifications còn chip “Khẩn cấp” trong artboard cũ; triển khai giữ bốn filter theo spec Thông báo bên dưới, không thêm lại chip.
-- Tab bar mới chưa triển khai; token đã chuẩn bị trong Task 1. Home, Reports và Elly vẫn chưa có flow hoàn chỉnh.
+- Tab bar nổi đã dùng JavaScript tabs, SVG Mask và Reanimated theo Task 3 (03/11/2026); nội dung tab dùng useTabContentInset. Home, Reports và Elly vẫn chưa có flow hoàn chỉnh.
 - Reports chờ contract dữ liệu đầy đủ/quy tắc thống kê; FallAlert chờ trigger và chính sách đã đọc; Elly chờ xác minh contract chat/model.
 
 ## Xem nhanh

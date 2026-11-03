@@ -4,7 +4,7 @@ import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type EmptyStateProps = {
@@ -20,7 +20,7 @@ export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
   const theme = useTheme();
 
   return (
-    <ThemedView style={[styles.screen, { paddingBottom: BottomTabInset }]}>
+    <ThemedView style={styles.screen}>
       <View style={[styles.badge, { backgroundColor: theme.backgroundSelected }]}>
         <Icon name={icon} size={40} color={theme.primary} />
       </View>

@@ -131,7 +131,12 @@ export const Radius = {
 export const Badge = {
   size: 18,
   border: 2,
+  touchTarget: 48,
 } as const;
+
+export const Header = { height: 64 } as const;
+export const RoleCard = { iconSize: 40, avatarSize: 44 } as const;
+export const MedicationLayout = { avatarSize: 36 } as const;
 
 export const Spacing = {
   half: 2,
@@ -156,11 +161,20 @@ export const TabBar = {
   dotRadius: 6,
   dotOffsetY: -4,
   iconSize: 26,
+  iconGlowWidth: 4,
   strokeWidth: 1.8,
   arcHeight: 16,
   duration: 500,
   iconDuration: 400,
   iconDelay: 150,
+  iconInitialScale: 0.8,
+  iconOvershootScale: 1.12,
+  iconRiseDuration: 240,
+  iconRestDuration: 160,
+  notchLip: 2,
+  notchOuterControl: 20,
+  notchInnerControl: 19,
+  easing: [0.3, 1.25, 0.5, 1] as const,
 } as const;
 
 /** Welcome illustration and its timeline after the splash hides. */

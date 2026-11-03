@@ -10,7 +10,7 @@
 
 **Spec:** `docs/design/README.md`, 26 file `docs/design/artboards/*.dc.html`, `docs/design/assets/mascot/`, Swagger `docs/design/api/openapi-2026-10-30.json`, ba tài liệu handoff `.docx` trong `docs/` và các ngoại lệ backend trong `AGENTS.md`.
 
-**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1 và Task 2 đã thực hiện; Task 3 chưa bắt đầu. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
+**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1–7 đã có phần triển khai; Task 3–7 đang nghiệm thu cuối phase A, các giới hạn kiểm thiết bị/backend ghi ở kết quả bên dưới. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
 
 ## Ràng buộc chung
 
@@ -170,10 +170,10 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Files:** AppTabs, FloatingTabBar mới, hook inset mới, theme, EmptyState/ElderTab và năm tab.
 
-- [ ] Chuyển AppTabs sang `Tabs` từ `expo-router/js-tabs`; header tab ẩn như hiện tại. `FloatingTabBar(props: BottomTabBarProps)` đọc index từ state; phát `tabPress`/`tabLongPress` bằng emitter và gọi `navigateToTab(route.key)` nếu event không bị chặn. Giữ route URL, protected stack, back và segment `schedule?view=appointments`.
-- [ ] Vẽ thanh SVG bằng Mask, khoét nhìn xuyên nội dung; không lấy miếng màu nền phủ lên. Ở width390: bar358, tâm `35.8 + 71.6*i`; ở màn khác tâm `(i+.5)*barWidth/5`. Icon SVG nét theo path của artboard, không thay bằng icon filled; đủ 5 nhãn accessibility và selected, hit area chia đều toàn chiều cao64.
-- [ ] Khấc trượt500, chấm arc16, icon scale `.8→1.12→1` trong400 trễ150; lần đầu chỉ chấm rơi vào vị trí. Đổi tab nhanh lấy vị trí animation hiện tại, không queue nhiều lượt. Reduce motion đồng bộ ngay. Không setState từng frame.
-- [ ] Tạo `useTabContentInset(): number` = safe-area-bottom + bar64 + bottomGap10 + phần clearance phía trên26 + khoảng nội dung16. Chỉ tab tự áp dụng vào content cuối; stack screen dùng safe-area hiện tại. Bỏ `BottomTabInset` cố định khỏi EmptyState (parent tab chịu inset), cập nhật mọi tab consumer và nhánh ElderTab no-profile/loading/error; tránh đệm hai lần.
+- [x] Chuyển AppTabs sang `Tabs` từ `expo-router/js-tabs`; header tab ẩn như hiện tại. `FloatingTabBar(props: BottomTabBarProps)` đọc index từ state; phát `tabPress`/`tabLongPress` bằng emitter và gọi `navigateToTab(route.key)` nếu event không bị chặn. Giữ route URL, protected stack, back và segment `schedule?view=appointments`.
+- [x] Vẽ thanh SVG bằng Mask, khoét nhìn xuyên nội dung; không lấy miếng màu nền phủ lên. Ở width390: bar358, tâm `35.8 + 71.6*i`; ở màn khác tâm `(i+.5)*barWidth/5`. Icon SVG nét theo path của artboard, không thay bằng icon filled; đủ 5 nhãn accessibility và selected, hit area chia đều theo chiều ngang; vùng chạm cao53px nằm dưới dải khấc11px (điều chỉnh sau review để phần trong suốt xuyên chạm, vẫn ≥44px).
+- [x] Khấc trượt500, chấm arc16, icon scale `.8→1.12→1` trong400 trễ150; lần đầu chỉ chấm rơi vào vị trí. Đổi tab nhanh lấy vị trí animation hiện tại, không queue nhiều lượt. Reduce motion đồng bộ ngay. Không setState từng frame.
+- [x] Tạo `useTabContentInset(): number` = safe-area-bottom + bar64 + bottomGap10 + phần clearance phía trên26 + khoảng nội dung16. Chỉ tab tự áp dụng vào content cuối; stack screen dùng safe-area hiện tại. Bỏ `BottomTabInset` cố định khỏi EmptyState (parent tab chịu inset), cập nhật mọi tab consumer và nhánh ElderTab no-profile/loading/error; tránh đệm hai lần.
 - [ ] Đặt thanh absolute với wrapper `pointerEvents` phù hợp: chỉ thanh/nút nhận chạm, vùng ngoài không chặn nội dung. Bàn phím mở thì ẩn thanh; stack screen phủ lên không có thanh. Cuộn dòng cuối vượt khỏi thanh; test bấm qua phần khấc và đổi theme/chiều ngang mà mask vẫn đúng.
 
 **Interfaces:** `FloatingTabBar(BottomTabBarProps)`, `useTabContentInset(): number`; route names không đổi. Toàn bộ screen về sau dùng hook này nếu nằm trong tab.
@@ -185,9 +185,9 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 **Artboards:** Profile, EditProfile, ElderNew, ElderEdit, ElderDetail, Invite, MemberEdit.
 
 - [ ] Chụp từng màn hiện tại để ghi đúng phần lệch. Giữ phần đã có: progress 21/20 field, icon/badge section, BMI/tuổi, avatar88 và chọn ảnh, Họ/Tên cùng hàng, detail/role editing. Không viết lại các helper form.
-- [ ] Chỉnh spacing, card/typography, nội dung/bố cục theo 7 artboard trên. Tên dài xuống dòng, field trống ẩn đúng khối; lời mời có identity người thân, role cards có mô tả/icon. Giữ row Đổi mật khẩu đang hoạt động; artboard bỏ row này không tự coi là yêu cầu xóa tính năng.
-- [ ] Tách chuông từ ElderSwitcherHeader thành `NotificationBell()` dùng `useUnreadCount()` và `badgeText()`. Dùng thêm trong header Hồ sơ như artboard, badge0 ẩn/10 thành9+, label đọc số thật, vùng chạm48. Giữ elder switcher/store hiện tại.
-- [ ] Giữ detail/member đã có: OWNER quản lý thành viên/lưu trữ; EDITOR sửa hồ sơ; VIEWER ẩn thao tác. Không gắn row thiết bị trước Task8.
+- [x] Chỉnh spacing, card/typography, nội dung/bố cục theo 7 artboard trên. Tên dài xuống dòng, field trống ẩn đúng khối; lời mời có identity người thân, role cards có mô tả/icon. Giữ row Đổi mật khẩu đang hoạt động; artboard bỏ row này không tự coi là yêu cầu xóa tính năng.
+- [x] Tách chuông từ ElderSwitcherHeader thành `NotificationBell()` dùng `useUnreadCount()` và `badgeText()`. Dùng thêm trong header Hồ sơ như artboard, badge0 ẩn/10 thành9+, label đọc số thật, vùng chạm48. Giữ elder switcher/store hiện tại.
+- [x] Giữ detail/member đã có: OWNER quản lý thành viên/lưu trữ; EDITOR sửa hồ sơ; VIEWER ẩn thao tác. Không gắn row thiết bị trước Task8.
 
 **Interfaces:** NotificationBell không tạo store hoặc polling mới; form/service APIs không đổi.
 
@@ -197,10 +197,10 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboards:** Schedule, MedicationDetail, MedicationForm, ScheduleForm.
 
-- [ ] Audit và sửa khác biệt card/timeline/segment/pill, header identity trên form, lịch sử uống, lịch uống và tóm tắt cuối form. Reuse DoseRow/ListCard/StatusPill/ChoiceChips, không đổi schema/request.
-- [ ] Giữ ghi nhận PENDING, ConfirmDialog ghi chú Bỏ qua, trạng thái đang gửi theo intake và xử lý code `MEDICATION_INTAKE_NOT_PENDING`. MISSED không giả thành TAKEN hoặc khẳng định người khác đã ghi.
-- [ ] Giữ create→schedule, restore/inactive/archive hiện có, các route sửa và quyền redirect. Chỉ bổ sung count “Lịch khám (n)” nếu đã đo được ý nghĩa số đếm; chưa chốt thì giữ nhãn không số theo plan lịch khám cũ và ghi sai khác.
-- [ ] Smoke route “Thuốc tạm ngừng và đã lưu trữ” với token mới; không tự tạo layout riêng vì không có artboard.
+- [x] Audit và sửa khác biệt card/timeline/segment/pill, header identity trên form, lịch sử uống, lịch uống và tóm tắt cuối form. Reuse DoseRow/ListCard/StatusPill/ChoiceChips, không đổi schema/request.
+- [x] Giữ ghi nhận PENDING, ConfirmDialog ghi chú Bỏ qua, trạng thái đang gửi theo intake và xử lý code `MEDICATION_INTAKE_NOT_PENDING`. MISSED không giả thành TAKEN hoặc khẳng định người khác đã ghi.
+- [x] Giữ create→schedule, restore/inactive/archive hiện có, các route sửa và quyền redirect. Chỉ bổ sung count “Lịch khám (n)” nếu đã đo được ý nghĩa số đếm; chưa chốt thì giữ nhãn không số theo plan lịch khám cũ và ghi sai khác.
+- [x] Smoke route “Thuốc tạm ngừng và đã lưu trữ” với token mới; không tự tạo layout riêng vì không có artboard.
 
 **Interfaces:** API và pure helper hiện tại không đổi; nếu thấy cần đổi quy tắc nghiệp vụ thì dừng, mô tả và thêm check trước.
 
@@ -210,8 +210,8 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboards:** Appointments, AppointmentDetail, AppointmentForm.
 
-- [ ] Đối chiếu DateBlock56, full card của lịch đầu chưa tới giờ, chip trạng thái, khối nơi khám/ghi chú/nhắc lịch, section form. Chỉ sửa phần lệch hình ảnh.
-- [ ] Giữ SCHEDULED đã qua giờ và pill warning; giữ mã loại khám, reminder past-offset, DELETE khi rỗng, timezone/giờ đã chốt trong plan E6. Nếu README và plan E6 còn khác cách hiển thị timezone thì ghi nhận để chốt riêng, không âm thầm thay trong redesign.
+- [x] Đối chiếu DateBlock56, full card của lịch đầu chưa tới giờ, chip trạng thái, khối nơi khám/ghi chú/nhắc lịch, section form. Chỉ sửa phần lệch hình ảnh.
+- [x] Giữ SCHEDULED đã qua giờ và pill warning; giữ mã loại khám, reminder past-offset, DELETE khi rỗng, timezone/giờ đã chốt trong plan E6. Nếu README và plan E6 còn khác cách hiển thị timezone thì ghi nhận để chốt riêng, không âm thầm thay trong redesign.
 - [ ] Kiểm OWNER/EDITOR/VIEWER, SCHEDULED/COMPLETED/CANCELLED; complete/cancel hỏi ConfirmDialog, form busy/error không mất dữ liệu.
 
 **Interfaces:** AppointmentPane/AppointmentForm và `utils/appointments.ts` giữ contract. **Kiểm tra:** K + visual ba artboard, fixtures trạng thái không tạo được; PATCH500 vẫn ghi blocker. **Commit:** `style(appointments): align appointment cards and forms`
@@ -220,8 +220,8 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboard:** Notifications; đọc thêm Profile/Home để thống nhất row/badge.
 
-- [ ] So card, icon tile theo severity, nhóm ngày, dot chưa đọc, filter4 mục và header Đọc tất cả. Không thêm chip Khẩn cấp theo artboard cũ.
-- [ ] Giữ unread store, push prompt, banner, phân trang và mở appointment/intake hiện có. Tên/body dài không cắt; lỗi tải thêm không xóa trang cũ, retry tải đúng trang.
+- [x] So card, icon tile theo severity, nhóm ngày, dot chưa đọc, filter4 mục và header Đọc tất cả. Không thêm chip Khẩn cấp theo artboard cũ.
+- [x] Giữ unread store, push prompt, banner, phân trang và mở appointment/intake hiện có. Tên/body dài không cắt; lỗi tải thêm không xóa trang cũ, retry tải đúng trang.
 - [ ] Kiểm quyền đọc403, lỗi API và badge cập nhật từ inbox/header. Chưa thêm route FallAlert ở task này.
 
 **Interfaces:** giữ notificationTarget/inboxSource/openNotification; Task10 mở rộng sau gate. **Kiểm tra:** K + visual inbox các filter và badge. **Commit:** `style(notifications): align the inbox with shared design tokens`
@@ -420,3 +420,55 @@ docs: plan the UI redesign against the revised design handoff
 - Bấm Đăng nhập mở Chrome custom tab tới elca-keycloak-production.up.railway.app; Back quay Welcome và cả3 nút hiện lại. Không nhập mật khẩu hoặc tạo tài khoản. Chưa kiểm đăng nhập thành công/backend-error vì không có bước đăng nhập người dùng; khối lỗi được review source và bỏ entering dưới reduce motion để tránh cùng lỗi.
 - Kiểm sau sửa: npx expo lint và npx tsc --noEmit exit0; 10 check Node PASS. Logcat ReactNativeJS/AndroidRuntime sau cold-start không ghi lỗi. Không đo timing animation theo từng frame; đã kiểm layout và trạng thái reduce motion trên máy.
 - Đã khôi phục emulator: kích thước1080×2400, density420, night=no, transition_animation_scale=1. Không sửa dữ liệu người dùng. Task 3 chưa bắt đầu theo quy tắc dừng cuối task.
+
+## Phase A tiếp tục — 03/11/2026
+
+Người dùng yêu cầu triển khai Task 3–7 trong cùng lượt, không dừng xin xác nhận giữa task. Giữ checkout feature/redesign-UI-UX, không commit/push.
+
+### Task 3 — tiến độ
+
+- Đã dùng Tabs từ expo-router/js-tabs, emitter/navigateToTab, SVG Mask khoét khấc thật, đường icon từ artboard, animation500ms + icon400ms, giảm chuyển động, keyboard hide và inset động của từng tab. Bỏ BottomTabInset khỏi EmptyState/theme; stack không bị cộng khoảng tab.
+- Đã kiểm trên emulator light Home/dark Profile gần390px: mask/chấm, năm nút và selected hiện; đăng nhập thật đã có. Đã sửa quầng icon vuông từ boxShadow thành lớp nét SVG mờ để không có nền vuông trên icon.
+- Kiểm tra Task3: expo lint, tsc --noEmit và 10 check Node PASS. QA chi tiết keyboard/reduce motion/đổi tab nhanh được tiếp tục cùng các màn ở Task4–7; chưa tick nghiệm thu đầy đủ.
+
+### Task 4 — tiến độ
+
+- Đã tách NotificationBell, dùng lại cùng unread store ở ElderSwitcherHeader và header Profile dính trên cùng (64px + safe area). Thẻ Mời có avatar/tên/tuổi/số thành viên thật và role icon; form chờ quyền OWNER, có skeleton/error/retry trước khi hiện nội dung. Không thêm link thiết bị trước Task8.
+- Giữ form Họ/Tên, progress/BMI/avatar, elder detail, member permissions đã có. Profile/elder detail/ElderCard giữ dữ liệu cũ và hiện ErrorNotice khi refresh lỗi. Kiểm tra tĩnh đã pass sau khi sửa type narrowing icon.
+- Đã mở thật Profile, EditProfile, Invite, MemberEdit, ElderDetail, ElderEdit; không lưu hoặc thay đổi quyền/dữ liệu. Các quyền EDITOR/VIEWER và backend400/409 chưa được đo với tài khoản khác; pure check/route guard giữ hiện có.
+- Kiểm Task4: expo lint, tsc --noEmit và cả10 script logic PASS. Bằng chứng trong .superpowers/phase-a/ (profile-before-dark, edit-profile-dark, invite-light/dark, member-light, elder-detail-light, elder-edit-light). Tiếp tục QA còn thiếu trong lượt phaseA.
+
+### Task 5 — tiến độ
+
+- Lịch trình có date pill, segment icon, heading overline và khoảng khối16px theo Schedule. DoseRow giữ trạng thái/action nhưng dùng font/nhãn liều theo artboard. Form thuốc dùng identity một dòng và avatar36; form lịch uống dùng title16bold/caption12 và padding đúng mẫu. Header Chi tiết thuốc chỉ hiện name, hàm lượng vẫn ở subtitle để tránh lặp.
+- Không đổi API/schema/validation/intake recording. Segment Lịch khám giữ không số theo D5 đang mở. Đã kiểm MISSED/PENDING thật bằng xem, không ghi liều vào dữ liệu người dùng; BE-10 vẫn chưa được giải quyết.
+- Kiểm Task5: expo lint, tsc --noEmit và cả10 check Node PASS. Skeleton/timeline/list và các nút hiện trên emulator. Bổ sung ảnh và QA form bên dưới khi hoàn tất.
+
+### Task 6 — kết quả
+
+- Đã đối chiếu list/detail/form: giữ DateBlock56, warning cho SCHEDULED quá giờ, loại khám, nhắc lịch và quyền hiện có. Chỉ đổi căn hàng card, màu icon nơi khám/ghi chú, cho ghi chú xuống dòng đầy đủ và lề trên form8.
+- Kiểm Task6: expo lint, tsc --noEmit và 10 check Node PASS. Đã mở list SCHEDULED thật, detail light/dark và form sửa mà không lưu. Không tạo/sửa lịch hay xác minh PATCH500 lại trên dữ liệu người dùng; trạng thái COMPLETED/CANCELLED và role khác chưa E2E.
+- Sai khác tài liệu: README muốn hiển thị theo zoneId, trong khi E6 giữ giờ thiết bị và zoneId Asia/Ho_Chi_Minh khi tạo. Theo Task6 giữ hành vi E6, cần chốt timezone riêng trước khi đổi logic.
+
+### Task 7 — kết quả
+
+- Inbox giữ 4 filter, unread store/badge, prompt/banner, paging và mapping mở màn hiện hữu. Body không còn cắt2 dòng; icon/dot căn đầu hàng, lề trên8 theo artboard. Không thêm chip Khẩn cấp hoặc FallAlert.
+- Kiểm Task7: expo lint, tsc --noEmit exit0 và10 check Node PASS. Đã mở Tất cả/Chưa đọc/Thuốc/Lịch khám, xem nhóm ngày, read/unread và badge thật ở light/dark; không bấm thông báo hoặc Đọc tất cả. Chưa đo403/API failure/push bằng payload thật. Source/pure check xác nhận pager giữ trang cũ khi tải thêm lỗi.
+
+### Nghiệm thu cuối lượt Task 3–7
+
+- Review độc lập phát hiện Pressable64px phủ khấc trong suốt. Đã sửa wrapper box-none, chừa dải11px trên cùng và giữ tâm icon: target53px. UI dump đo [242,2096]–[440,2242] ở density443, tương đương53px. Kéo từ x341/y2075 trong khấc đã cuộn được Schedule bên dưới. Đây là điều chỉnh nhỏ so với bước64px để đáp ứng xuyên chạm.
+- Đã kiểm đổi liên tiếp cả5 tab, back từ stack, deep link elca://schedule?view=appointments mở đúng segment. Cold-start với transition_animation_scale=0 hiện đủ Home/Schedule, icon/chấm ở final state; sau đó trả1. Không đo timing theo từng frame.
+- Cuộn cuối Schedule hiển thị toàn bộ row thuốc lưu trữ phía trên thanh; mở route đó đọc được thuốc INACTIVE/ARCHIVED. Profile cuộn cuối được tới Thêm người thân/Đăng xuất; Home/Care/Reports placeholder dùng inset động và có ScrollView. Stack forms không có tab; focus EditProfile xác nhận IME mInputShown=true, không sửa text. Chưa có input trong tab để kích hoạt trực tiếp nhánh keyboard hide của bar.
+- Bằng chứng gần390×844dp trong .superpowers/phase-a/: care-light/dark, reports-light/dark, home-light, profile-light/profile-before-dark, schedule-dark/schedule-bottom-dark/tabs-reduced-dark; edit-profile-light/dark, invite-light/dark, elder-edit-light/dark, elder-new-light/dark, member-light, elder-detail-light; medication-form-light/dark, medication-detail-light, schedule-form-light; appointment-detail-light/dark, appointment-form-light/dark, appointments-dark; inbox-light/inbox-medication-dark/inbox-appointments-dark. Một số ảnh có Tools overlay của development build.
+- Chưa đủ ma trận visual2theme cho mọi màn/state: còn MemberEdit/ElderDetail/MedicationDetail/ScheduleForm dark, Appointments/Schedule light; chưa thử font lớn/màn hẹp/3-button navigation, TalkBack, avatar lỗi, 3role và backend400/409/403. Không tick các bước QA chưa đủ bằng chứng; implementation đã có nhưng chưa tuyên bố phaseA nghiệm thu toàn bộ. Các trạng thái logic có pure checks/source review, không thay thế E2E.
+- Lượt kiểm cuối sau sửa hit region: npx expo lint exit0, npx tsc --noEmit exit0, cả10 check logic PASS; git diff --check exit0 (chỉ cảnh báo LF→CRLF). Không thêm dependency, không sửa schema/API/service, không lưu/ghi liều/đổi quyền/đánh dấu đọc trong QA.
+- Giữ các blocker BE-10 và BE-APPT; sai khác timezone ghi ở Task6. PhaseB/Task8 chưa bắt đầu.
+
+- Đã trả wm size/density về1080×2400/420, night=no, transition_animation_scale=1. Khi đổi density lúc dev client đang chạy, log xuất hiện rootTag11 và lỗi multiple navigation containers. Source không tạo thêm NavigationContainer. Force-stop/cold-start tạo rootTag1; mở Home→Schedule→Profile không lặp lỗi, log ReactNativeJS/AndroidRuntime không có error trong lần kiểm mới. Chưa kết luận nguyên nhân native/dev-client; ghi giới hạn QA thay vì sửa navigator bằng phỏng đoán. Metro tiếp tục chạy để người dùng xem UI.
+
+**Commit đề xuất cho lượt phase A này:** toàn bộ thay đổi hiện tại trong src/, docs/design/README.md và file plan này (không gồm ảnh/helper .superpowers đang ignore).
+
+```text
+style: align phase A screens with the revised design
+```

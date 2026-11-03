@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NotificationBell } from '@/components/notification-bell';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ElderCard } from '@/components/elder-card';
@@ -14,7 +15,8 @@ import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { accountUrl } from '@/constants/keycloak';
-import { BottomTabInset, Radius, Spacing } from '@/constants/theme';
+import { Header, Radius, Spacing } from '@/constants/theme';
+import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { getElderProfiles, getMe, type AppUser, type ElderProfile } from '@/services/api';
 import { signOutWithPush } from '@/services/push';
@@ -26,6 +28,7 @@ import { displayName } from '@/utils/format';
 // inviting a member) are left out instead of being shown as controls that do nothing.
 export default function ProfileScreen() {
   const theme = useTheme();
+  const bottom = useTabContentInset();
   const { top } = useSafeAreaInsets();
   const focused = useIsFocused();
   const [data, setData] = useState<{ user: AppUser; elders: ElderProfile[] }>();
@@ -54,17 +57,21 @@ export default function ProfileScreen() {
 
   return (
     <ThemedView style={styles.screen}>
+      <ThemedView type="surface" style={[styles.header, { paddingTop: top, borderBottomColor: theme.border }]}>
+        <View style={styles.headerBar}>
+          <ThemedText type="subheading" accessibilityRole="header" style={styles.rowText}>Hồ sơ cá nhân</ThemedText>
+          <NotificationBell />
+        </View>
+      </ThemedView>
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingTop: top + Spacing.three, paddingBottom: BottomTabInset + Spacing.four },
+          { paddingTop: Spacing.four, paddingBottom: bottom },
         ]}>
-        <ThemedText type="subheading" accessibilityRole="header">
-          Hồ sơ cá nhân
-        </ThemedText>
+
 
         {/* A failed refresh keeps showing what was loaded before. */}
-        {!data && error ? <ErrorNotice message={error} onRetry={retry} /> : null}
+        {error ? <ErrorNotice message={error} onRetry={retry} /> : null}
         {!data && !error ? <Loading /> : null}
         {data ? (
           <>
@@ -177,6 +184,8 @@ function Loading() {
 }
 
 const styles = StyleSheet.create({
+  header: { paddingLeft: Spacing.three, paddingRight: Spacing.two, borderBottomWidth: 1 },
+  headerBar: { minHeight: Header.height, flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   screen: {
     flex: 1,
   },

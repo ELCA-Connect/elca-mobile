@@ -1,21 +1,19 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NotificationBell } from '@/components/notification-bell';
 import { Avatar } from '@/components/avatar';
 import { ROLE_LABEL } from '@/components/elder-card';
 import { Icon } from '@/components/icon';
 import { ListCard, ListRow } from '@/components/list-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Badge, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useUnreadCount } from '@/hooks/use-unread-count';
 import type { ElderProfile } from '@/services/api';
 import { selectElder } from '@/services/elders';
 import { ageFrom } from '@/utils/format';
-import { badgeText } from '@/utils/notifications';
 
 const details = (elder: ElderProfile) => {
   const age = ageFrom(elder.dateOfBirth);
@@ -35,8 +33,6 @@ export function ElderSwitcherHeader({ elders, selected }: ElderSwitcherHeaderPro
   const { top, bottom } = useSafeAreaInsets();
   const [picking, setPicking] = useState(false);
   const canSwitch = elders.length > 1;
-  const unread = useUnreadCount();
-  const badge = badgeText(unread);
 
   const identity = (
     <>
@@ -71,23 +67,7 @@ export function ElderSwitcherHeader({ elders, selected }: ElderSwitcherHeaderPro
         ) : (
           <View style={styles.identity}>{identity}</View>
         )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}
-          onPress={() => router.push('/notifications')}
-          style={({ pressed }) => [styles.bell, pressed && styles.pressed]}>
-          <Icon name="notifications" color={theme.primary} />
-          {badge ? (
-            <View style={[
-                styles.badge,
-                { backgroundColor: theme.primary, borderColor: theme.surface },
-              ]}>
-              <ThemedText type="micro" themeColor="onPrimary" style={styles.badgeText}>
-                {badge}
-              </ThemedText>
-            </View>
-          ) : null}
-        </Pressable>
+        <NotificationBell />
       </View>
 
       <Modal
@@ -150,29 +130,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.twoHalf,
     minHeight: 64,
-  },
-  bell: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // On the bell's top-right corner, inside the 48 px target.
-  badge: {
-    position: 'absolute',
-    top: Spacing.two,
-    right: Spacing.one + Spacing.half,
-    minWidth: Badge.size,
-    height: Badge.size,
-    borderRadius: Badge.size / 2,
-    borderWidth: Badge.border,
-    paddingHorizontal: Spacing.one,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  badgeText: {
-    fontFamily: Fonts.bold,
   },
   pressed: {
     opacity: 0.7,

@@ -9,7 +9,7 @@ import { Icon } from '@/components/icon';
 import { TextField, type TextFieldProps } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { MedicationSchedule, Weekday } from '@/services/api';
 import { ApiError, errorMessage } from '@/utils/api-request';
@@ -140,8 +140,8 @@ export function ScheduleForm({ title, subtitle, saved, onSubmit, onArchive }: Sc
             <Icon name="medication" color={theme.primary} />
           </View>
           <View style={styles.half}>
-            <ThemedText type="cardTitle">{title}</ThemedText>
-            <ThemedText type="caption" themeColor="textSecondary">
+            <ThemedText type="label" style={styles.title}>{title}</ThemedText>
+            <ThemedText type="micro" themeColor="textSecondary">
               {subtitle}
             </ThemedText>
           </View>
@@ -300,12 +300,14 @@ function WeekdayPicker({
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, padding: Spacing.three, gap: Spacing.four },
+  content: { flexGrow: 1, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.four },
+  title: { fontFamily: Fonts.bold },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
     padding: Spacing.three,
+    paddingVertical: Spacing.twoHalf,
     borderWidth: 1,
     borderRadius: Radius.button,
   },

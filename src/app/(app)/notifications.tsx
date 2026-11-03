@@ -171,7 +171,7 @@ export default function NotificationsScreen() {
                         {item.title}
                       </ThemedText>
                       {item.body ? (
-                        <ThemedText type="caption" themeColor="textSecondary" numberOfLines={2}>
+                        <ThemedText type="caption" themeColor="textSecondary">
                           {item.body}
                         </ThemedText>
                       ) : null}
@@ -219,12 +219,17 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { flexGrow: 1, padding: Spacing.three, gap: Spacing.three },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
+    gap: Spacing.three,
+  },
   group: { gap: Spacing.two },
   card: { borderWidth: 1, borderRadius: Radius.card, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: Spacing.twoHalf,
     minHeight: 72,
     paddingHorizontal: Spacing.three,
@@ -235,6 +240,12 @@ const styles = StyleSheet.create({
   tile: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0, gap: Spacing.half },
   unread: { fontFamily: Fonts.bold },
-  dot: { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
+  dot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    flexShrink: 0,
+    marginTop: Spacing.one + Spacing.half,
+  },
   headerButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

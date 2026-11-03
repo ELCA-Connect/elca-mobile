@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Fonts, Radius, Spacing, cardShadow } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -7,7 +8,7 @@ import { useTheme } from '@/hooks/use-theme';
 type SegmentedControlProps<T extends string> = {
   /** What the screen reader calls the group, e.g. "Loại lịch". */
   label: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; icon?: IconName }[];
   value: T;
   onChange: (value: T) => void;
 };
@@ -40,6 +41,7 @@ export function SegmentedControl<T extends string>({
               selected && { backgroundColor: theme.surface, boxShadow: cardShadow(theme.shadow) },
               pressed && styles.pressed,
             ]}>
+            {option.icon ? <Icon name={option.icon} color={selected ? theme.primary : theme.textSecondary} /> : null}
             <ThemedText
               type="caption"
               themeColor={selected ? 'primary' : 'textSecondary'}
@@ -62,6 +64,8 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
+    flexDirection: 'row',
+    gap: Spacing.one,
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',

@@ -59,7 +59,7 @@ export function DoseRow({ intake, detail, onTaken, onSkip, busy = false }: DoseR
           <ThemedText type="label" style={styles.name}>
             {intake.medicationName}
           </ThemedText>
-          <ThemedText type="caption" themeColor="textSecondary">
+          <ThemedText type="micro" themeColor="textSecondary">
             {[dose, detail].filter(Boolean).join(' • ')}
           </ThemedText>
         </View>
@@ -114,6 +114,7 @@ const styles = StyleSheet.create({
   },
   time: {
     width: 48,
+    fontFamily: Fonts.bold,
     textAlign: 'center',
   },
   rule: {

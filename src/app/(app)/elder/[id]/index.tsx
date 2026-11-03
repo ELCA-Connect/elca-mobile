@@ -140,7 +140,7 @@ export default function ElderDetailScreen() {
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: bottom + Spacing.four }]}>
-        {!data && error ? <ErrorNotice message={error} onRetry={retry} /> : null}
+        {error ? <ErrorNotice message={error} onRetry={retry} /> : null}
         {!data && !error ? <Loading /> : null}
         {data && elder ? (
           <>
