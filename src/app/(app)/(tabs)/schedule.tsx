@@ -13,9 +13,11 @@ import { Icon } from '@/components/icon';
 import { ListCard, ListRow } from '@/components/list-card';
 import { SegmentedControl } from '@/components/segmented-control';
 import { Skeleton } from '@/components/skeleton';
+import { StatusPill } from '@/components/status-pill';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
 import {
   canEdit,
@@ -37,6 +39,7 @@ import { medicationLine, medicationTitle } from '@/utils/medication-form';
 type Pane = 'medications' | 'appointments';
 
 export default function ScheduleScreen() {
+  const bottom = useTabContentInset();
   const focused = useIsFocused();
   // In the URL, so a shortcut elsewhere (Chi tiết hồ sơ) can open the pane it means.
   const { view: asked } = useLocalSearchParams<{ view?: string }>();
@@ -72,18 +75,16 @@ export default function ScheduleScreen() {
       {(elder) => (
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={styles.content}>
-          <View>
+          contentContainerStyle={[styles.content, { paddingBottom: bottom }]}>
+          <View style={styles.heading}>
             <ThemedText type="heading">Lịch trình</ThemedText>
-            <ThemedText
-              type="caption"
-              themeColor="textSecondary">{`${weekdayLong(new Date(day.start))}, ${dayMonth(new Date(day.start))}`}</ThemedText>
+            <StatusPill label={`${weekdayLong(new Date(day.start))}, ${dayMonth(new Date(day.start))}`} />
           </View>
           <SegmentedControl<Pane>
             label="Loại lịch"
             options={[
-              { value: 'medications', label: 'Thuốc' },
-              { value: 'appointments', label: 'Lịch khám' },
+              { value: 'medications', label: 'Thuốc', icon: 'medication' },
+              { value: 'appointments', label: 'Lịch khám', icon: 'calendar-month' },
             ]}
             value={view}
             onChange={(next) => router.setParams({ view: next })}
@@ -261,7 +262,7 @@ function Medications({
       {rows && rows.length > 0 ? (
         <>
           {notice ? <MissedCard {...notice} /> : null}
-          <ThemedText type="cardTitle" accessibilityRole="header">
+          <ThemedText type="overline" themeColor="textSecondary" accessibilityRole="header">
             Hôm nay
           </ThemedText>
           {actionError ? (
@@ -297,7 +298,7 @@ function Medications({
             </ThemedText>
           ) : null}
           <ThemedText
-            type="cardTitle"
+            type="overline" themeColor="textSecondary"
             accessibilityRole="header">{`Thuốc đang dùng (${rows.length})`}</ThemedText>
           <ListCard>
             {rows.map(({ medication, line }, index) => (
@@ -381,13 +382,14 @@ function MissedCard({ title, message }: { title: string; message: string }) {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, padding: Spacing.three, gap: Spacing.four },
+  content: { flexGrow: 1, padding: Spacing.three, gap: Spacing.three },
+  heading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   list: { gap: Spacing.three },
   missed: {
     flexDirection: 'row',
     gap: Spacing.twoHalf,
     padding: Spacing.three,
-    borderRadius: Radius.card,
+    borderRadius: Radius.button,
     borderWidth: 1,
   },
   flex: { flex: 1 },

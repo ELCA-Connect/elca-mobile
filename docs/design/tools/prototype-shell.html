@@ -73,6 +73,19 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font); }
 .screen :focus-visible { outline: 3px solid rgba(0,104,93,0.55); outline-offset: 2px; }
 .screen button { cursor: pointer; }
 @keyframes elca-pulse { 0% { transform: scale(1); opacity: .45 } 100% { transform: scale(1.5); opacity: 0 } }
+/* Welcome: the mascot peeks over the wave, then its sparks twinkle. Keep in sync with Main.dc.html. */
+@keyframes elca-peek { 0%, 15% { opacity: 0; transform: translateY(28px) } 55% { opacity: 1; transform: translateY(-6px) } 75% { transform: translateY(2px) } 100% { opacity: 1; transform: none } }
+@keyframes elca-spark { 0% { opacity: 0; transform: scale(.5) } 70% { opacity: 1; transform: scale(1.15) } 100% { opacity: 1; transform: none } }
+@keyframes elca-twinkle { 0%, 70%, 100% { opacity: 1; transform: none } 80% { opacity: .25; transform: scale(.85) } 90% { opacity: 1; transform: scale(1.12) } }
+.elca-peek { animation: elca-peek 1.2s cubic-bezier(.34,1.3,.64,1) .3s both; }
+/* Tab bar: notch and dot slide from the previous tab (--from is set by show()); the new icon pops. Keep in sync with the tab artboards. */
+@keyframes elca-notch-in { from { transform: translateX(var(--from, 0px)) } to { transform: none } }
+@keyframes elca-dot-in { 0% { transform: translate(var(--from, 0px), 0) } 50% { transform: translate(calc(var(--from, 0px) * .5), -16px) } 100% { transform: none } }
+@keyframes elca-tab-pop { 0% { transform: scale(.8) } 60% { transform: scale(1.12) } 100% { transform: none } }
+.elca-notch { animation: elca-notch-in .5s cubic-bezier(.3,1.25,.5,1) both; }
+.elca-dot { animation: elca-dot-in .5s cubic-bezier(.3,1.25,.5,1) both; }
+.elca-tab-on { animation: elca-tab-pop .4s ease-out .15s both; }
+.elca-spark { transform-box: fill-box; transform-origin: 0% 100%; animation: elca-spark .4s ease-out 1.4s both, elca-twinkle 3s ease-in-out 2.4s infinite; }
 @media (prefers-reduced-motion: reduce) { .screen * { animation: none !important; } }
 
 @media (max-width: 760px) {
@@ -143,6 +156,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font); }
   function show(id, remember = true) {
     if (!screens.has(id)) id = 'Main';
     if (id === current) return;
+    // Tab bar: the notch and dot slide from the previous tab to the new one (71.6 px per tab).
+    const fromBar = current && screens.get(current).querySelector('[data-tab-index]');
+    const toBar = screens.get(id).querySelector('[data-tab-index]');
+    if (toBar) {
+      const steps = fromBar ? fromBar.dataset.tabIndex - toBar.dataset.tabIndex : 0;
+      toBar.style.setProperty('--from', (steps * 71.6) + 'px');
+    }
     if (current) {
       screens.get(current).hidden = true;
       if (remember) history.push(current);

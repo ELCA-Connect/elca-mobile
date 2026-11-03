@@ -332,7 +332,7 @@ function Card({
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, padding: Spacing.three, gap: Spacing.three },
+  content: { flexGrow: 1, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.three },
   card: { borderRadius: Radius.card, borderWidth: 1, overflow: 'hidden' },
   cardHeader: {
     flexDirection: 'row',

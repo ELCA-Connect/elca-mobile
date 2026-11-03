@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthHeader } from '@/components/auth-header';
@@ -22,6 +22,7 @@ import { errorMessage } from '@/utils/api-request';
 // (docs/ELCA_Connect_Frontend_API_Integration_Guide.docx, section 2.1).
 export default function WelcomeScreen() {
   const theme = useTheme();
+  const reduced = useReducedMotion();
   const dark = useColorScheme() === 'dark';
   const { top, bottom } = useSafeAreaInsets();
   // The action in flight, so its own button can say what is happening.
@@ -89,7 +90,7 @@ export default function WelcomeScreen() {
 
           <Enter index={3} style={styles.actions}>
             {error ? (
-              <Animated.View entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
+              <Animated.View entering={reduced ? undefined : FadeIn.duration(150).reduceMotion(ReduceMotion.System)}>
                 <ThemedText
                   type="caption"
                   themeColor="error"

@@ -9,6 +9,7 @@ import { ErrorNotice } from '@/components/error-notice';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useElders } from '@/hooks/use-elders';
 import type { ElderProfile } from '@/services/api';
 import { loadElders } from '@/services/elders';
@@ -24,6 +25,7 @@ type ElderTabProps = {
  */
 export function ElderTab({ children }: ElderTabProps) {
   const { top } = useSafeAreaInsets();
+  const bottom = useTabContentInset();
   const focused = useIsFocused();
   const { elders, selected, error } = useElders();
 
@@ -34,7 +36,7 @@ export function ElderTab({ children }: ElderTabProps) {
 
   if (!elders) {
     return (
-      <ThemedView style={[styles.screen, { paddingTop: top }]}>
+      <ThemedView style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>
         {error ? (
           <View style={styles.padded}>
             <ErrorNotice message={error} onRetry={loadElders} />
@@ -54,7 +56,7 @@ export function ElderTab({ children }: ElderTabProps) {
 
   if (!selected) {
     return (
-      <ThemedView style={[styles.screen, { paddingTop: top }]}>
+      <ThemedView style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]}>
         <EmptyState
           icon="group"
           title="Chưa có hồ sơ người thân"

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cuộc trò chuyện mới</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00685D}a:hover{color:#004E46}
+button,textarea{font-family:inherit}
+textarea::placeholder{color:#6C757D}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C">
+
+  <header style="display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 8px 0 4px; flex: none">
+    <a href="AiConversations.dc.html" aria-label="Quay lại" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #001B3C">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+    </a>
+    <h1 style="flex: 1; margin: 0; font-weight: 700; font-size: 18px; line-height: 24px">Cuộc trò chuyện mới</h1>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 16px 16px 16px; overflow: hidden">
+    <section style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 8px 8px 0">
+      <img src="/_blob/8e7b4eddc8d3e6c8d2c55742d8c96e98" alt="" width="132" height="132" style="width: 132px; height: 132px; display: block">
+      <h2 style="margin: 0; font-weight: 700; font-size: 22px; line-height: 28px">Bạn muốn hỏi Elly điều gì?</h2>
+      <p style="margin: 0; max-width: 300px; font-weight: 400; font-size: 16px; line-height: 26px; color: #3D4947">Đặt câu hỏi về sức khỏe, thuốc hay cách chăm sóc. Có thể gửi kèm ảnh.</p>
+    </section>
+
+    <section aria-labelledby="suggest-title" style="display: flex; flex-direction: column; gap: 8px">
+      <h3 id="suggest-title" style="margin: 0; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0.5px; text-transform: uppercase; color: #3D4947">Gợi ý câu hỏi</h3>
+      <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border: 1px solid rgba(42,157,143,0.12); border-radius: 12px; background: #FFFFFF; color: #001B3C; text-align: left; font-weight: 400; font-size: 15px; line-height: 21px; cursor: pointer">
+        <span style="flex: 1">Nhịp tim bình thường của người lớn tuổi là bao nhiêu?</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+      <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border: 1px solid rgba(42,157,143,0.12); border-radius: 12px; background: #FFFFFF; color: #001B3C; text-align: left; font-weight: 400; font-size: 15px; line-height: 21px; cursor: pointer">
+        <span style="flex: 1">Làm sao giúp người lớn tuổi ngủ ngon hơn?</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+      <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border: 1px solid rgba(42,157,143,0.12); border-radius: 12px; background: #FFFFFF; color: #001B3C; text-align: left; font-weight: 400; font-size: 15px; line-height: 21px; cursor: pointer">
+        <span style="flex: 1">Quên một liều thuốc huyết áp thì nên làm gì?</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00685D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </section>
+
+    <aside style="display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #E6EFF5; color: #1E4A63">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B6485" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+      <span style="display: flex; flex-direction: column; gap: 6px; font-weight: 400; font-size: 14px; line-height: 20px">
+        <span>Câu trả lời chỉ để tham khảo, không thay lời khuyên của bác sĩ. Khi khẩn cấp, gọi 115.</span>
+        <span>Elly không đọc hồ sơ người thân trong app. Hãy kể tuổi, bệnh nền và thuốc đang dùng nếu cần.</span>
+      </span>
+    </aside>
+  </main>
+
+  <form aria-label="Gửi câu hỏi" style="flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 24px; background: #FFFFFF; border-top: 1px solid rgba(42,157,143,0.12)">
+    <button type="button" aria-label="Thêm ảnh" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 22px; background: #E0F2EF; color: #00685D; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>
+    </button>
+    <label for="ask-new" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Câu hỏi</label>
+    <textarea id="ask-new" rows="1" placeholder="Nhập câu hỏi…" style="flex: 1; min-height: 44px; box-sizing: border-box; padding: 11px 16px; border: 1px solid #6D7A77; border-radius: 22px; background: #FFFFFF; color: #001B3C; font-size: 16px; line-height: 20px; resize: none"></textarea>
+    <button type="submit" aria-label="Gửi" disabled style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 22px; background: #EEF1F0; color: #6D7A77; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+    </button>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

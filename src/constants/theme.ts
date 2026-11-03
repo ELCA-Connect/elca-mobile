@@ -5,6 +5,21 @@
 
 import { Platform } from 'react-native';
 
+const Palette = {
+  tabGray: '#F1F3F4',
+  tealActive: '#00897A',
+  grayIcon: '#6B7378',
+  tealIndicator: '#14B8A0',
+  yellowSpark: '#F2DC5D',
+  darkSurface: '#183153',
+  darkPrimary: '#6FD8C8',
+  darkSecondaryText: '#BCC9C6',
+  tabShadow: 'rgba(0,104,93,0.14)',
+  tabEdgeShadow: 'rgba(0,27,60,0.06)',
+  indicatorGlow: 'rgba(20,184,160,0.45)',
+  darkShadow: 'rgba(0,0,0,0.32)',
+} as const;
+
 export const Colors = {
   light: {
     text: '#001B3C',
@@ -21,6 +36,14 @@ export const Colors = {
     placeholder: '#6C757D',
     authHeader: '#00685D',
     onAuthHeader: '#FFFFFF',
+    tabSurface: Palette.tabGray,
+    tabActive: Palette.tealActive,
+    tabInactive: Palette.grayIcon,
+    tabIndicator: Palette.tealIndicator,
+    mascotSpark: Palette.yellowSpark,
+    tabShadow: Palette.tabShadow,
+    tabEdgeShadow: Palette.tabEdgeShadow,
+    tabIndicatorGlow: Palette.indicatorGlow,
     // Status colours (docs/design/README.md, "Token"). `success` and `warning` are too light for
     // text on a surface: they fill dots and bars, and text uses the on*Soft or *Strong token.
     secondary: '#2B6485',
@@ -46,11 +69,11 @@ export const Colors = {
   dark: {
     text: '#ECF1FF',
     background: '#0B213F',
-    backgroundElement: '#183153',
+    backgroundElement: Palette.darkSurface,
     backgroundSelected: '#22406B',
-    textSecondary: '#BCC9C6',
-    surface: '#183153',
-    primary: '#6FD8C8',
+    textSecondary: Palette.darkSecondaryText,
+    surface: Palette.darkSurface,
+    primary: Palette.darkPrimary,
     onPrimary: '#00201C',
     outline: '#879391',
     border: 'rgba(111,216,200,0.16)',
@@ -58,6 +81,14 @@ export const Colors = {
     placeholder: '#8F9B99',
     authHeader: '#005048',
     onAuthHeader: '#FFFFFF',
+    tabSurface: Palette.darkSurface,
+    tabActive: Palette.darkPrimary,
+    tabInactive: Palette.darkSecondaryText,
+    tabIndicator: Palette.darkPrimary,
+    mascotSpark: Palette.yellowSpark,
+    tabShadow: Palette.darkShadow,
+    tabEdgeShadow: Palette.darkShadow,
+    tabIndicatorGlow: Palette.indicatorGlow,
     secondary: '#93CCF2',
     secondarySoft: '#1D3A55',
     onSecondarySoft: '#C9E6FF',
@@ -73,7 +104,7 @@ export const Colors = {
     emergencySoft: '#4A1E2A',
     onEmergencySoft: '#FFB3B8',
     neutralSoft: '#22364F',
-    shadow: 'rgba(0,0,0,0.32)',
+    shadow: Palette.darkShadow,
     scrim: 'rgba(0,0,0,0.6)',
   },
 } as const;
@@ -100,6 +131,24 @@ export const Radius = {
 export const Badge = {
   size: 18,
   border: 2,
+  touchTarget: 48,
+} as const;
+
+export const Header = { height: 64 } as const;
+export const RoleCard = { iconSize: 40, avatarSize: 44 } as const;
+export const MedicationLayout = { avatarSize: 36 } as const;
+export const DeviceLayout = { tileSize: 44, iconSize: 22, touchTarget: 44 } as const;
+export const HomeLayout = {
+  cardPadding: 20,
+  progressHeight: 12,
+  progressRadius: 6,
+  maxSpacedSegments: 20,
+  doseTile: 52,
+  doseIcon: 28,
+  notificationTile: 36,
+  notificationIcon: 18,
+  unreadDot: 8,
+  linkTarget: 44,
 } as const;
 
 export const Spacing = {
@@ -113,6 +162,70 @@ export const Spacing = {
   five: 32,
   six: 64,
 } as const;
+
+/** Floating tabs, measured against the 390 px artboards. Durations are milliseconds. */
+export const TabBar = {
+  height: 64,
+  marginX: 16,
+  marginBottom: 10,
+  radius: 24,
+  notchWidth: 68,
+  notchDepth: 11,
+  dotRadius: 6,
+  dotOffsetY: -4,
+  iconSize: 26,
+  iconGlowWidth: 4,
+  strokeWidth: 1.8,
+  arcHeight: 16,
+  duration: 500,
+  iconDuration: 400,
+  iconDelay: 150,
+  iconInitialScale: 0.8,
+  iconOvershootScale: 1.12,
+  iconRiseDuration: 240,
+  iconRestDuration: 160,
+  notchLip: 2,
+  notchOuterControl: 20,
+  notchInnerControl: 19,
+  easing: [0.3, 1.25, 0.5, 1] as const,
+} as const;
+
+/** Welcome illustration and its timeline after the splash hides. */
+export const WelcomeArt = {
+  minHeight: 230,
+  waveHeight: 218,
+  mascotWidth: 180,
+  mascotHeight: 124,
+  mascotLeft: 12,
+  mascotBottom: 86,
+  delay: 300,
+  duration: 1200,
+  sparkDelay: 1400,
+  twinkleDelay: 2400,
+  twinkleDuration: 3000,
+  riseOffset: 28,
+  overshootOffset: -6,
+  settleOffset: 2,
+  riseDuration: 660,
+  settleDuration: 240,
+  restDuration: 300,
+  sparkDuration: 400,
+  sparkStrokeWidth: 10,
+  sparkOvershootDuration: 280,
+  sparkRestDuration: 120,
+  sparkInitialScale: 0.5,
+  sparkOvershootScale: 1.15,
+  twinkleHold: 2100,
+  twinkleFade: 300,
+  twinkleOpacity: 0.25,
+} as const;
+
+export const tabShadow = (color: string, edgeColor: string) =>
+  `0 10px 24px ${color}, 0 1px 2px ${edgeColor}`;
+
+export const tabIndicatorShadow = (color: string) => `0 3px 6px ${color}`;
+
+export const tabIconShadow = (color: string) => `0 0 6px ${color}`;
 
 /** The wide, low card shadow of the design. `boxShadow` takes a CSS string on every platform. */
 export const cardShadow = (color: string) => `0 8px 24px ${color}`;

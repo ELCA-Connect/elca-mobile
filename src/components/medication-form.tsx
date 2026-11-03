@@ -8,7 +8,7 @@ import { ChoiceChips } from '@/components/choice-chips';
 import { TextField, type TextFieldProps } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Radius, Spacing } from '@/constants/theme';
+import { MedicationLayout, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Medication, MedicationBody } from '@/services/api';
 import { ApiError, errorMessage } from '@/utils/api-request';
@@ -116,12 +116,11 @@ export function MedicationForm({ elderName, saved, onSubmit, onSaved }: Medicati
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[styles.content, { paddingBottom: bottom + Spacing.four }]}>
       <ThemedView type="surface" style={[styles.card, { borderColor: theme.border }]}>
-        <Avatar name={elderName} size={40} />
+        <Avatar name={elderName} size={MedicationLayout.avatarSize} />
         <View style={styles.half}>
           <ThemedText type="caption" themeColor="textSecondary">
-            Cho
+            Cho <ThemedText type="label">{elderName}</ThemedText>
           </ThemedText>
-          <ThemedText type="label">{elderName}</ThemedText>
         </View>
       </ThemedView>
       {field('name', {
@@ -202,12 +201,13 @@ export function MedicationForm({ elderName, saved, onSubmit, onSaved }: Medicati
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, padding: Spacing.three, gap: Spacing.four },
+  content: { flexGrow: 1, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, gap: Spacing.four },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
     padding: Spacing.three,
+    paddingVertical: Spacing.twoHalf,
     borderWidth: 1,
     borderRadius: Radius.button,
   },

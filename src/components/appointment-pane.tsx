@@ -220,9 +220,8 @@ function Line({ icon, text }: { icon: IconName; text: string }) {
   const theme = useTheme();
   return (
     <View style={styles.line}>
-      <Icon name={icon} size={18} color={theme.textSecondary} />
-      {/* A card shows the start of a long note; the detail screen shows all of it. */}
-      <ThemedText type="caption" themeColor="textSecondary" numberOfLines={2} style={styles.flex}>
+      <Icon name={icon} size={18} color={icon === 'location-on' ? theme.primary : theme.secondary} />
+      <ThemedText type="caption" themeColor="textSecondary" style={styles.flex}>
         {text}
       </ThemedText>
     </View>
@@ -233,7 +232,7 @@ const styles = StyleSheet.create({
   list: { gap: Spacing.three },
   card: { gap: Spacing.twoHalf, padding: Spacing.three, borderWidth: 1, borderRadius: Radius.card },
   pressed: { opacity: 0.7 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.twoHalf },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.twoHalf },
   flex: { flex: 1, minWidth: 0, gap: Spacing.half },
   pill: { alignSelf: 'flex-start', marginTop: Spacing.one },
   facts: { gap: Spacing.one, padding: Spacing.twoHalf, borderRadius: Radius.button },

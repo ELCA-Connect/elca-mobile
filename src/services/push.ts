@@ -39,7 +39,7 @@ type PushHandlers = {
 const DEVICE_ID_KEY = 'elca_device_id';
 
 /** A UUID made once per install and kept in SecureStore. Never a hardware id. */
-async function getOrCreateDeviceId() {
+export async function getOrCreateDeviceId(): Promise<string> {
   const stored = await SecureStore.getItemAsync(DEVICE_ID_KEY);
   if (stored) return stored;
   const created = Crypto.randomUUID();

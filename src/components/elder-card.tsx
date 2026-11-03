@@ -111,6 +111,7 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
             ) : null}
           </View>
 
+          {error ? <ErrorNotice message={error} onRetry={retry} /> : null}
           {members ? (
             members.map((member, index) => (
               <MemberRow
@@ -130,9 +131,7 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
                 }
               />
             ))
-          ) : error ? (
-            <ErrorNotice message={error} onRetry={retry} />
-          ) : (
+          ) : error ? null : (
             <View accessible accessibilityLabel="Đang tải nhóm chăm sóc">
               <MemberSkeleton />
               <MemberSkeleton />

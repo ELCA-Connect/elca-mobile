@@ -43,6 +43,8 @@ const symbols = {
   'location-on': { ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' },
   warning: { ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' },
   notifications: { ios: 'bell', android: 'notifications', web: 'notifications' },
+  smartphone: { ios: 'iphone', android: 'smartphone', web: 'smartphone' },
+  desktop: { ios: 'desktopcomputer', android: 'desktop_windows', web: 'desktop_windows' },
   notes: { ios: 'note.text', android: 'notes', web: 'notes' },
   'photo-camera': { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
 } as const satisfies Record<string, SymbolViewProps['name']>;

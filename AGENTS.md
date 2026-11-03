@@ -127,6 +127,20 @@ The Swagger and the handoff documents do not say these yet, or say otherwise. Ke
 - Forms follow `src/components/elder-form.tsx`: rules in a pure `src/utils/*-form.ts` (validate, build the body, map the backend's 400 field errors), errors under the field, focus on the first invalid field, the button reads "Đang lưu…" while saving, 409 gets a sentence telling the user to reopen.
 - Destructive actions ask first with `ConfirmDialog` (themed, can hold a field), not `Alert.alert`.
 
+## Animation (Reanimated)
+
+- Every animation uses `react-native-reanimated` 4 with `react-native-worklets` (SDK 58 versions; add or update them only with `npx expo install react-native-reanimated react-native-worklets`). Never use React Native's own `Animated` API or another animation library. Both are native modules: after a version change, rebuild the development build (`npx expo run:android`).
+- **No `babel.config.js`.** `babel-preset-expo` adds the worklets Babel plugin by itself, so the repo has no Babel config. If a config is ever needed for something else, it must keep `presets: ['babel-preset-expo']` and must not add `react-native-worklets/plugin` by hand (it would run twice). Check it with `node -e "console.log(require('./babel.config.js'))"`: the plugins must be module names, not single letters.
+- Pick the smallest tool that does the job, following the code already here:
+  - A mount or unmount effect: layout animations (`entering` / `exiting`), as in `src/components/enter.tsx` and `src/app/(auth)/welcome.tsx`.
+  - A loop or a style that changes with state: CSS animations or transitions in the style (`animationName`, `transitionProperty`), as in `src/components/skeleton.tsx`.
+  - A sequence, a spring, a gesture or anything driven by a value: `useSharedValue` + `useAnimatedStyle` (or `useAnimatedProps` for `react-native-svg` shapes) with `withTiming` / `withSpring` / `withSequence` / `withDelay` / `withRepeat`, as in the shake in `src/components/text-field.tsx`.
+- **Reduce motion is required.** Layout and `with*` animations get `.reduceMotion(ReduceMotion.System)` / `{ reduceMotion: ReduceMotion.System }`; CSS animations and custom loops are skipped when `useReducedMotion()` is true. Under reduce motion the element shows its final state at once, never a half-finished one.
+- Animate `transform` and `opacity`. Do not animate `width`, `height`, `margin` or `top` unless a layout animation does it for you.
+- The React Compiler is on: outside worklets, read and write shared values with `.get()` / `.set()` rather than `.value`. Inside a worklet, call JS-side code (React state, navigation) through `scheduleOnRN` from `react-native-worklets`, not by calling it directly. Check the Reanimated 4 docs if an API you remember is missing; it may have moved to `react-native-worklets`.
+- Timings come from `docs/design/README.md` ("Tương tác và chuyển động", the Welcome mascot and the tab bar). Keep everyday UI motion short (150–300 ms); the tab bar notch is 500 ms with a light overshoot. A spring needs no fixed duration.
+- Check motion on the emulator, also with animations off: `adb shell settings put global transition_animation_scale 0` (Reanimated's `useReducedMotion()` reads this setting on Android; the system "Remove animations" switch sets it too), restart the app, then set it back to `1`. Say in the report if a motion could not be checked on a device.
+
 ## Architecture
 
 - Expo SDK 58, React Native 0.88, React 19. Routes live in `src/app/` (Expo Router). `app.json` enables `typedRoutes` and the **React Compiler** (`reactCompiler: true`).
@@ -155,6 +169,7 @@ The UI comes from the Stitch project **"Hệ thống ELCA"** (mobile, light mode
   - Elderly screens have at most 3 tabs, 32px icons with text labels, a 56px touch target, body ≥ 18px and line height 1.8.
   - Loading is a skeleton, never a spinner. Empty states are a teal outline icon, one sentence and a call to action.
   - Layouts use flex zones with no overlapping elements. Shadows are wide, navy-tinted and faint (`rgba(29,53,87,0.06)`, via `cardShadow()`).
+  - Motion follows "Animation (Reanimated)" above and respects reduce motion.
 
 ## Visual verification (Android emulator)
 

@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, RoleCard, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Option } from '@/utils/elder-form';
 
@@ -17,6 +17,8 @@ type ChoiceChipsProps = {
   disabled?: boolean;
   /** The chips sit under a heading that already names them; the label is still read out. */
   labelHidden?: boolean;
+  /** Optional leading illustrations for description rows, keyed by option value. */
+  icons?: Partial<Record<string, IconName>>;
 };
 
 /**
@@ -31,6 +33,7 @@ export function ChoiceChips({
   allowClear = false,
   disabled = false,
   labelHidden = false,
+  icons,
 }: ChoiceChipsProps) {
   const theme = useTheme();
   const stacked = options.some((option) => option.description);
@@ -41,6 +44,7 @@ export function ChoiceChips({
       <View accessibilityRole="radiogroup" accessibilityLabel={label} style={stacked ? styles.rows : styles.chips}>
         {options.map((option) => {
           const selected = option.value === value;
+          const icon = stacked ? icons?.[option.value] : undefined;
           return (
             <Pressable
               key={option.value}
@@ -58,7 +62,12 @@ export function ChoiceChips({
                 },
               ]}>
               {/* The check marks the choice without relying on colour alone. */}
-              {selected ? <Icon name="check" size={18} color={theme.primary} /> : null}
+              {icon ? (
+                <View style={[styles.icon, { backgroundColor: selected ? theme.primary : theme.neutralSoft }]}>
+                  <Icon name={icon} color={selected ? theme.onPrimary : theme.textSecondary} />
+                </View>
+              ) : null}
+              {!icon && selected ? <Icon name="check" size={18} color={theme.primary} /> : null}
               <View style={stacked && styles.rowText}>
                 <ThemedText type="label" themeColor={selected ? 'primary' : 'text'}>
                   {option.label}
@@ -69,6 +78,7 @@ export function ChoiceChips({
                   </ThemedText>
                 ) : null}
               </View>
+              {icon && selected ? <Icon name="check" size={18} color={theme.primary} /> : null}
             </Pressable>
           );
         })}
@@ -137,6 +147,10 @@ export function CheckChips({
 }
 
 const styles = StyleSheet.create({
+  icon: {
+    width: RoleCard.iconSize, height: RoleCard.iconSize, borderRadius: RoleCard.iconSize / 2,
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+  },
   field: {
     gap: Spacing.two,
   },

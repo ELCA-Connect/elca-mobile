@@ -14,6 +14,13 @@
 body{margin:0}
 a{color:#00685D}a:hover{color:#004E46}
 button{font-family:inherit}
+@keyframes elca-notch-in{from{transform:translateX(var(--from,0px))}to{transform:none}}
+@keyframes elca-dot-in{0%{transform:translate(var(--from,0px),0)}50%{transform:translate(calc(var(--from,0px) * .5),-16px)}100%{transform:none}}
+@keyframes elca-tab-pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
+.elca-notch{animation:elca-notch-in .5s cubic-bezier(.3,1.25,.5,1) both}
+.elca-dot{animation:elca-dot-in .5s cubic-bezier(.3,1.25,.5,1) both}
+.elca-tab-on{animation:elca-tab-pop .4s ease-out .15s both}
+@media (prefers-reduced-motion: reduce){.elca-notch,.elca-dot,.elca-tab-on{animation:none}}
 </style>
 </helmet>
 <div style="width: 390px; height: 1420px; box-sizing: border-box; display: flex; flex-direction: column; background: #F4FAF9; font-family: 'Lexend', sans-serif; color: #001B3C">
@@ -144,27 +151,36 @@ button{font-family:inherit}
     </section>
   </main>
 
-  <nav aria-label="Tab chính" style="display: flex; height: 80px; flex: none; box-sizing: border-box; padding: 12px 0 16px; background: #FFFFFF; border-top: 1px solid rgba(42,157,143,0.12)">
-    <a href="Home.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
-      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg></span>
-      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Trang chủ</span>
-    </a>
-    <a href="Schedule.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #00685D">
-      <span style="width: 64px; height: 32px; border-radius: 16px; background: #E0F2EF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
-      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Lịch trình</span>
-    </a>
-    <a href="Care.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
-      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v6M9 11h6"></path></svg></span>
-      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Chăm sóc</span>
-    </a>
-    <a href="Reports.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
-      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 17v-4M12 17V7M16 17v-7"></path></svg></span>
-      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Báo cáo</span>
-    </a>
-    <a href="Profile.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #3D4947">
-      <span style="width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg></span>
-      <span style="font-weight: 500; font-size: 12px; line-height: 16px">Hồ sơ</span>
-    </a>
+  <nav aria-label="Tab chính" style="flex: none; padding: 18px 16px 10px">
+    <div data-tab-index="1" style="position: relative; width: 358px; height: 64px">
+      <svg width="358" height="78" viewBox="0 -14 358 78" aria-hidden="true" style="position: absolute; left: 0; top: -14px; overflow: visible; filter: drop-shadow(0 10px 24px rgba(0,104,93,0.14)) drop-shadow(0 1px 2px rgba(0,27,60,0.06))">
+        <defs>
+          <mask id="tab-notch" maskUnits="userSpaceOnUse" x="0" y="-14" width="358" height="78">
+            <rect x="0" y="-14" width="358" height="78" fill="#FFFFFF"></rect>
+            <path class="elca-notch" d="M73.4 -2 C87.4 -2 88.4 11 107.4 11 C126.4 11 127.4 -2 141.4 -2 Z" fill="#000000"></path>
+          </mask>
+        </defs>
+        <rect x="0" y="0" width="358" height="64" rx="24" fill="#F1F3F4" mask="url(#tab-notch)"></rect>
+        <circle class="elca-dot" cx="107.4" cy="-4" r="6" fill="#14B8A0" style="filter: drop-shadow(0 3px 6px rgba(20,184,160,0.45))"></circle>
+      </svg>
+      <div style="position: absolute; inset: 0; display: flex">
+        <a href="Home.dc.html" aria-label="Trang chủ" style="flex: 1; height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #6B7378">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
+        </a>
+        <a href="Schedule.dc.html" aria-label="Lịch trình" aria-current="page" style="flex: 1; height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #00897A">
+          <svg class="elca-tab-on" style="filter: drop-shadow(0 0 6px rgba(20,184,160,0.45))" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        </a>
+        <a href="Care.dc.html" aria-label="Chăm sóc" style="flex: 1; height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #6B7378">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v6M9 11h6"></path></svg>
+        </a>
+        <a href="Reports.dc.html" aria-label="Báo cáo" style="flex: 1; height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #6B7378">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 17v-4M12 17V7M16 17v-7"></path></svg>
+        </a>
+        <a href="Profile.dc.html" aria-label="Hồ sơ" style="flex: 1; height: 64px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #6B7378">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+        </a>
+      </div>
+    </div>
   </nav>
 </div>
 </x-dc>
