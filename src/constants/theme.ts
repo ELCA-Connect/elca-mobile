@@ -137,6 +137,19 @@ export const Badge = {
 export const Header = { height: 64 } as const;
 export const RoleCard = { iconSize: 40, avatarSize: 44 } as const;
 export const MedicationLayout = { avatarSize: 36 } as const;
+export const DeviceLayout = { tileSize: 44, iconSize: 22, touchTarget: 44 } as const;
+export const HomeLayout = {
+  cardPadding: 20,
+  progressHeight: 12,
+  progressRadius: 6,
+  maxSpacedSegments: 20,
+  doseTile: 52,
+  doseIcon: 28,
+  notificationTile: 36,
+  notificationIcon: 18,
+  unreadDot: 8,
+  linkTarget: 44,
+} as const;
 
 export const Spacing = {
   half: 2,

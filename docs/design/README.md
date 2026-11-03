@@ -14,7 +14,7 @@ Bộ thiết kế màn hình cho app ELCA Connect (người nhà theo dõi ngư�
 - Welcome theo artboard Main và timeline mascot ngày 02/11; thay ghi chú cũ “giữ nguyên”.
 - ElderDetail, MemberEdit, progress/BMI/avatar người thân đã có code; audit trước khi sửa.
 - Notifications còn chip “Khẩn cấp” trong artboard cũ; triển khai giữ bốn filter theo spec Thông báo bên dưới, không thêm lại chip.
-- Tab bar nổi đã dùng JavaScript tabs, SVG Mask và Reanimated theo Task 3 (03/11/2026); nội dung tab dùng useTabContentInset. Home, Reports và Elly vẫn chưa có flow hoàn chỉnh.
+- Tab bar nổi đã dùng JavaScript tabs, SVG Mask và Reanimated theo Task 3 (03/11/2026); nội dung tab dùng useTabContentInset. Home đã nối dữ liệu thật ở Task9 (03/11/2026); Reports và Elly vẫn chưa có flow hoàn chỉnh.
 - Reports chờ contract dữ liệu đầy đủ/quy tắc thống kê; FallAlert chờ trigger và chính sách đã đọc; Elly chờ xác minh contract chat/model.
 
 ## Xem nhanh
@@ -159,19 +159,19 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | Artboard | Màn | Route | API | Trạng thái code |
 |---|---|---|---|---|
 | `Main` | Welcome | `(auth)/welcome.tsx` | Keycloak | Đã kiểm light/dark, màn thấp và reduce motion trên Android 03/11; auth success chưa E2E |
-| `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Đang EmptyState |
+| `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Có tổng liều/next-dose, lịch khám và3 thông báo tài khoản; đọc đủ trang có giới hạn và lỗi rõ |
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
 | `Care` | Chăm sóc | `(tabs)/care.tsx` | không (thẻ Trợ lý AI đếm `GET /ai/conversations` → `totalElements`) | Có EmptyState, đổi theo artboard |
 | `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
-| `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có hàng thành viên và link chi tiết; thiếu hàng thiết bị và chuông |
+| `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có hàng thành viên, chi tiết, chuông và link thiết bị kèm số ACTIVE |
 | `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có bố cục Họ/Tên cùng hàng; chờ đối chiếu visual |
 | `ElderNew` | Thêm người thân | `elder/new.tsx` | `POST /elder-profiles` | Có progress, icon/badge section, BMI và avatar; chờ đối chiếu visual |
 | `ElderEdit` | Sửa hồ sơ | `elder/[id]/edit.tsx` | `GET/PATCH /elder-profiles/{id}` | Có progress, icon/badge section, BMI và avatar; chờ đối chiếu visual |
 | `Invite` | Mời người cùng theo dõi | `elder/[id]/invite.tsx` | `POST .../members` | Có, thêm thẻ người thân + icon quyền |
 | `ElderDetail` | Chi tiết hồ sơ | `elder/[id]/index.tsx` | `GET /elder-profiles/{id}`, `DELETE` (lưu trữ) | Có; chờ đối chiếu visual |
 | `MemberEdit` | Quyền thành viên | `elder/[id]/members/[memberId].tsx` | `PATCH`/`DELETE .../members/{memberId}` | Có; chỉ OWNER, chờ đối chiếu visual |
-| `NotificationDevices` | Thông báo và thiết bị | **mới** `notification-devices.tsx` | `GET /push-subscriptions`, `DELETE .../{deviceId}` | Chưa có |
+| `NotificationDevices` | Thông báo và thiết bị | `notification-devices.tsx` | `GET /push-subscriptions`, `DELETE .../{deviceId}` | Có current/other, trạng thái và xác nhận thu hồi |
 | `Notifications` | Thông báo | `notifications.tsx` | `GET /notifications`, `PATCH .../read-all`, `PATCH .../{id}/read`, `GET .../unread-count` | Đã làm (E8) |
 | `FallAlert` | Cảnh báo té ngã | **mới** `notifications/[id].tsx` (khi `severity=CRITICAL`) | `GET /notifications/{id}`, `PATCH .../read` | Chưa có |
 | `MedicationDetail` | Chi tiết thuốc | `elder/[id]/medications/[medicationId]/index.tsx` | medication, schedules, intakes | Có |

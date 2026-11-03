@@ -18,7 +18,7 @@ import { accountUrl } from '@/constants/keycloak';
 import { Header, Radius, Spacing } from '@/constants/theme';
 import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
-import { getElderProfiles, getMe, type AppUser, type ElderProfile } from '@/services/api';
+import { getElderProfiles, getMe, getPushSubscriptions, type AppUser, type ElderProfile } from '@/services/api';
 import { signOutWithPush } from '@/services/push';
 import { errorMessage } from '@/utils/api-request';
 import { displayName } from '@/utils/format';
@@ -34,6 +34,7 @@ export default function ProfileScreen() {
   const [data, setData] = useState<{ user: AppUser; elders: ElderProfile[] }>();
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
+  const [deviceCount, setDeviceCount] = useState<number>();
   // undefined: nothing chosen yet, so the first profile is open. null: all closed.
   const [openId, setOpenId] = useState<string | null>();
 
@@ -48,6 +49,16 @@ export default function ProfileScreen() {
       },
       (caught: unknown) => setError(errorMessage(caught)),
     );
+  }, [focused, attempt]);
+
+  useEffect(() => {
+    if (!focused) return;
+    let active = true;
+    getPushSubscriptions('ACTIVE').then(
+      (devices) => { if (active) setDeviceCount(devices.length); },
+      () => { if (active) setDeviceCount(undefined); },
+    );
+    return () => { active = false; };
   }, [focused, attempt]);
 
   function retry() {
@@ -95,6 +106,14 @@ export default function ProfileScreen() {
                 leading={<Icon name="lock" size={24} color={theme.primary} />}
                 trailing={<Icon name="chevron-right" size={24} color={theme.textSecondary} />}
                 onPress={() => openBrowserAsync(accountUrl)}
+              />
+              <ListRow
+                divided
+                title="Thông báo & thiết bị"
+                subtitle={deviceCount === undefined ? undefined : `${deviceCount} thiết bị đang nhận`}
+                leading={<Icon name="notifications" size={24} color={theme.primary} />}
+                trailing={<Icon name="chevron-right" size={24} color={theme.textSecondary} />}
+                onPress={() => router.push('/notification-devices')}
               />
             </ListCard>
 

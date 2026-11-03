@@ -10,7 +10,7 @@
 
 **Spec:** `docs/design/README.md`, 26 file `docs/design/artboards/*.dc.html`, `docs/design/assets/mascot/`, Swagger `docs/design/api/openapi-2026-10-30.json`, ba tài liệu handoff `.docx` trong `docs/` và các ngoại lệ backend trong `AGENTS.md`.
 
-**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1–7 đã có phần triển khai; Task 3–7 đang nghiệm thu cuối phase A, các giới hạn kiểm thiết bị/backend ghi ở kết quả bên dưới. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
+**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1–9 đã có phần triển khai; phase B có Home và quản lý thiết bị dùng API thật. Các giới hạn nghiệm thu thiết bị/backend của phase A/B ghi ở kết quả bên dưới. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
 
 ## Ràng buộc chung
 
@@ -232,10 +232,10 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboard:** NotificationDevices; API `getPushSubscriptions`, `removePushSubscription` đã có.
 
-- [ ] Export `getOrCreateDeviceId(): Promise<string>` đang có trong `services/push.ts`, dùng cùng UUID SecureStore của đăng ký push; không tạo ID thứ hai và không đổi đăng ký/sign-out.
-- [ ] Tạo `notification-devices.tsx`, khai báo Stack title “Thông báo & thiết bị”. Đọc danh sách và deviceId đồng thời; nhóm thiết bị hiện tại trước, thiết bị khác sau; dùng thông tin server, không copy iPhone/tên/version mẫu. Không có subscription của máy này thì không dựng hàng ACTIVE giả.
-- [ ] Skeleton, EmptyState, ErrorNotice+retry và dữ liệu cũ khi refresh lỗi. ACTIVE thiết bị khác có “Ngừng nhận”, hỏi ConfirmDialog rồi DELETE/reload; INACTIVE mờ và không có nút. Không xóa máy thật khác chỉ để thử.
-- [ ] Sau khi route tồn tại, thêm row trong Profile với count ACTIVE. Count lỗi thì giữ link nhưng không hiện số0; lấy lại khi trở về từ màn thiết bị.
+- [x] Export `getOrCreateDeviceId(): Promise<string>` đang có trong `services/push.ts`, dùng cùng UUID SecureStore của đăng ký push; không tạo ID thứ hai và không đổi đăng ký/sign-out.
+- [x] Tạo `notification-devices.tsx`, khai báo Stack title “Thông báo & thiết bị”. Đọc danh sách và deviceId đồng thời; nhóm thiết bị hiện tại trước, thiết bị khác sau; dùng thông tin server, không copy iPhone/tên/version mẫu. Không có subscription của máy này thì không dựng hàng ACTIVE giả.
+- [x] Skeleton, EmptyState, ErrorNotice+retry và dữ liệu cũ khi refresh lỗi. ACTIVE thiết bị khác có “Ngừng nhận”, hỏi ConfirmDialog rồi DELETE/reload; INACTIVE mờ và không có nút. Không xóa máy thật khác chỉ để thử.
+- [x] Sau khi route tồn tại, thêm row trong Profile với count ACTIVE. Count lỗi thì giữ link nhưng không hiện số0; lấy lại khi trở về từ màn thiết bị.
 
 **Interfaces:** `getOrCreateDeviceId()` được tái sử dụng; API wrapper đã có, không thêm endpoint. **Kiểm tra:** Metro nếu cần sinh route, K + light/dark danh sách, active/inactive/null name, fixture revoke; E2E DELETE chỉ trên subscription kiểm thử. **Commit:** `feat(profile): add notification device management`
 
@@ -243,12 +243,12 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboard:** Home. Có thể làm bằng API hiện có; BE-01 vẫn là giới hạn hiệu năng cần ghi nhận.
 
-- [ ] Viết `scripts/check-home.mjs` trước, import helper mới từ `src/utils/home.ts`, thêm `check:home`. Kiểm `summarizeToday(intakes)` trả counts4 trạng thái (loại CANCELLED), next là PENDING sớm nhất, tất cả xong khi không còn PENDING, tổng0 không chia0; MISSED chỉ theo status, không suy từ giờ. Chạy thấy fail trước khi viết helper.
-- [ ] Implement helper thuần `summarizeToday(intakes: MedicationIntake[]): { total: number; taken: number; missed: number; skipped: number; pending: number; next?: MedicationIntake }`. Kiểm PENDING quá giờ vẫn PENDING, TAKEN thiếu takenAt vẫn đếm theo status, cùng giờ sắp ổn định theo intakeId.
-- [ ] Home giữ ElderTab. Đọc hết các trang thuốc ACTIVE; gọi `dosesBetween`/getIntakes cho từng thuốc với tối đa4 thuốc đồng thời, giữ giới hạn MAX_PAGES có báo lỗi. Không dùng trang100 đầu rồi coi là toàn bộ. Dữ liệu liều thiếu thì cả summary/next-dose báo lỗi và retry; nhánh appointment/notifications vẫn hoạt động.
-- [ ] Lịch khám gần nhất: GET SCHEDULED asc với cặp from/to hợp lệ cho tương lai; tái dùng cùng khoảng đã được xác nhận ở chi tiết hồ sơ, ghi rõ giới hạn10 năm hiện có. Notifications là 3 mới nhất của tài khoản (endpoint không có elder filter), không tự ghi là “của người thân” hoặc lọc3 phần tử rồi coi đầy đủ. Nếu muốn lọc riêng phải chốt backend trước.
-- [ ] Dựng đủ khối: segmented progress, next DoseRow, upcoming appointment (không có thì ẩn), recent notifications và Xem tất cả. Ghi PENDING qua wrapper có sẵn, skip ConfirmDialog, VIEWER không nút, chống double tap, refresh summary sau ghi. Dùng canEdit và unread store hiện tại.
-- [ ] Bỏ response cũ khi đổi elder/unmount; refresh khi focus, app foreground và qua ngày như Schedule. Empty hôm nay khác lỗi tải; chưa có thuốc khác đã hoàn tất liều. Không hard-code các số/tên/thời gian mẫu trong artboard.
+- [x] Viết `scripts/check-home.mjs` trước, import helper mới từ `src/utils/home.ts`, thêm `check:home`. Kiểm `summarizeToday(intakes)` trả counts4 trạng thái (loại CANCELLED), next là PENDING sớm nhất, tất cả xong khi không còn PENDING, tổng0 không chia0; MISSED chỉ theo status, không suy từ giờ. Chạy thấy fail trước khi viết helper.
+- [x] Implement helper thuần `summarizeToday(intakes: MedicationIntake[]): { total: number; taken: number; missed: number; skipped: number; pending: number; next?: MedicationIntake }`. Kiểm PENDING quá giờ vẫn PENDING, TAKEN thiếu takenAt vẫn đếm theo status, cùng giờ sắp ổn định theo intakeId.
+- [x] Home giữ ElderTab. Đọc hết các trang thuốc ACTIVE; gọi `dosesBetween`/getIntakes cho từng thuốc với tối đa4 thuốc đồng thời, giữ giới hạn MAX_PAGES có báo lỗi. Không dùng trang100 đầu rồi coi là toàn bộ. Dữ liệu liều thiếu thì cả summary/next-dose báo lỗi và retry; nhánh appointment/notifications vẫn hoạt động.
+- [x] Lịch khám gần nhất: GET SCHEDULED asc với cặp from/to hợp lệ cho tương lai; tái dùng cùng khoảng đã được xác nhận ở chi tiết hồ sơ, ghi rõ giới hạn10 năm hiện có. Notifications là 3 mới nhất của tài khoản (endpoint không có elder filter), không tự ghi là “của người thân” hoặc lọc3 phần tử rồi coi đầy đủ. Nếu muốn lọc riêng phải chốt backend trước.
+- [x] Dựng đủ khối: segmented progress, next DoseRow, upcoming appointment (không có thì ẩn), recent notifications và Xem tất cả. Ghi PENDING qua wrapper có sẵn, skip ConfirmDialog, VIEWER không nút, chống double tap, refresh summary sau ghi. Dùng canEdit và unread store hiện tại.
+- [x] Bỏ response cũ khi đổi elder/unmount; refresh khi focus, app foreground và qua ngày như Schedule. Empty hôm nay khác lỗi tải; chưa có thuốc khác đã hoàn tất liều. Không hard-code các số/tên/thời gian mẫu trong artboard.
 
 **Interfaces:** helper summary trên chỉ phục vụ Home; reuse `dosesBetween`, không tạo global cache mới. **Kiểm tra:** `check:home` đỏ→xanh, K + toàn bộ Review Focus2/3, lỗi từng nhánh, OWNER/VIEWER và detail links. **Commit:** `feat: build the home overview from current care data`
 
@@ -472,3 +472,33 @@ Người dùng yêu cầu triển khai Task 3–7 trong cùng lượt, không d�
 ```text
 style: align phase A screens with the revised design
 ```
+
+## Phase B — 03/11/2026
+
+Người dùng yêu cầu triển khai cả phaseB (Task8–9). Working tree sạch khi bắt đầu; dùng checkout hiện tại, không commit. Skill executing-plans/TDD/data-fetching áp dụng; tracking trong plan thay script tạo commit. Interface8→9 không phụ thuộc dữ liệu thiết bị; cả hai dùng wrapper/store hiện có.
+
+### Task8 — triển khai và kiểm tra
+
+- Export cùng getOrCreateDeviceId, route protected notification-devices và Stack title đã có trước link Profile. Đọc list/UUID đồng thời, tách current/other; không tạo subscription giả. ACTIVE khác có ConfirmDialog→DELETE→reload; local state đánh INACTIVE sau DELETE thành công để không hiện nút cũ nếu reload lỗi. Current không có nút thu hồi. INACTIVE dùng màu phụ, không có nút. Null name dùng platform thật. Profile đếm ACTIVE riêng, lỗi ẩn count, focus tải lại.
+- Metro đã sinh route. npx expo lint exit0, npx tsc --noEmit exit0,10 check Node PASS. Emulator gần390×844dp light/dark hiện đúng thiết bị hiện tại ACTIVE; ảnh .superpowers/phase-b/devices-light.png và devices-dark.png. Chưa có thiết bị khác/INACTIVE/null-name trong tài khoản và không thu hồi máy thật để QA; fixture revoke/error chưa được chạy, chỉ review source. Không đổi API hoặc dữ liệu tài khoản.
+
+### Task9 — triển khai và kiểm tra
+
+- check-home viết trước; npm run check:home exit1 vì helper chưa có. Sau helper: PASS. Kiểm count4 trạng thái, CANCELLED bị loại, tổng0, không còn PENDING, PENDING quá giờ, TAKEN thiếu takenAt, tie theo intakeId, input không bị mutate; paging thuốc qua trang2, quá5 trang/lỗi trang, lỗi một nhánh liều và tối đa4 thuốc đồng thời.
+- Bổ sung loadTodayDoses thuần ngay trong utils/home.ts để kiểm được orchestration: đọc đủ thuốc ACTIVE trước, tối đa5 trang×100, bỏ ID trùng; batch4 thuốc, từng thuốc dùng dosesBetween hiện có. Nếu một nhánh thiếu/lỗi thì summary/next-dose mất data và có retry, không hiển thị0 giả. Giới hạn5 trang liều×20 của dosesBetween giữ nguyên; BE-01 chưa được giải quyết.
+- Home giữ ElderTab keyed theo elder và day.start; focus/foreground/midnight refresh, cleanup bỏ response cũ. Ghi PENDING dùng wrapper cũ, ref chặn doubletap và map giữ cập nhật mutation khi read cũ về. VIEWER không có2 nút. Bỏ qua qua ConfirmDialog/notes1000; lỗi NOT_PENDING tải lại, không đoán MISSED theo clock.
+- UI gồm tổng/segmented progress, DoseRow overview theo Home (không đổi default Schedule), lịch khám SCHEDULED gần nhất trong cửa sổ tương lai10 năm với from/to và sort asc; không có thì ẩn. Ba thông báo mới nhất của tài khoản, không lọc riêng theo elder; mở qua resolver/push-read dùng chung. Mỗi nhánh tải/lỗi độc lập. Không thêm số mẫu hoặc API mới.
+- Lượt đầu lint bắt setState đồng bộ trong effect: chuyển loading reset vào retry handler; focus refresh giữ data trong lúc đọc, kết quả thiếu xóa summary. Metro gặp unknown module sau thêm file/HMR; cold-start bundle mới hết lỗi. Không sửa config/dependency.
+- Emulator gần390×844dp OWNER light/dark: tổng0/3,2MISSED, nextPENDING thật,3 thông báo khớp API; cuộn cuối không bị thanh tab che. Mở Lịch trình/Xem tất cả inbox bằng link; mở hộp thoại Bỏ qua rồi Hủy, không xác nhận gửi. Auto-review ban đầu chặn click mở modal do lo ghi liều; sau đọc handler chứng minh chỉ setState, cùng thao tác được phép và không gọi skipIntake. Không tạo/sửa/đọc thông báo như hành động người dùng trong QA.
+- Mất mạng trên emulator: Home bỏ tổng/next, hiện3 ErrorNotice; notifications cũ giữ. Mạng bật lại, Profile Thử lại khôi phục data/count1; Devices mở lại hiển thị ACTIVE thật. Thiết bị đang mở→inbox→Back khi offline giữ card cũ và ErrorNotice, đúng refresh fallback. Wi-Fi/mobile data đều đã trả1. Ảnh home-light/dark, home-bottom-light, home-offline, devices-refresh-offline trong .superpowers/phase-b/.
+- Chưa E2E ghi liều/DELETE thiết bị (không thay dữ liệu thật), VIEWER, nhanh A↔B (tài khoản chỉ1elder), foreground qua nửa đêm, empty/all-done, appointment tương lai (hiện không có), fixture ACTIVE-other/INACTIVE/null-name/revoke và lỗi API từng nhánh riêng. Pure checks/source review bao phủ rules tương ứng nhưng không thay thế QA runtime. Không tuyên bố nghiệm thu toàn bộ mọi trạng thái.
+- Review độc lập phaseB không có finding correctness/regression cần sửa; reviewer cũng chạy check:home và check:intakes PASS. Source xác nhận remount/active/mounted, completeness, quyền và guard mutation.
+- Lượt kiểm cuối sau chỉnh icon next-dose căn đầu: npx expo lint exit0, npx tsc --noEmit exit0, cả11 script check PASS; git diff --check exit0 (chỉ cảnh báo line endings). README đã cập nhật Home/Profile/NotificationDevices theo source.
+
+**File cho commit phaseB:** src/app/(app)/notification-devices.tsx, src/app/(app)/_layout.tsx, src/app/(app)/(tabs)/{index,profile}.tsx, src/services/push.ts, src/components/{dose-row,icon}.tsx, src/constants/theme.ts, src/utils/home.ts, scripts/check-home.mjs, package.json, docs/design/README.md và file plan này. Working tree lúc bắt đầu sạch; tất cả thay đổi hiện tại thuộc phaseB. Giữ chưa commit.
+
+```text
+feat: implement phase B home and notification devices
+```
+
+- Kết thúc QA: đã trả size1080×2400/density420, night=no, transition_animation_scale=1, Wi-Fi/mobile data1; force-stop trước khi đổi density rồi cold-start để tránh lỗi nhiều root của dev client. Cold-start mới và Home→Lịch trình→Home không có ReactNativeJS/AndroidRuntime error. Metro vẫn chạy, app ở Home. Không bắt đầu phaseC.

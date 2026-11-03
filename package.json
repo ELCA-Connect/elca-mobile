@@ -56,7 +56,8 @@
     "check:pager": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-pager.mjs",
     "check:avatar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-avatar.mjs",
     "check:appointments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-appointments.mjs",
-    "check:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-notifications.mjs"
+    "check:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-notifications.mjs",
+    "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs"
   },
   "private": true
 }

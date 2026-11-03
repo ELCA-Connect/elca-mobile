@@ -5,7 +5,7 @@ import { Icon } from '@/components/icon';
 import { StatusPill, type PillTone } from '@/components/status-pill';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Fonts, Radius, Spacing, cardShadow } from '@/constants/theme';
+import { Fonts, HomeLayout, Radius, Spacing, cardShadow } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { IntakeStatus, MedicationIntake } from '@/services/api';
 import { decimal, timeOf } from '@/utils/format';
@@ -27,10 +27,12 @@ type DoseRowProps = {
   onSkip?: () => void;
   /** Locks the buttons while the answer to one of them is on its way. */
   busy?: boolean;
+  /** The Home artboard gives the next dose a larger time and a medication tile. */
+  overview?: boolean;
 };
 
 /** One planned dose: time | name and amount | status, with "Đã uống" / "Bỏ qua" while open. */
-export function DoseRow({ intake, detail, onTaken, onSkip, busy = false }: DoseRowProps) {
+export function DoseRow({ intake, detail, onTaken, onSkip, busy = false, overview = false }: DoseRowProps) {
   const theme = useTheme();
   const { status } = intake;
   const open = status === 'PENDING' || status === 'MISSED';
@@ -45,12 +47,26 @@ export function DoseRow({ intake, detail, onTaken, onSkip, busy = false }: DoseR
       type="surface"
       style={[
         styles.card,
+        overview && styles.overview,
         {
           borderColor: status === 'MISSED' ? theme.warning : theme.border,
           boxShadow: cardShadow(theme.shadow),
         },
       ]}>
-      <View style={styles.row}>
+      {overview ? (
+        <View style={[styles.row, styles.overviewRow]}>
+          <View style={styles.text}>
+            <ThemedText type="heading" themeColor="primary">{time}</ThemedText>
+            <ThemedText type="cardTitle">{intake.medicationName}</ThemedText>
+            <ThemedText type="caption" themeColor="textSecondary">
+              {[dose, detail].filter(Boolean).join(' • ')}
+            </ThemedText>
+          </View>
+          <View style={[styles.doseTile, { backgroundColor: theme.backgroundSelected }]}>
+            <Icon name="medication" size={HomeLayout.doseIcon} color={theme.primary} />
+          </View>
+        </View>
+      ) : <View style={styles.row}>
         <ThemedText type="label" style={[styles.time, { color: timeColor }]}>
           {time}
         </ThemedText>
@@ -73,11 +89,11 @@ export function DoseRow({ intake, detail, onTaken, onSkip, busy = false }: DoseR
         ) : (
           <StatusPill {...PILLS[status]} />
         )}
-      </View>
+      </View>}
 
       {open && onTaken && onSkip ? (
         <View style={styles.actions}>
-          <View style={styles.action}>
+          <View style={[styles.action, overview && styles.primaryAction]}>
             <Button
               label={status === 'MISSED' ? 'Đã uống muộn' : 'Đã uống'}
               accessibilityLabel={`${status === 'MISSED' ? 'Đã uống muộn' : 'Đã uống'} ${intake.medicationName} lúc ${time}`}
@@ -107,6 +123,10 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     gap: Spacing.twoHalf,
   },
+  overview: { padding: HomeLayout.cardPadding, borderRadius: Radius.card, gap: Spacing.three },
+  overviewRow: { alignItems: 'flex-start' },
+  doseTile: { width: HomeLayout.doseTile, height: HomeLayout.doseTile, borderRadius: Radius.button, alignItems: 'center', justifyContent: 'center' },
+  primaryAction: { flex: 2 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
