@@ -176,6 +176,21 @@ export const WelcomeArt = {
   sparkDelay: 1400,
   twinkleDelay: 2400,
   twinkleDuration: 3000,
+  riseOffset: 28,
+  overshootOffset: -6,
+  settleOffset: 2,
+  riseDuration: 660,
+  settleDuration: 240,
+  restDuration: 300,
+  sparkDuration: 400,
+  sparkStrokeWidth: 10,
+  sparkOvershootDuration: 280,
+  sparkRestDuration: 120,
+  sparkInitialScale: 0.5,
+  sparkOvershootScale: 1.15,
+  twinkleHold: 2100,
+  twinkleFade: 300,
+  twinkleOpacity: 0.25,
 } as const;
 
 export const tabShadow = (color: string, edgeColor: string) =>

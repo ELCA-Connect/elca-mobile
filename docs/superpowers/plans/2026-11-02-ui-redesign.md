@@ -10,7 +10,7 @@
 
 **Spec:** `docs/design/README.md`, 26 file `docs/design/artboards/*.dc.html`, `docs/design/assets/mascot/`, Swagger `docs/design/api/openapi-2026-10-30.json`, ba tài liệu handoff `.docx` trong `docs/` và các ngoại lệ backend trong `AGENTS.md`.
 
-**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1 đã thực hiện, Task 2 chưa bắt đầu. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
+**Trạng thái:** đã được người dùng yêu cầu triển khai; Task 1 đã thực hiện; Task 2 đã viết code, đang chờ nghiệm thu visual. Người dùng đã chọn **toàn bộ design, chia rõ giai đoạn**. Các lựa chọn kỹ thuật dưới đây là đề xuất của agent để thực thi sau khi duyệt plan; các câu hỏi sản phẩm/backend chưa có đáp án được giữ tại mục riêng.
 
 ## Ràng buộc chung
 
@@ -157,9 +157,9 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Files:** `auth-header.tsx`, `welcome.tsx`, asset peek; root layout chỉ đọc trừ khi cần tín hiệu splash.
 
-- [ ] Đối chiếu `Main.dc.html`, ảnh `welcome-reference.webp` và mục timeline README. Chép peek sang asset runtime, không tạo ảnh mới hay dùng URL `/_blob/`.
-- [ ] Giữ auth actions và error handling. Vùng teal co giãn min230; sóng đúng path/viewBox README, mascot vẽ sau sóng, spark ba nét; màn thấp cuộn để luôn tới Google và dòng bảo mật.
-- [ ] Chạy timeline sau khi Welcome xuất hiện sau splash: mascot delay300/nảy1200, spark bật1400 rồi loop từ2400. Không sửa session restore để chạy animation. Reduce motion: hiện đầy đủ ngay, không twinkle; ảnh trang trí ẩn khỏi accessibility.
+- [x] Đối chiếu `Main.dc.html`, ảnh `welcome-reference.webp` và mục timeline README. Chép peek sang asset runtime, không tạo ảnh mới hay dùng URL `/_blob/`.
+- [x] Giữ auth actions và error handling. Vùng teal co giãn min230; sóng đúng path/viewBox README, mascot vẽ sau sóng, spark ba nét; màn thấp cuộn để luôn tới Google và dòng bảo mật.
+- [x] Chạy timeline sau khi Welcome xuất hiện sau splash: mascot delay300/nảy1200, spark bật1400 rồi loop từ2400. Không sửa session restore để chạy animation. Reduce motion: hiện đầy đủ ngay, không twinkle; ảnh trang trí ẩn khỏi accessibility.
 - [ ] So Welcome light/dark ở chiều cao 844 và dưới770; kiểm bấm auth vẫn mở browser, cancel quay lại và lỗi đọc được.
 
 **Interfaces:** giữ `AuthHeader()` và các prop Button/GoogleButton, `signIn(mode)` hiện có.
@@ -401,3 +401,13 @@ Các mục này cần câu trả lời trước task tương ứng; chấp thu�
 ```text
 docs: plan the UI redesign against the revised design handoff
 ```
+
+## Kết quả Task 2 — 02/11/2026
+
+- Đã thay sóng bằng path/viewBox của Main; header min230, mascot180×124 ở left12/bottom86, vẽ sau sóng. Asset runtime là bản sao nguyên vẹn (SHA-256 trùng docs). Welcome giữ ScrollView, auth actions và error handling; không đổi root/session.
+- Timeline dùng withDelay/withSequence/withTiming để giữ chính xác các mốc 28→-6→2→0 trong1200ms; spark bật1400ms, twinkle từ2400ms chu kỳ3000ms. Đây là lựa chọn dùng sequence thay spring để kiểm soát các mốc của artboard. Kích thước/timing mới nằm trong WelcomeArt. Reduce motion hiển thị ngay final state, không tạo loop; cleanup hủy shared-value animation.
+- Lượt kiểm cuối: npx expo lint và npx tsc --noEmit exit0; cả10 script logic PASS; git diff --check không có lỗi. Visual light/dark ở844px và màn thấp, auth browser/cancel và motion trên thiết bị chưa xác minh; checkbox nghiệm thu visual giữ nguyên chưa tick.
+- Đã thử khởi động AVD ELCA_Pixel_8_API_36. SDK mặc định thiếu system image; chạy lại với ANDROID_HOME/ANDROID_SDK_ROOT chỉ cho tiến trình trỏ D:/Android/Sdk, ADB thấy emulator nhưng boot chưa có dịch vụ package. Không thay cấu hình SDK/AVD và không xóa data.
+- Không thêm test kiểm lại từng dòng style hay keyframe; dùng typecheck/lint/check hiện có và nghiệm thu thiết bị. Task 3 chưa bắt đầu.
+
+- Metro đã khởi động nhưng request bundle localhost bị sandbox chặn; thử lại ngoài sandbox bị timeout, chưa xác minh bundle Android. Lượt kiểm cuối không còn tiến trình emulator, nên chưa có screenshot hay kết quả motion.
