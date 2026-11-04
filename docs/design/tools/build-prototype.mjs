@@ -28,7 +28,7 @@ const GROUPS = [
   ]],
   ['Trợ lý AI', [
     ['AiConversations', 'Cuộc trò chuyện'], ['AiChatNew', 'Cuộc trò chuyện mới'], ['AiChat', 'Đang trả lời'],
-    ['AiChatError', 'Gửi lỗi, đính kèm ảnh'], ['AiChatActions', 'Đổi tên, lưu trữ'],
+    ['AiChatError', 'Gửi lỗi, đính kèm ảnh'], ['AiChatActions', 'Đổi tên, lưu trữ'], ['AiChatSheet', 'Popup hỏi Elly từ tab'],
   ]],
 ];
 

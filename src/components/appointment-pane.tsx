@@ -14,6 +14,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, cardShadow } from '@/constants/theme';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useTheme } from '@/hooks/use-theme';
+import { appointmentReportRange } from '@/utils/reports';
 import {
   canEdit,
   getAppointments,
@@ -45,22 +46,32 @@ const EMPTY: Record<AppointmentStatus, string> = {
 };
 
 /** The "Lịch khám" pane of the Schedule tab: one elder's appointments, by status. */
-export function AppointmentPane({ elder }: { elder: ElderProfile }) {
+export function AppointmentPane({ elder, initialStatus = 'SCHEDULED', range }: {
+  elder: ElderProfile;
+  initialStatus?: AppointmentStatus;
+  range?: { from: string; to: string };
+}) {
   const focused = useIsFocused();
-  const [status, setStatus] = useState<AppointmentStatus>('SCHEDULED');
+  const [status, setStatus] = useState<AppointmentStatus>(initialStatus);
   // Counts each return to the tab, so the list reads again after an add, edit, complete or cancel.
   const [seen, setSeen] = useState({ focused, visit: 0 });
   if (seen.focused !== focused) setSeen({ focused, visit: seen.visit + (focused ? 1 : 0) });
   // ponytail: a new key starts the list over, so it shows its skeleton again on each return.
   // Give usePagedList a refresh that keeps the old items if that ever bothers anyone.
-  const list = usePagedList(`${elder.id}:${status}:${seen.visit}`, (page) =>
-    getAppointments(elder.id, {
+  const list = usePagedList(`${elder.id}:${status}:${range?.from}:${range?.to}:${seen.visit}`, (page) => {
+    const effective = range && appointmentReportRange(status, range);
+    if (effective && Date.parse(effective.from) >= Date.parse(effective.to)) return Promise.resolve({
+      content: [], number: page, size: 20, totalElements: 0, totalPages: 0, first: true, last: true, empty: true,
+    });
+    return getAppointments(elder.id, {
       status,
+      from: effective?.from,
+      to: effective?.to,
       page,
       size: 20,
       sort: [status === 'SCHEDULED' ? 'appointmentAt,asc' : 'appointmentAt,desc'],
-    }),
-  );
+    });
+  });
   const now = new Date();
   // The first one still ahead gets the full card. SCHEDULED ones already past sit above it,
   // waiting for "Đánh dấu đã khám".
@@ -94,6 +105,9 @@ export function AppointmentPane({ elder }: { elder: ElderProfile }) {
 
   return (
     <View style={styles.list}>
+      {range ? <ThemedText type="caption" themeColor="textSecondary">
+        {new Date(range.from).toLocaleDateString('vi-VN')} – {new Date(Date.parse(range.to) - 1).toLocaleDateString('vi-VN')}
+      </ThemedText> : null}
       <ChoiceChips
         label="Trạng thái lịch khám"
         labelHidden

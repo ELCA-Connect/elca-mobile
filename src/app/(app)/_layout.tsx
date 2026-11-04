@@ -6,6 +6,7 @@ import { NotificationBanner, type BannerMessage } from '@/components/notificatio
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { openFromPush } from '@/services/notification-links';
+import { resetAiDraft } from '@/services/ai-draft';
 import { startPush } from '@/services/push';
 import { refreshUnread } from '@/services/unread';
 
@@ -45,6 +46,7 @@ export default function AppLayout() {
     return () => {
       subscription.remove();
       stopPush();
+      resetAiDraft();
     };
   }, []);
 
@@ -55,6 +57,9 @@ export default function AppLayout() {
         {/* Pushed over the tabs, with the stack's own header for the title and the way back. */}
         <Stack.Screen name="edit-profile" options={{ ...formHeader, title: 'Thông tin cá nhân' }} />
         <Stack.Screen name="notification-devices" options={{ ...formHeader, title: 'Thông báo & thiết bị' }} />
+        <Stack.Screen name="ai/index" options={{ ...formHeader, title: 'Elly' }} />
+        <Stack.Screen name="ai/new" options={{ ...formHeader, title: 'Cuộc trò chuyện mới' }} />
+        <Stack.Screen name="ai/[conversationId]" options={{ ...formHeader, title: 'Elly' }} />
         <Stack.Screen name="elder/new" options={{ ...formHeader, title: 'Thêm người thân' }} />
         {/* "Sửa" in the header is set by the screen, which knows the user's role. */}
         <Stack.Screen

@@ -23,6 +23,8 @@ const symbols = {
   'monitor-heart': { ios: 'waveform.path.ecg', android: 'monitor_heart', web: 'monitor_heart' },
   'expand-more': { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' },
   'chevron-right': { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  'open-in-full': { ios: 'arrow.up.left.and.arrow.down.right', android: 'open_in_full', web: 'open_in_full' },
+  history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
   'check-circle': { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
@@ -45,6 +47,8 @@ const symbols = {
   notifications: { ios: 'bell', android: 'notifications', web: 'notifications' },
   smartphone: { ios: 'iphone', android: 'smartphone', web: 'smartphone' },
   desktop: { ios: 'desktopcomputer', android: 'desktop_windows', web: 'desktop_windows' },
+  chat: { ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' },
+  more: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
   notes: { ios: 'note.text', android: 'notes', web: 'notes' },
   'photo-camera': { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
 } as const satisfies Record<string, SymbolViewProps['name']>;

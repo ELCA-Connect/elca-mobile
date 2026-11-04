@@ -14,6 +14,14 @@ type Envelope = {
 
 export type ApiInit = Omit<RequestInit, 'headers'> & { headers?: Record<string, string> };
 
+/** Standard Blob parts work with SDK58 fetch; URI dictionaries do not. */
+export function multipartForm(data: unknown, files: { field: string; blob: Blob; name: string }[]) {
+  const form = new FormData();
+  if (data !== undefined) form.append('data', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  for (const file of files) form.append(file.field, file.blob, file.name);
+  return form;
+}
+
 export type SessionDeps = {
   /** The current access token. May refresh first when none is in memory. */
   getAccessToken: () => Promise<string>;

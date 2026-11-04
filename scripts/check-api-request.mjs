@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 
-import { ApiError, authorizedFetch, query, unwrap } from '../src/utils/api-request.ts';
+import { ApiError, authorizedFetch, multipartForm, query, unwrap } from '../src/utils/api-request.ts';
+
+// SDK58 fetch rejects React Native URI dictionaries: multipart parts must be Blob/File.
+const upload = multipartForm({ fullName: 'Kiểm thử multipart' }, [{ field: 'avatar', blob: new Blob(['image bytes'], { type: 'image/png' }), name: 'probe.png' }]);
+assert.equal(upload.get('data').type, 'application/json');
+assert.deepEqual(JSON.parse(await upload.get('data').text()), { fullName: 'Kiểm thử multipart' });
+assert.equal(upload.get('avatar').type, 'image/png');
+assert.equal(upload.get('avatar').name, 'probe.png');
+assert.equal(await upload.get('avatar').text(), 'image bytes');
+assert.equal(multipartForm(undefined, []).has('data'), false);
 
 const url = 'https://api.test/api/v1/users/me';
 

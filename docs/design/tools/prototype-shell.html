@@ -61,6 +61,9 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font); }
 
 /* Artboards were drawn at a fixed 390 x N; here they size to the frame and scroll. */
 .screen > div { width: 100% !important; height: auto !important; min-height: 100%; }
+/* A screen that shows a sheet over a dimmed screen fills the phone, so the sheet sits on its bottom edge. */
+.screen:has(> div > section[role="dialog"]) { height: 100%; }
+.screen > div:has(> section[role="dialog"]) { height: 100% !important; }
 .screen > div > header { position: sticky; top: 0; z-index: 5; }
 .screen > div > header:not([style*="background"]) { background: #F4FAF9; }
 .screen nav[aria-label="Tab chính"] { position: sticky; bottom: 0; z-index: 5; }
@@ -85,6 +88,15 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font); }
 .elca-notch { animation: elca-notch-in .5s cubic-bezier(.3,1.25,.5,1) both; }
 .elca-dot { animation: elca-dot-in .5s cubic-bezier(.3,1.25,.5,1) both; }
 .elca-tab-on { animation: elca-tab-pop .4s ease-out .15s both; }
+/* Elly: floating button above the tab bar, first-visit hint on Home, quick-ask sheet. Keep in sync with the artboards. */
+@keyframes elca-fab-bob { 0%, 100% { transform: none } 50% { transform: translateY(-3px) } }
+@keyframes elca-hint-in { from { opacity: 0; transform: translateX(8px) } to { opacity: 1; transform: none } }
+@keyframes elca-sheet-in { from { transform: translateY(100%) } to { transform: none } }
+@keyframes elca-scrim-in { from { opacity: 0 } to { opacity: 1 } }
+.elca-fab { animation: elca-fab-bob 3.2s ease-in-out 1s infinite; }
+.elca-hint { animation: elca-hint-in .3s ease-out .8s both; }
+.elca-sheet { animation: elca-sheet-in .32s cubic-bezier(.2,.9,.3,1) both; }
+.elca-scrim { animation: elca-scrim-in .25s ease-out both; }
 .elca-spark { transform-box: fill-box; transform-origin: 0% 100%; animation: elca-spark .4s ease-out 1.4s both, elca-twinkle 3s ease-in-out 2.4s infinite; }
 @media (prefers-reduced-motion: reduce) { .screen * { animation: none !important; } }
 

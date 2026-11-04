@@ -1,4 +1,4 @@
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -41,8 +41,14 @@ type Pane = 'medications' | 'appointments';
 export default function ScheduleScreen() {
   const bottom = useTabContentInset();
   const focused = useIsFocused();
+  const navigation = useNavigation<{ setParams: (params: { from?: string; to?: string; status?: string }) => void }>();
   // In the URL, so a shortcut elsewhere (Chi tiết hồ sơ) can open the pane it means.
-  const { view: asked } = useLocalSearchParams<{ view?: string }>();
+  const { view: asked, status: askedStatus, from, to } = useLocalSearchParams<{ view?: string; status?: string; from?: string; to?: string }>();
+  const appointmentStatus = askedStatus === 'COMPLETED' || askedStatus === 'CANCELLED' ? askedStatus : 'SCHEDULED';
+  const appointmentRange = from && to && Number.isFinite(Date.parse(from)) && Number.isFinite(Date.parse(to)) && Date.parse(from) < Date.parse(to) ? { from, to } : undefined;
+  useEffect(() => {
+    if (!focused && (from || to || askedStatus)) navigation.setParams({ from: undefined, to: undefined, status: undefined });
+  }, [focused, from, to, askedStatus, navigation]);
   const view: Pane = asked === 'appointments' ? 'appointments' : 'medications';
   const [day, setDay] = useState(() => ({ ...dayBounds(), revision: 0 }));
 
@@ -92,7 +98,10 @@ export default function ScheduleScreen() {
           {view === 'medications' ? (
             <Medications key={day.start} elder={elder} day={day} />
           ) : (
-            <AppointmentPane elder={elder} />
+            <View style={{ gap: Spacing.three }}>
+              {appointmentRange ? <Button variant="outline" label="Xem tất cả lịch khám" onPress={() => router.setParams({ from: undefined, to: undefined, status: undefined })} /> : null}
+              <AppointmentPane key={`${appointmentStatus}:${from}:${to}`} elder={elder} initialStatus={appointmentStatus} range={appointmentRange} />
+            </View>
           )}
         </ScrollView>
       )}
@@ -208,7 +217,7 @@ function Medications({
     } catch (caught) {
       if (caught instanceof ApiError && caught.code === 'MEDICATION_INTAKE_NOT_PENDING') {
         setAttempt((count) => count + 1);
-        return 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
+        return 'Liều này không còn chờ ghi nhận. Danh sách đã được tải lại.';
       }
       return errorMessage(caught);
     } finally {
@@ -364,18 +373,19 @@ function MissedCard({ title, message }: { title: string; message: string }) {
   const theme = useTheme();
 
   return (
-    <View
-      accessible
-      accessibilityLabel={`${title}. ${message}`}
-      style={[styles.missed, { backgroundColor: theme.warningSoft, borderColor: theme.warning }]}>
+    <View style={[styles.missed, { backgroundColor: theme.warningSoft, borderColor: theme.warning }]}>
       <Icon name="warning" size={24} color={theme.warningStrong} />
-      <View style={styles.flex}>
-        <ThemedText type="label" themeColor="onWarningSoft" style={styles.bold}>
-          {title}
-        </ThemedText>
-        <ThemedText type="caption" themeColor="onWarningSoft">
-          {message}
-        </ThemedText>
+      <View style={[styles.flex, styles.missedBody]}>
+        <View accessible accessibilityLabel={`${title}. ${message}`}>
+          <ThemedText type="label" themeColor="onWarningSoft" style={styles.bold}>
+            {title}
+          </ThemedText>
+          <ThemedText type="caption" themeColor="onWarningSoft">
+            {message}
+          </ThemedText>
+        </View>
+        {/* The one next step: Elly's new chat already suggests "Quên một liều thuốc… thì nên làm gì?". */}
+        <Button variant="outline" label="Hỏi Elly nên làm gì" onPress={() => router.push('/ai/new')} />
       </View>
     </View>
   );
@@ -393,6 +403,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   flex: { flex: 1 },
+  missedBody: { gap: Spacing.twoHalf },
   bold: { fontFamily: Fonts.bold },
   tile: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

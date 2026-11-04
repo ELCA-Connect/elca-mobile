@@ -91,7 +91,7 @@ assert.equal(subline(item, now), 'Lê Thị Lan • 09:00');
 assert.equal(subline({ ...item, elderProfileName: null }, now), '09:00');
 assert.equal(
   notificationLabel(item, false, now),
-  'Chưa đọc. Nhắc lịch khám ngày mai. Khám tim mạch định kỳ lúc 09:00.. Lê Thị Lan • 09:00',
+  'Chưa đọc. Nhắc lịch khám ngày mai. Khám tim mạch định kỳ lúc 09:00. Lê Thị Lan • 09:00',
 );
 assert.equal(
   notificationLabel({ ...item, body: null }, true, now),
