@@ -7,6 +7,7 @@ import {
 import { Image } from 'expo-image';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -61,6 +62,8 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={theme}>
+      {/* Dark icons on the light screens, light icons in dark mode. Welcome overrides it while it is shown. */}
+      <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)/welcome" />
@@ -91,6 +94,7 @@ function LaunchError({ message }: { message: string }) {
   return (
     <ThemedView
       style={[styles.screen, { paddingTop: top + Spacing.four, paddingBottom: bottom + Spacing.four }]}>
+      <StatusBar style="auto" />
       <View style={styles.message}>
         {/* The navy part of the colour mark disappears on the dark background, so tint it there. */}
         <Image

@@ -1,7 +1,7 @@
 import { Stack, router, useIsFocused } from 'expo-router';
 import { Image } from 'expo-image';
 import * as Crypto from 'expo-crypto';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiComposer } from '@/components/ai-composer';
@@ -15,7 +15,7 @@ import { ListCard, ListRow } from '@/components/list-card';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { AiLayout, Radius, Spacing } from '@/constants/theme';
+import { AiLayout, Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getAiConversation, sendAiChat, type AiConversationDetail, type AiMessage as Message } from '@/services/api';
 import { ApiError } from '@/utils/api-request';
@@ -25,7 +25,17 @@ import { aiErrorText, isAiDraft, makeAiHandoff, makeAiPrompt, mergeAiMessages, v
 type Failed = { prompt: AiPrompt; error: string };
 const SUGGESTIONS = ['Nhịp tim bình thường của người lớn tuổi là bao nhiêu?', 'Làm sao giúp người lớn tuổi ngủ ngon hơn?', 'Quên một liều thuốc huyết áp thì nên làm gì?'];
 
-export function AiChat({ conversationId }: { conversationId?: string }) {
+/** Set when the chat sits inside the quick-ask popup instead of its own screen. */
+export type AiChatEmbed = {
+  /** The first answer gave an id, or the conversation is gone (undefined): the popup re-keys the chat. */
+  onConversation: (conversationId?: string) => void;
+  /** Before the first question: `before`, then `suggestions` as chips that send themselves, then `after`. */
+  before: ReactNode;
+  suggestions: string[];
+  after: ReactNode;
+};
+
+export function AiChat({ conversationId, embedded }: { conversationId?: string; embedded?: AiChatEmbed }) {
   const [initial] = useState(() => readAiDraft(conversationId));
   const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
@@ -47,6 +57,8 @@ export function AiChat({ conversationId }: { conversationId?: string }) {
   const scroll = useRef<ScrollViewInstance>(null);
   const nearBottom = useRef(true);
   useEffect(() => { mounted.current = true; clearAiDraft(conversationId); return () => { mounted.current = false; }; }, [conversationId]);
+  // The popup's setter is a stable module function; the full-screen chat navigates instead.
+  const leave = embedded?.onConversation;
   const apply = (found: AiConversationDetail) => setData((previous) => !previous || found.conversation.version >= previous.conversation.version ? found : previous);
   useEffect(() => {
     if (!conversationId || !focused) return;
@@ -60,13 +72,15 @@ export function AiChat({ conversationId }: { conversationId?: string }) {
         if (found.messages.some((item) => item.status === 'PROCESSING')) timer = setTimeout(read, AiLayout.pollInterval);
       } catch (caught) {
         if (!active) return;
-        if (caught instanceof ApiError && caught.code === 'AI_CONVERSATION_NOT_FOUND') { router.replace('/ai'); return; }
+        if (caught instanceof ApiError && caught.code === 'AI_CONVERSATION_NOT_FOUND') { if (leave) leave(undefined); else router.replace('/ai'); return; }
+        // GET answers 409 for an archived conversation: the popup starts a new one, the full screen says why.
+        if (caught instanceof ApiError && caught.code === 'AI_CONVERSATION_ARCHIVED') { if (leave) leave(undefined); else setError(aiErrorText(caught.code)); return; }
         setError(caught instanceof ApiError ? caught.message : 'Không tải được cuộc trò chuyện.');
       }
     }
     read();
     return () => { active = false; clearTimeout(timer); };
-  }, [conversationId, focused, attempt]);
+  }, [conversationId, focused, attempt, leave]);
   async function reload() {
     if (!conversationId) return;
     const found = await getAiConversation(conversationId);
@@ -93,7 +107,8 @@ export function AiChat({ conversationId }: { conversationId?: string }) {
       if (isAiDraft(text, images, prompt)) { setText(''); setImages([]); }
       if (!conversationId) {
         saveAiDraft(result.conversationId, makeAiHandoff(result.conversationId, text, images, failures, local, prompt));
-        router.replace({ pathname: '/ai/[conversationId]', params: { conversationId: result.conversationId } });
+        if (embedded) embedded.onConversation(result.conversationId);
+        else router.replace({ pathname: '/ai/[conversationId]', params: { conversationId: result.conversationId } });
       } else {
         // A duplicate response is reconciled with GET; never append an answer from both paths.
         try {
@@ -107,7 +122,7 @@ export function AiChat({ conversationId }: { conversationId?: string }) {
     } catch (caught) {
       if (!mounted.current) return;
       const code = caught instanceof ApiError ? caught.code : undefined;
-      if (code === 'AI_CONVERSATION_NOT_FOUND') { router.replace('/ai'); return; }
+      if (code === 'AI_CONVERSATION_NOT_FOUND') { if (embedded) embedded.onConversation(undefined); else router.replace('/ai'); return; }
       if (code === 'AI_CONVERSATION_ARCHIVED') { setAttempt((value) => value + 1); setError(aiErrorText(code)); }
       if (code === 'AI_MESSAGE_PROCESSING_CONFLICT' && conversationId) setAttempt((value) => value + 1);
       const message = caught instanceof ApiError && caught.status >= 500 && !code?.startsWith('AI_') ? 'Elly tạm thời không hoạt động.' : aiErrorText(code);
@@ -123,14 +138,20 @@ export function AiChat({ conversationId }: { conversationId?: string }) {
     refreshedImages.current.add(attachmentId); setAttempt((value) => value + 1);
   };
   return <ThemedView style={styles.screen}>
-    <Stack.Screen options={{ title: data?.conversation.title || (conversationId ? 'Elly' : 'Cuộc trò chuyện mới'), headerRight: data?.conversation.status === 'ACTIVE' ? () => <Pressable accessibilityRole="button" accessibilityLabel="Tùy chọn cuộc trò chuyện" disabled={waiting} onPress={() => setActions(true)} style={styles.icon}><Icon name="more" color={theme.text} /></Pressable> : undefined }} />
+    {embedded ? null : <Stack.Screen options={{ title: data?.conversation.title || (conversationId ? 'Elly' : 'Cuộc trò chuyện mới'), headerRight: data?.conversation.status === 'ACTIVE' ? () => <Pressable accessibilityRole="button" accessibilityLabel="Tùy chọn cuộc trò chuyện" disabled={waiting} onPress={() => setActions(true)} style={styles.icon}><Icon name="more" color={theme.text} /></Pressable> : undefined }} />}
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}
         onScroll={({ nativeEvent: event }) => { nearBottom.current = event.contentSize.height - event.layoutMeasurement.height - event.contentOffset.y < AiLayout.preview; }} scrollEventThrottle={16}
         onContentSizeChange={() => { if (nearBottom.current) scroll.current?.scrollToEnd({ animated: false }); }}>
         {error ? <ErrorNotice message={error} onRetry={() => { setError(undefined); setAttempt((value) => value + 1); }} /> : null}
         {conversationId && !data && !error ? <View accessibilityLabel="Đang tải cuộc trò chuyện" accessible><Skeleton width="100%" height={AiLayout.preview} radius={Radius.card} /></View> : null}
-        {!conversationId && !messages.length ? <>
+        {!conversationId && !messages.length && embedded ? <>
+          {embedded.before}
+          <ThemedText type="overline" themeColor="textSecondary" accessibilityRole="header">Gợi ý</ThemedText>
+          <View style={styles.chips}>{embedded.suggestions.map((question) => <Pressable key={question} accessibilityRole="button" onPress={() => send(makeAiPrompt(Crypto.randomUUID(), question, []))} style={({ pressed }) => [styles.chip, { backgroundColor: theme.surface, borderColor: theme.primary, opacity: pressed ? 0.7 : 1 }]}><ThemedText type="caption" themeColor="primary" style={styles.chipText}>{question}</ThemedText></Pressable>)}</View>
+          {embedded.after}
+        </> : null}
+        {!conversationId && !messages.length && !embedded ? <>
           <Image source={require('@/assets/images/mascot/mascot-wave.png')} style={styles.wave} accessibilityElementsHidden />
           <ThemedText type="subheading" style={styles.center}>Bạn muốn hỏi Elly điều gì?</ThemedText>
           <ThemedText type="body" themeColor="textSecondary" style={styles.center}>Đặt câu hỏi về sức khỏe, thuốc hay cách chăm sóc. Có thể gửi kèm ảnh.</ThemedText>
@@ -162,5 +183,8 @@ const styles = StyleSheet.create({
   icon: { width: AiLayout.touchTarget, height: AiLayout.touchTarget, alignItems: 'center', justifyContent: 'center' },
   wave: { width: AiLayout.wave, height: AiLayout.wave, alignSelf: 'center' }, center: { textAlign: 'center' },
   notice: { padding: Spacing.three, borderRadius: Radius.card, gap: Spacing.two },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  chip: { minHeight: AiLayout.touchTarget, justifyContent: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, borderRadius: AiLayout.composerRadius, borderWidth: 1 },
+  chipText: { fontFamily: Fonts.medium },
   message: { gap: Spacing.two }, failure: { alignSelf: 'flex-end', maxWidth: AiLayout.bubbleWidth, gap: Spacing.two },
 });

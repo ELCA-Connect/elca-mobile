@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { clearAiDraft, readAiDraft, resetAiDraft, saveAiDraft } from '../src/services/ai-draft.ts';
-import { aiErrorText, isAiDraft, makeAiHandoff, makeAiPrompt, mergeAiMessages, validateAiPrompt, validateAiTitle } from '../src/utils/ai-chat.ts';
+import { aiAnswerBlocks, aiErrorText, isAiDraft, makeAiHandoff, makeAiPrompt, mergeAiMessages, validateAiPrompt, validateAiTitle } from '../src/utils/ai-chat.ts';
 const image = { uri: 'file:///probe.png', name: 'probe.png', type: 'image/png', size: 100 };
 assert.ok(validateAiPrompt('', []));
 assert.equal(validateAiPrompt('a'.repeat(4000), []), undefined);
@@ -48,4 +48,15 @@ const server = [{ messageId: 'server', clientMessageId: 'uuid', messageRole: 'US
 const local = [{ messageId: 'local', clientMessageId: 'uuid', messageRole: 'USER', sequenceNumber: 999 }];
 assert.deepEqual(mergeAiMessages(server, local), server);
 assert.equal(mergeAiMessages([...server, ...server], []).length, 1);
+// Answers arrive as light Markdown: bullets, numbered steps, headings and **bold** become blocks, no raw marks.
+assert.deepEqual(aiAnswerBlocks('Chào bạn.\n\n**Nên đi khám nếu:**\n*   Nhịp tim **dưới 50**.\n- Chóng mặt\n2. Gọi 115\n### Lưu ý'), [
+  { kind: 'text', spans: [{ text: 'Chào bạn.', bold: false }] },
+  { kind: 'text', spans: [{ text: 'Nên đi khám nếu:', bold: true }] },
+  { kind: 'bullet', marker: '•', spans: [{ text: 'Nhịp tim ', bold: false }, { text: 'dưới 50', bold: true }, { text: '.', bold: false }] },
+  { kind: 'bullet', marker: '•', spans: [{ text: 'Chóng mặt', bold: false }] },
+  { kind: 'bullet', marker: '2.', spans: [{ text: 'Gọi 115', bold: false }] },
+  { kind: 'text', spans: [{ text: 'Lưu ý', bold: true }] },
+]);
+assert.deepEqual(aiAnswerBlocks('Không có dấu gì'), [{ kind: 'text', spans: [{ text: 'Không có dấu gì', bold: false }] }]);
+assert.deepEqual(aiAnswerBlocks('  \n\n'), []);
 console.log('AI: validation, immutable retry payload and message reconciliation PASS');

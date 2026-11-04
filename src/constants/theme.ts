@@ -7,9 +7,12 @@ import { Platform } from 'react-native';
 
 const Palette = {
   tabGray: '#F1F3F4',
-  tealActive: '#00897A',
-  grayIcon: '#6B7378',
-  tealIndicator: '#14B8A0',
+  // Icon-only tabs: the open tab differs by lightness, not hue alone (6.0:1 against 3.1:1 on the
+  // bar), and the dot reaches 3:1. The design's #00897A / #6B7378 / #14B8A0 sat at 3.9 / 4.3 / 2.3.
+  tealActive: '#00685D',
+  grayIcon: '#858C91',
+  tealIndicator: '#0F9A86',
+  darkTabIcon: '#8193AD',
   yellowSpark: '#F2DC5D',
   darkSurface: '#183153',
   darkPrimary: '#6FD8C8',
@@ -44,15 +47,16 @@ export const Colors = {
     tabShadow: Palette.tabShadow,
     tabEdgeShadow: Palette.tabEdgeShadow,
     tabIndicatorGlow: Palette.indicatorGlow,
-    // Status colours (docs/design/README.md, "Token"). `success` and `warning` are too light for
-    // text on a surface: they fill dots and bars, and text uses the on*Soft or *Strong token.
+    // Status colours (docs/design/README.md, "Token"). `success` and `warning` fill dots, bars,
+    // report cells and borders, so they reach 3:1 on a card (WCAG 1.4.11); the Stitch values
+    // #52B788 / #F4A261 only reached 2.5:1 / 2.1:1. Text uses the on*Soft or *Strong token.
     secondary: '#2B6485',
     secondarySoft: '#E6EFF5',
     onSecondarySoft: '#1E4A63',
-    success: '#52B788',
+    success: '#2F9464',
     successSoft: '#E7F5EE',
     onSuccessSoft: '#1E6B47',
-    warning: '#F4A261',
+    warning: '#C96A22',
     warningStrong: '#A3561B',
     warningSoft: '#FDEFE3',
     onWarningSoft: '#8A4A0F',
@@ -83,7 +87,7 @@ export const Colors = {
     onAuthHeader: '#FFFFFF',
     tabSurface: Palette.darkSurface,
     tabActive: Palette.darkPrimary,
-    tabInactive: Palette.darkSecondaryText,
+    tabInactive: Palette.darkTabIcon,
     tabIndicator: Palette.darkPrimary,
     mascotSpark: Palette.yellowSpark,
     tabShadow: Palette.darkShadow,
@@ -170,6 +174,16 @@ export const Spacing = {
   six: 64,
 } as const;
 
+/** The Elly button above the tab bar and its quick-ask popup (docs/design/README.md). Durations are ms. */
+export const Elly = {
+  button: 56, buttonBorder: 2, buttonImage: 52, buttonRight: 2, buttonAboveBar: 18,
+  bob: 3, bobDuration: 3200, bobDelay: 1000, bobCount: 3,
+  hintDelay: 800, hintDuration: 300,
+  sheetHeight: '83%' as const, sheetRadius: 24, sheetDuration: 320, scrimDuration: 250,
+  sheetEasing: [0.2, 0.9, 0.3, 1] as const,
+  handleWidth: 40, handleHeight: 4, avatar: 40,
+} as const;
+
 /** Floating tabs, measured against the 390 px artboards. Durations are milliseconds. */
 export const TabBar = {
   height: 64,
@@ -183,6 +197,7 @@ export const TabBar = {
   iconSize: 26,
   iconGlowWidth: 4,
   strokeWidth: 1.8,
+  activeStrokeWidth: 2.3,
   arcHeight: 16,
   duration: 500,
   iconDuration: 400,

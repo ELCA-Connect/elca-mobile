@@ -108,3 +108,33 @@ export function reportWeeks<T>(days: T[]) {
   for (let index = 0; index < days.length; index += 7) groups.push(days.slice(index, index + 7));
   return groups;
 }
+
+const PARTS_OF_DAY = [['buổi sáng', 4, 11], ['buổi trưa', 11, 14], ['buổi chiều', 14, 18]] as const;
+const partOfDay = (iso: string) => {
+  const hour = new Date(iso).getHours();
+  return PARTS_OF_DAY.find(([, from, to]) => hour >= from && hour < to)?.[0] ?? 'buổi tối';
+};
+
+/** Missed and skipped doses folded into one row per medication (most missed first) and one sentence,
+ *  so a long period reads as a pattern rather than a ledger of every dose. */
+export function exceptionsByMedication(exceptions: MedicationIntake[]) {
+  const grouped = new Map<string, { medicationId: string; name: string; missed: number; skipped: number; lastAt: string; lastNote?: string }>();
+  const ordered = [...exceptions].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+  for (const item of ordered) {
+    const row = grouped.get(item.medicationId) ?? { medicationId: item.medicationId, name: item.medicationName, missed: 0, skipped: 0, lastAt: item.scheduledAt };
+    if (item.status === 'MISSED') row.missed++; else row.skipped++;
+    row.lastAt = item.scheduledAt;
+    if (item.notes) row.lastNote = item.notes;
+    grouped.set(item.medicationId, row);
+  }
+  const medications = [...grouped.values()].sort((a, b) => b.missed - a.missed || b.skipped - a.skipped || a.name.localeCompare(b.name));
+  const missed = exceptions.filter((item) => item.status === 'MISSED').length;
+  const skipped = exceptions.length - missed;
+  if (!exceptions.length) return { medications, sentence: undefined };
+  const counts = new Map<string, number>();
+  for (const item of exceptions) counts.set(partOfDay(item.scheduledAt), (counts.get(partOfDay(item.scheduledAt)) ?? 0) + 1);
+  const [part, most] = [...counts].sort((a, b) => b[1] - a[1])[0];
+  const total = [missed ? `${missed} liều bị lỡ` : '', skipped ? `${skipped} liều bỏ qua` : ''].filter(Boolean).join(' và ');
+  const pattern = exceptions.length >= 3 && most * 2 > exceptions.length ? `, phần lớn vào ${part}` : '';
+  return { medications, sentence: `${total} trong kỳ${pattern}.` };
+}

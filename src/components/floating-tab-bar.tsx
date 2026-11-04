@@ -1,14 +1,17 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image } from 'expo-image';
 import Animated, {
-  cancelAnimation, Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle,
+  cancelAnimation, Easing, FadeInRight, ReduceMotion, useAnimatedProps, useAnimatedStyle,
   useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Mask, Path, Rect } from 'react-native-svg';
 
-import { TabBar, tabIndicatorShadow, tabShadow } from '@/constants/theme';
+import { ThemedText } from '@/components/themed-text';
+import { Elly, Fonts, Radius, Spacing, TabBar, cardShadow, tabIndicatorShadow, tabShadow } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { dismissEllyHint, ellyHintThisLaunch, openElly } from '@/services/elly';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -52,11 +55,57 @@ function TabIcon({ name, selected }: { name: string; selected: boolean }) {
     <Animated.View aria-hidden style={style}>
       <Svg width={TabBar.iconSize} height={TabBar.iconSize} viewBox="0 0 24 24"
         fill="none" stroke={selected ? theme.tabActive : theme.tabInactive}
-        strokeWidth={TabBar.strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+        strokeWidth={selected ? TabBar.activeStrokeWidth : TabBar.strokeWidth} strokeLinecap="round" strokeLinejoin="round">
         {selected ? <G stroke={theme.tabIndicatorGlow} strokeWidth={TabBar.iconGlowWidth}>{shape}</G> : null}
         {shape}
       </Svg>
     </Animated.View>
+  );
+}
+
+const bob = {
+  animationName: { '0%': { transform: [{ translateY: 0 }] }, '50%': { transform: [{ translateY: -Elly.bob }] }, '100%': { transform: [{ translateY: 0 }] } },
+  animationDuration: `${Elly.bobDuration}ms`,
+  animationDelay: `${Elly.bobDelay}ms`,
+  animationTimingFunction: 'ease-in-out',
+  // A few bobs, then still: an endless loop on every tab costs battery and keeps the screen from
+  // ever going idle (UI Automator and test tools then cannot read it).
+  animationIterationCount: Elly.bobCount,
+} as const;
+
+/** The round Elly button over the right end of the bar; opens the quick-ask popup on every tab. */
+function EllyButton({ home }: { home: boolean }) {
+  const theme = useTheme();
+  const reduced = useReducedMotion();
+  const [hint, setHint] = useState(false);
+
+  useEffect(() => {
+    if (!home) return;
+    let active = true;
+    ellyHintThisLaunch().then((show) => { if (active) setHint(show); });
+    return () => { active = false; };
+  }, [home]);
+
+  return (
+    <>
+      {hint && home ? (
+        <Animated.View aria-hidden pointerEvents="none"
+          entering={FadeInRight.delay(Elly.hintDelay).duration(Elly.hintDuration).reduceMotion(ReduceMotion.System)}
+          style={[styles.hint, { backgroundColor: theme.surface, borderColor: theme.border, boxShadow: cardShadow(theme.shadow) }]}>
+          <ThemedText type="caption" style={styles.hintText}>Hỏi Elly bất cứ lúc nào</ThemedText>
+        </Animated.View>
+      ) : null}
+      <Animated.View style={[styles.elly, !reduced && bob]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Hỏi Elly"
+          onPress={() => { dismissEllyHint(); setHint(false); openElly(); }}
+          style={({ pressed }) => [styles.ellyButton, {
+            backgroundColor: theme.surface, borderColor: theme.tabIndicator,
+            boxShadow: tabIndicatorShadow(theme.tabShadow), opacity: pressed ? 0.85 : 1,
+          }]}>
+          <Image source={require('@/assets/images/mascot/mascot-avatar.png')} style={[styles.ellyImage, { backgroundColor: theme.backgroundSelected }]} accessibilityElementsHidden />
+        </Pressable>
+      </Animated.View>
+    </>
   );
 }
 
@@ -90,11 +139,14 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
     return () => { cancelAnimation(center); cancelAnimation(jump); };
   }, [target, reduced, center, jump]);
 
-  const notch = useAnimatedProps(() => {
-    const cx = reduced ? target : center.get();
+  const notchPath = (cx: number) => {
+    'worklet';
     const half = TabBar.notchWidth / 2;
-    return { d: `M${cx - half} ${-TabBar.notchLip} C${cx - TabBar.notchOuterControl} ${-TabBar.notchLip} ${cx - TabBar.notchInnerControl} ${TabBar.notchDepth} ${cx} ${TabBar.notchDepth} C${cx + TabBar.notchInnerControl} ${TabBar.notchDepth} ${cx + TabBar.notchOuterControl} ${-TabBar.notchLip} ${cx + half} ${-TabBar.notchLip} Z` };
-  });
+    return `M${cx - half} ${-TabBar.notchLip} C${cx - TabBar.notchOuterControl} ${-TabBar.notchLip} ${cx - TabBar.notchInnerControl} ${TabBar.notchDepth} ${cx} ${TabBar.notchDepth} C${cx + TabBar.notchInnerControl} ${TabBar.notchDepth} ${cx + TabBar.notchOuterControl} ${-TabBar.notchLip} ${cx + half} ${-TabBar.notchLip} Z`;
+  };
+  const notch = useAnimatedProps(() => ({ d: notchPath(reduced ? target : center.get()) }));
+  // The same shape painted in the screen colour, so text scrolling under the bar does not show through.
+  const notchFill = useAnimatedProps(() => ({ d: notchPath(reduced ? target : center.get()) }));
   const dot = useAnimatedStyle(() => ({ transform: [
     { translateX: (reduced ? target : center.get()) - TabBar.dotRadius },
     { translateY: reduced ? 0 : jump.get() },
@@ -117,6 +169,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
               <AnimatedPath animatedProps={notch} fill="black" />
             </Mask>
           </Defs>
+          <AnimatedPath animatedProps={notchFill} fill={theme.background} />
           <Rect width={barWidth} height={TabBar.height} rx={TabBar.radius}
             fill={theme.tabSurface} mask="url(#tab-notch)" />
         </Svg>
@@ -143,6 +196,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
           );
         })}
       </View>
+      <EllyButton home={state.routes[state.index]?.name === 'index'} />
     </View>
   );
 }
@@ -157,4 +211,17 @@ const styles = StyleSheet.create({
     position: 'absolute', top: TabBar.dotOffsetY - TabBar.dotRadius,
     width: TabBar.dotRadius * 2, height: TabBar.dotRadius * 2, borderRadius: TabBar.dotRadius,
   },
+  elly: { position: 'absolute', right: Elly.buttonRight, bottom: TabBar.height + Elly.buttonAboveBar },
+  ellyButton: {
+    width: Elly.button, height: Elly.button, borderRadius: Elly.button / 2, borderWidth: Elly.buttonBorder,
+    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+  },
+  ellyImage: { width: Elly.buttonImage, height: Elly.buttonImage, borderRadius: Elly.buttonImage / 2 },
+  hint: {
+    position: 'absolute', right: Elly.buttonRight + Elly.button + Spacing.two,
+    bottom: TabBar.height + Elly.buttonAboveBar + Spacing.twoHalf,
+    paddingHorizontal: Spacing.twoHalf, paddingVertical: Spacing.two, borderWidth: 1,
+    borderRadius: Radius.card, borderBottomRightRadius: Spacing.one,
+  },
+  hintText: { fontFamily: Fonts.medium },
 });

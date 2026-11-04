@@ -102,7 +102,6 @@ export default function ProfileScreen() {
               <ListRow
                 divided
                 title="Đổi mật khẩu"
-                subtitle="Mở trang tài khoản ELCA trong trình duyệt"
                 leading={<Icon name="lock" size={24} color={theme.primary} />}
                 trailing={<Icon name="chevron-right" size={24} color={theme.textSecondary} />}
                 onPress={() => openBrowserAsync(accountUrl)}

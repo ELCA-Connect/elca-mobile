@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appointmentReportRange, buildMedicationReport, readReportIntakes, reportBounds, reportWeeks } from '../src/utils/reports.ts';
+import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, readReportIntakes, reportBounds, reportWeeks } from '../src/utils/reports.ts';
 
 const now = new Date(2026, 10, 3, 15);
 const { start, end } = reportBounds(7, now);
@@ -69,3 +69,20 @@ const to = new Date(end).toISOString();
 assert.equal(appointmentReportRange('SCHEDULED', { from, to }, now.getTime()).from, now.toISOString());
 assert.equal(appointmentReportRange('COMPLETED', { from, to }, now.getTime()).from, from);
 assert.equal(appointmentReportRange('CANCELLED', { from, to }, now.getTime()).from, from);
+
+// Missed and skipped doses grouped per medication, most missed first, with one summary sentence.
+const at = (day, hour) => new Date(2026, 10, day, hour).toISOString();
+const grouped = exceptionsByMedication([
+  intake('a1', 'MISSED', { medicationId: 'a', medicationName: 'Amlodipine', scheduledAt: at(1, 8) }),
+  intake('a2', 'MISSED', { medicationId: 'a', medicationName: 'Amlodipine', scheduledAt: at(2, 9) }),
+  intake('a3', 'SKIPPED', { medicationId: 'a', medicationName: 'Amlodipine', scheduledAt: at(3, 7), notes: 'Mẹ mệt' }),
+  intake('b1', 'MISSED', { medicationId: 'b', medicationName: 'Metformin', scheduledAt: at(2, 20) }),
+]);
+assert.deepEqual(grouped.medications.map((m) => [m.medicationId, m.missed, m.skipped, m.lastNote]), [
+  ['a', 2, 1, 'Mẹ mệt'], ['b', 1, 0, undefined],
+]);
+assert.equal(grouped.medications[0].lastAt, at(3, 7));
+assert.equal(grouped.sentence, '3 liều bị lỡ và 1 liều bỏ qua trong kỳ, phần lớn vào buổi sáng.');
+assert.equal(exceptionsByMedication([intake('x', 'MISSED', { scheduledAt: at(1, 20) })]).sentence, '1 liều bị lỡ trong kỳ.');
+assert.equal(exceptionsByMedication([]).sentence, undefined);
+console.log('Reports: missed and skipped doses grouped per medication PASS');

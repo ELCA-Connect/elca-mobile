@@ -117,6 +117,7 @@ The Swagger and the handoff documents do not say these yet, or say otherwise. Ke
 - `GET /appointments` with `status=SCHEDULED` and `sort=appointmentAt,asc|desc` works without `from`/`to`.
 - A created appointment's `appointmentAt` comes back in UTC (`…Z`) with seconds kept; convert with `zoneId`.
 - Every `PATCH /appointments/{id}`, `/complete` and `/cancel` answers 500 `INTERNAL_SERVER_ERROR` as of 2026-10-31, even for an unknown id (`GET` answers 404). Validation still runs first (a bad body gets 400). Edit, complete and cancel are coded from the Swagger and unverified end to end; the "no longer SCHEDULED" error code and whether a changed time moves PENDING reminders are still unmeasured.
+- `GET /ai/conversations/{id}` for an archived conversation answers 409 `AI_CONVERSATION_ARCHIVED` (measured 2026-11-04), not the conversation with `status: ARCHIVED`.
 - An error's useful part is the envelope `code` (`ApiError.code`), not the HTTP status alone.
 
 ## Code style
@@ -161,7 +162,7 @@ The Swagger and the handoff documents do not say these yet, or say otherwise. Ke
 The UI comes from the Stitch project **"Hệ thống ELCA"** (mobile, light mode). `docs/design/` holds everything needed to build from it without Stitch access: `artboards/*.dc.html` (one screen per file, every size and color inline), `prototype.html` (open in a browser to click through), and `README.md` (token table, `ThemedText` type map, which component to reuse, per-screen spec, shared states, accessibility). Read the screen's artboard and its README section before building it, and do not invent layouts. Artboards are HTML/CSS: translate them to React Native (no CSS Grid, `clamp()` or copied markup) on top of `themed-text` / `themed-view`.
 
 - **Domain:** family members following the health of an elderly relative: medications, appointments, alerts (falls, SOS), reports.
-- **Tokens** (already in `src/constants/theme.ts`, light values shown): background `#F4FAF9`; cards `#FFFFFF` with a 1px border `rgba(42,157,143,0.12)`; text navy `#001b3c`, never pure black; primary teal `#00685d`, secondary `#2b6485`; success `#52B788`, warning `#F4A261`, emergency `#E63946`. Radius: inputs 8, buttons 12, cards 16. Horizontal padding 16, touch target 44; the auth screens use 24 (`Spacing.four`).
+- **Tokens** (already in `src/constants/theme.ts`, light values shown): background `#F4FAF9`; cards `#FFFFFF` with a 1px border `rgba(42,157,143,0.12)`; text navy `#001b3c`, never pure black; primary teal `#00685d`, secondary `#2b6485`; success `#2F9464`, warning `#C96A22` (darker than Stitch's `#52B788` / `#F4A261` so status graphics reach 3:1), emergency `#E63946`. Radius: inputs 8, buttons 12, cards 16. Horizontal padding 16, touch target 44; the auth screens use 24 (`Spacing.four`).
 - **Typography:** Lexend only, numbers and metrics included. Stitch names Outfit, which has no Vietnamese glyphs; read it as Lexend. Never Geist Mono, Inter, Roboto or serifs.
 - **Rules that change implementation:**
   - Emergency red is only for SOS, falls and abnormal vitals, never for decoration. A missed dose, an allergy or a low battery uses warning.

@@ -53,3 +53,21 @@ export function aiErrorText(code?: string) {
   };
   return messages[code ?? ''] ?? 'Elly chưa trả lời kịp.';
 }
+
+export type AiSpan = { text: string; bold: boolean };
+export type AiBlock = { kind: 'text' | 'bullet'; marker?: string; spans: AiSpan[] };
+/** Elly answers in light Markdown. Each line becomes a block: bullets and numbered steps keep a marker,
+ *  headings become bold text, and `**bold**` becomes a span, so no raw `*` or `#` reaches the screen. */
+export function aiAnswerBlocks(content: string): AiBlock[] {
+  const spans = (text: string) => text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean)
+    .map((part) => part.startsWith('**') && part.endsWith('**') ? { text: part.slice(2, -2), bold: true } : { text: part, bold: false });
+  return content.split('\n').map((line) => line.trim()).filter(Boolean).map((line): AiBlock => {
+    const bullet = /^[-*•]\s+(.*)$/.exec(line);
+    if (bullet) return { kind: 'bullet', marker: '•', spans: spans(bullet[1]) };
+    const step = /^(\d+[.)])\s+(.*)$/.exec(line);
+    if (step) return { kind: 'bullet', marker: step[1].replace(')', '.'), spans: spans(step[2]) };
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (heading) return { kind: 'text', spans: spans(heading[1]).map((span) => ({ ...span, bold: true })) };
+    return { kind: 'text', spans: spans(line) };
+  });
+}

@@ -14,7 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { getAppointments, getIntakes, getMedications, type AppointmentStatus, type ElderProfile, type MedicationIntake } from '@/services/api';
 import { errorMessage } from '@/utils/api-request';
 import { dayMonth, timeOf, weekdayShort } from '@/utils/format';
-import { appointmentReportRange, buildMedicationReport, readReportIntakes, reportBounds, reportWeeks } from '@/utils/reports';
+import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, readReportIntakes, reportBounds, reportWeeks } from '@/utils/reports';
 
 const STATUS_LABELS = { SCHEDULED: 'Sắp tới', COMPLETED: 'Đã khám', CANCELLED: 'Đã hủy' } as const;
 const TONES: Record<MedicationIntake['status'], ThemeColor> = {
@@ -72,6 +72,7 @@ function Report({ elder, start, end, revision }: { elder: ElderProfile; start: n
     return () => { active = false; };
   }, [focused, elder.id, start, end, revision, attempt]);
   const retry = () => { setError(undefined); setAppointmentError(undefined); setAttempt((value) => value + 1); };
+  const exceptions = data ? exceptionsByMedication(data.exceptions) : undefined;
   const openMedication = (medicationId: string) => router.push({ pathname: '/elder/[id]/medications/[medicationId]', params: { id: elder.id, medicationId } });
   return <>
     {error ? <ErrorNotice message={error} onRetry={retry} /> : null}
@@ -96,7 +97,8 @@ function Report({ elder, start, end, revision }: { elder: ElderProfile; start: n
         <View style={[styles.bar, { backgroundColor: theme.backgroundSelected }]}><View style={{ height: '100%', width: `${item.percentage ?? 0}%`, backgroundColor: item.warning ? theme.warning : theme.primary }} /></View>
       </Pressable>) : <ListRow title="Chưa có liều trong kỳ" />}</ListCard>
       <ThemedText type="cardTitle" accessibilityRole="header">Liều bị lỡ & bỏ qua</ThemedText>
-      <ListCard>{data.exceptions.length ? data.exceptions.map((item, index) => <ListRow key={item.intakeId} divided={index > 0} title={item.medicationName} subtitle={[`${dayMonth(item.scheduledAt)} • ${timeOf(item.scheduledAt)}`, item.status === 'MISSED' ? 'Bị lỡ' : 'Bỏ qua', item.notes].filter(Boolean).join(' • ')} onPress={() => openMedication(item.medicationId)} />) : <ListRow title="Không có liều bị lỡ hoặc bỏ qua trong kỳ" />}</ListCard>
+      {exceptions?.sentence ? <ThemedText type="body" themeColor="textSecondary">{exceptions.sentence}</ThemedText> : null}
+      <ListCard>{exceptions?.medications.length ? exceptions.medications.map((item, index) => <ListRow key={item.medicationId} divided={index > 0} title={item.name} subtitle={[[item.missed ? `${item.missed} lần bị lỡ` : '', item.skipped ? `${item.skipped} lần bỏ qua` : ''].filter(Boolean).join(', '), `gần nhất ${dayMonth(item.lastAt)} ${timeOf(item.lastAt)}`, item.lastNote].filter(Boolean).join(' • ')} onPress={() => openMedication(item.medicationId)} />) : <ListRow title="Không có liều bị lỡ hoặc bỏ qua trong kỳ" />}</ListCard>
     </> : null}
     <ThemedText type="cardTitle" accessibilityRole="header">Lịch khám</ThemedText>
     {appointmentError ? <ErrorNotice message={appointmentError} onRetry={retry} /> : null}

@@ -90,6 +90,8 @@ export const subline = (item: Row, now = new Date()) =>
 export const notificationLabel = (item: Row, read: boolean, now = new Date()) =>
   [read ? undefined : 'Chưa đọc', item.title, item.body, subline(item, now)]
     .filter(Boolean)
+    // A body that already ends in a full stop would otherwise read "..".
+    .map((part) => (part as string).replace(/[.\s]+$/, ''))
     .join('. ');
 
 export type NotificationTarget =
