@@ -14,8 +14,8 @@ Bộ thiết kế màn hình cho app ELCA Connect (người nhà theo dõi ngư�
 - Welcome theo artboard Main và timeline mascot ngày 02/11; thay ghi chú cũ “giữ nguyên”.
 - ElderDetail, MemberEdit, progress/BMI/avatar người thân đã có code; audit trước khi sửa.
 - Notifications còn chip “Khẩn cấp” trong artboard cũ; triển khai giữ bốn filter theo spec Thông báo bên dưới, không thêm lại chip.
-- Tab bar nổi đã dùng JavaScript tabs, SVG Mask và Reanimated theo Task 3 (03/11/2026); nội dung tab dùng useTabContentInset. Home đã nối dữ liệu thật ở Task9 (03/11/2026); Reports và Elly vẫn chưa có flow hoàn chỉnh.
-- Reports chờ contract dữ liệu đầy đủ/quy tắc thống kê; FallAlert chờ trigger và chính sách đã đọc; Elly chờ xác minh contract chat/model.
+- Tab bar nổi dùng JavaScript tabs, SVG Mask và Reanimated; nội dung tab dùng useTabContentInset. Home, Reports và Elly đã nối API; bằng chứng và phần QA còn thiếu ghi trong plan redesign.
+- Reports đọc đủ trang của cả ACTIVE/INACTIVE/ARCHIVED, thiếu nhánh thì báo lỗi. FallAlert còn chờ trigger và chính sách đã đọc. Elly dùng contract query đã đo; retry câu đầu phải cảnh báo có thể tạo hội thoại mới.
 
 ## Xem nhanh
 
@@ -162,8 +162,8 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `Home` | Trang chủ | `(tabs)/index.tsx` | medications, medication-intakes, appointments, notifications | Có tổng liều/next-dose, lịch khám và3 thông báo tài khoản; đọc đủ trang có giới hạn và lỗi rõ |
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
-| `Care` | Chăm sóc | `(tabs)/care.tsx` | không (thẻ Trợ lý AI đếm `GET /ai/conversations` → `totalElements`) | Có EmptyState, đổi theo artboard |
-| `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đang EmptyState |
+| `Care` | Chăm sóc | `(tabs)/care.tsx` | thẻ AI đếm `GET /ai/conversations` → `totalElements` | Đã dựng Care và entry Elly |
+| `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đã nối API, kỳ7/30 ngày cuộn dọc |
 | `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có hàng thành viên, chi tiết, chuông và link thiết bị kèm số ACTIVE |
 | `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có bố cục Họ/Tên cùng hàng; chờ đối chiếu visual |
 | `ElderNew` | Thêm người thân | `elder/new.tsx` | `POST /elder-profiles` | Có progress, icon/badge section, BMI và avatar; chờ đối chiếu visual |
@@ -180,10 +180,11 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | Không có artboard | Thuốc tạm ngừng và đã lưu trữ | `elder/[id]/medications/index.tsx` | `GET .../medications` | Có |
 | `AppointmentDetail` | Chi tiết lịch khám | `elder/[id]/appointments/[appointmentId]/index.tsx` | appointment, reminders, complete, cancel | Có (đánh dấu / hủy chờ backend sửa lỗi PATCH 500) |
 | `AppointmentForm` | Thêm / sửa lịch khám | `elder/[id]/appointments/new.tsx`, `elder/[id]/appointments/[appointmentId]/edit.tsx` | `POST/PATCH /appointments`, `PUT/DELETE .../reminders` | Có (sửa chờ backend sửa lỗi PATCH 500) |
-| `AiConversations` | Trợ lý AI: danh sách cuộc trò chuyện | **mới** `ai/index.tsx` | `GET /ai/conversations?page=&size=20` | Chưa có |
-| `AiChatNew` | Cuộc trò chuyện mới | **mới** `ai/new.tsx` | `POST /ai/chat` (không `conversationId`) | Chưa có |
-| `AiChat`, `AiChatError` | Trò chuyện (đang trả lời, gửi lỗi, đính kèm ảnh) | **mới** `ai/[conversationId].tsx` | `GET /ai/conversations/{id}`, `POST /ai/chat` | Chưa có |
-| `AiChatActions` | Đổi tên, lưu trữ (sheet) | trong `ai/[conversationId].tsx` | `PATCH /ai/conversations/{id}`, `DELETE ...?version=` | Chưa có |
+| `AiConversations` | Trợ lý AI: danh sách cuộc trò chuyện | `ai/index.tsx` | `GET /ai/conversations?page=&size=20` | Đã triển khai |
+| `AiChatNew` | Cuộc trò chuyện mới | `ai/new.tsx` | `POST /ai/chat` (không `conversationId`) | Đã triển khai |
+| `AiChat`, `AiChatError` | Trò chuyện (đang trả lời, gửi lỗi, đính kèm ảnh) | `ai/[conversationId].tsx` | `GET /ai/conversations/{id}`, `POST /ai/chat` | Đã triển khai |
+| `AiChatActions` | Đổi tên, lưu trữ (sheet) | trong `ai/[conversationId].tsx` | `PATCH /ai/conversations/{id}`, `DELETE ...?version=` | Đã triển khai |
+| `AiChatSheet` + nút Elly trên 5 tab | Popup hỏi Elly nhanh từ mọi tab chính | sheet trong `(tabs)/_layout.tsx` (không phải route) | `POST /ai/chat`, `GET /ai/conversations?size=1` | Chưa có |
 
 ### Người thân đang xem
 
@@ -221,7 +222,7 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 ### Báo cáo (`Reports`)
 - Segment 7 ngày / 30 ngày. Tuân thủ = TAKEN / (TAKEN + MISSED + SKIPPED), không tính PENDING.
 - Lưới từng liều theo ngày, theo từng thuốc (thanh ngang, cam khi dưới 80%), danh sách liều lỡ và bỏ qua kèm `notes`, đếm lịch khám theo trạng thái.
-- Ngưỡng 80% là đề xuất của thiết kế, cần chốt với nhóm.
+- Quyết định Reports ngày03/11/2026: đã chốt warning dưới80%; kỳ7/30 gồm hôm nay theo giờ thiết bị. Tỷ lệ TAKEN/(TAKEN+MISSED+SKIPPED), mẫu số0 hiện “Chưa có dữ liệu”. Kỳ30 dùng các nhóm tối đa7 ngày xếp dọc trong màn, không cuộn ngang. Count lịch khám theo ngày hẹn trong kỳ; “Sắp tới” chỉ SCHEDULED tương lai trong kỳ. Chi tiết tại D3–D6 của plan redesign.
 
 ### Hồ sơ (`Profile`)
 Giữ như `profile.tsx` hiện tại, thêm:
@@ -277,7 +278,8 @@ Theo `docs/ELCA_Media_AI_Chatbot_Frontend_Handoff.docx` và Swagger `openapi-202
 
 - **Danh sách:** `GET /ai/conversations` (chỉ ACTIVE). Mỗi hàng: `title` (xuống dòng, không cắt), `lastMessageAt` (giờ nếu hôm nay, "Hôm qua, HH:mm", còn lại `dd/MM/yyyy`), nhóm Hôm nay / Hôm qua / Trước đó như Thông báo. "Xem cuộc trò chuyện cũ hơn" tải `page` tiếp (`usePagedList`). Trống: `EmptyState` icon chat + "Chưa có cuộc trò chuyện nào." + nút "Hỏi Elly". Dòng cuối: cuộc trò chuyện chỉ người dùng đó xem được.
 - **Cuộc trò chuyện mới:** gợi ý câu hỏi là nút gửi luôn câu đó. Khối lưu ý (`secondarySoft`): chỉ để tham khảo, gọi 115 khi khẩn cấp; Elly không đọc hồ sơ người thân (API không nhận `elderProfileId`). Câu gửi đầu tiên không có `conversationId`; nhận `conversationId` từ response rồi `router.replace` sang `ai/[conversationId]`.
-- **Gửi câu hỏi:** `POST /ai/chat` multipart: `clientMessageId` (UUID mới cho mỗi câu, **giữ nguyên khi Thử lại**), `message` (trim, tối đa 4000; gửi được khi có chữ hoặc có ảnh), `images` (tối đa 3, JPG/PNG/WebP, tổng ≤ 20 MB, chặn trước khi gửi), `conversationId` từ câu thứ hai. Swagger ghi `conversationId`, `clientMessageId`, `message` là query param còn docx ghi là field form: hỏi backend (câu 14), thử form trước.
+- **Gửi câu hỏi:** `POST /ai/chat` dùng scalar QUERY (`conversationId`, `clientMessageId`, `message`) và multipart cho `images`, đã đo text-only và ảnh-only thành công. UUID mới cho mỗi câu, giữ nguyên nội dung/ảnh/ID khi retry. Message trim tối đa4000; tối đa3 ảnh JPG/PNG/WebP, tổng client chặn bảo thủ ở20.000.000 bytes (backend chưa xác nhận byte boundary). SDK58 dùng File/Blob cho multipart, không URI-object/base64 và không tự đặt Content-Type.
+- **Retry câu đầu:** backend hiện tạo hội thoại mới khi cùng clientMessageId nhưng chưa có conversationId. Theo lựa chọn người dùng03/11/2026, không tự retry; nút Thử lại mở ConfirmDialog cảnh báo có thể tạo cuộc trò chuyện mới/câu trả lời trùng. Retry trong hội thoại đã biết ID được đo duplicate=true. POST thành công nhưng GET lỗi chỉ yêu cầu tải lại, không bắt gửi POST lần nữa.
 - **Trạng thái tin nhắn:** USER "Đang gửi…" → "Đã gửi"; ASSISTANT đang chờ là bong bóng skeleton 3 dòng kèm "Elly • Đang trả lời…" (`role="status"`, không spinner). Trong lúc chờ, ô nhập, nút ảnh và nút gửi khoá. `duplicate: true` thì không thêm bong bóng thứ hai. Mở lại cuộc trò chuyện có tin `PROCESSING` thì giữ skeleton và tải lại sau vài giây (`AI_MESSAGE_PROCESSING_CONFLICT`).
 - **Bong bóng:** người dùng bên phải, nền `primary`, chữ trắng, góc dưới phải 4. Elly bên trái, card trắng viền `border`, avatar mascot 36 px (`mascot-avatar.png`), nhãn "Elly", góc trên trái 4. Câu trả lời là văn bản thường; nếu backend trả Markdown thì hiện đoạn, danh sách gạch đầu dòng và chữ đậm, không hiện bảng hay link lạ. Ảnh đính kèm hiện trên bong bóng (180 × 220, `readUrl` là signed URL 10 phút: lấy lại từ `GET /ai/conversations/{id}` khi tải lỗi, không lưu lâu).
 - **Lỗi:** câu gửi lỗi giữ trong danh sách, dưới bong bóng là dòng cảnh báo (`warningStrong`, `role="alert"`) và nút viền "Thử lại" (cùng `clientMessageId`, cùng nội dung). Chữ theo mã:
@@ -290,7 +292,7 @@ Theo `docs/ELCA_Media_AI_Chatbot_Frontend_Handoff.docx` và Swagger `openapi-202
   | `AI_MESSAGE_EMPTY` | (chặn trước, nút gửi khoá) | |
   | `MESSAGE_CONTENT_TOO_LONG` | Câu hỏi tối đa 4.000 ký tự. (đếm hiện từ 3.600) | |
   | `AI_ATTACHMENT_LIMIT_EXCEEDED` / `_SIZE_EXCEEDED` / `_TYPE_NOT_SUPPORTED` | Tối đa 3 ảnh. / Tổng dung lượng ảnh quá 20 MB. / Chỉ gửi được ảnh JPG, PNG hoặc WebP. (dưới khay ảnh) | |
-  | `AI_CLIENT_MESSAGE_ID_CONFLICT` | (không hiện: tạo UUID mới, gửi lại một lần) | |
+  | `AI_CLIENT_MESSAGE_ID_CONFLICT` | Nội dung đã thay đổi. Hãy gửi thành câu hỏi mới. | Không tự đổi UUID/gửi lại |
   | `AI_CONVERSATION_ARCHIVED` | Cuộc trò chuyện đã lưu trữ. Hãy bắt đầu cuộc trò chuyện mới. (ẩn ô nhập) | |
   | `AI_CONVERSATION_NOT_FOUND` | quay về danh sách, bỏ id khỏi state | |
 
@@ -298,6 +300,20 @@ Theo `docs/ELCA_Media_AI_Chatbot_Frontend_Handoff.docx` và Swagger `openapi-202
 - **Đổi tên, lưu trữ (sheet từ nút ⋮):** ô "Tên cuộc trò chuyện" (bắt buộc, tối đa 200, đếm ký tự), "Lưu tên" gửi `PATCH {title, version}`. "Lưu trữ cuộc trò chuyện" (viền `error`) hỏi lại bằng `ConfirmDialog` rồi `DELETE ...?version=`, xong quay về danh sách. `AI_CONVERSATION_VERSION_CONFLICT`: tải lại cuộc trò chuyện rồi báo câu 409 chung. Không có cách xem lại cuộc đã lưu trữ (API chỉ liệt kê ACTIVE).
 - **Đăng xuất:** xoá cuộc trò chuyện đang mở và danh sách khỏi state.
 - Thiết kế chưa vẽ dark mode; màu lấy từ token như các màn khác.
+
+### Popup hỏi Elly từ tab (`AiChatSheet`, nút Elly trên `Home`, `Schedule`, `Appointments`, `Care`, `Reports`, `Profile`)
+Thêm 04/11/2026: người dùng hỏi Elly ở bất kỳ tab chính nào mà không rời tab.
+
+- **Nút Elly:** tròn 56 px, nền trắng, viền `#14B8A0` 2 px, bóng `0 8px 20px rgba(0,104,93,0.22)`, bên trong là `mascot-avatar.png` 52 px. Nằm góc phải, ngay trên tab bar (cách mép phải tab bar 2 px, đáy nút cao hơn mép trên tab bar 18 px), nổi cố định khi cuộn. `accessibilityLabel="Hỏi Elly"`, `accessibilityRole="button"`. Chỉ có trên 5 tab chính; không hiện trên màn stack (chi tiết, form, các màn `ai/…`) và khi bàn phím mở.
+- **Gợi ý lần đầu (chỉ Trang chủ):** bong bóng trắng "Hỏi Elly bất cứ lúc nào" bên trái nút, hiện sau 0,8 s, tự ẩn khi người dùng bấm nút hoặc sau lần mở app thứ ba; nhớ đã xem bằng `expo-secure-store` như lựa chọn người thân. Chỉ trang trí, ẩn với trình đọc màn hình (nhãn nút đã đủ).
+- **Popup:** sheet cao khoảng 83% màn (700/844), bo trên 24, nền `background`, scrim `rgba(0,27,60,0.45)`; bấm scrim, kéo tay cầm xuống, nút X hoặc nút Back Android đều đóng. `accessibilityViewIsModal`, focus vào tiêu đề "Elly" khi mở.
+  - **Header:** avatar 40, "Elly", dòng phụ "Trợ lý AI • chỉ để tham khảo"; nút "Mở toàn màn hình" (mở `ai/new`, hoặc `ai/[conversationId]` nếu đã có hội thoại trong popup, rồi đóng popup) và nút "Đóng".
+  - **Khi chưa hỏi gì:** lời chào của Elly, 3 chip gợi ý (bấm là gửi luôn câu đó), hàng "Tiếp tục cuộc trò chuyện gần nhất" (`GET /ai/conversations?page=0&size=1`; ẩn khi chưa có; bấm mở `ai/[conversationId]`), link "Xem tất cả cuộc trò chuyện" (`ai/index`), dòng lưu ý cuối (không đọc hồ sơ người thân, gọi 115 khi khẩn cấp).
+  - **Sau câu hỏi đầu:** thân popup thành khung chat giống `AiChat` (bong bóng, đang trả lời, lỗi + "Thử lại"), cùng luật `clientMessageId` / `conversationId` như màn chat. Tái dùng `ai-chat.tsx`, `ai-message.tsx`, `ai-composer.tsx`, không viết lại.
+  - Đóng popup giữa chừng: giữ hội thoại trong state cho tới khi app bị tắt hoặc đăng xuất, mở lại thấy tiếp. Câu đang gửi dở vẫn chạy; trả lời về khi popup đóng thì không báo gì thêm.
+  - Gợi ý theo tab (đề xuất, chốt với nhóm): Trang chủ và Hồ sơ dùng gợi ý chung như artboard; Lịch trình hỏi về thuốc ("Quên một liều thuốc thì làm gì?"); Báo cáo hỏi về đọc chỉ số; Chăm sóc hỏi về chăm sóc tại nhà.
+- **Chuyển động:** nút nhấp nhô nhẹ (lên 3 px, 3,2 s, lặp); popup trượt lên 320 ms `cubic-bezier(.2,.9,.3,1)`, scrim mờ dần 250 ms; gợi ý lần đầu trượt vào 300 ms. Reduce motion: không nhấp nhô, popup hiện ngay.
+- **Code:** nút và sheet đặt một lần trong `src/app/(app)/(tabs)/_layout.tsx` (cạnh `AppTabs`), không lặp trong từng tab. Sheet là `Modal` trong suốt + `Animated.View` (Reanimated, theo mục Animation trong AGENTS.md); không thêm thư viện bottom sheet.
 
 ### Thông báo và thiết bị (`NotificationDevices`)
 Thiết bị này lên đầu (so `deviceId`). Thiết bị khác ACTIVE có nút "Ngừng nhận" (`DELETE /push-subscriptions/{deviceId}`). INACTIVE hiện mờ, không có nút. Đăng ký thiết bị (`POST /push-subscriptions`) chạy sau khi đăng nhập và cần dev build vì dùng native module.

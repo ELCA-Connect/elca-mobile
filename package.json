@@ -14,6 +14,7 @@
     "expo-crypto": "~58.0.7",
     "expo-dev-client": "~58.0.18",
     "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.13",
     "expo-font": "~58.0.10",
     "expo-glass-effect": "~58.0.5",
     "expo-image": "~58.0.18",
@@ -57,7 +58,9 @@
     "check:avatar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-avatar.mjs",
     "check:appointments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-appointments.mjs",
     "check:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-notifications.mjs",
-    "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs"
+    "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs",
+    "check:reports": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-reports.mjs",
+    "check:ai-chat": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-ai-chat.mjs"
   },
   "private": true
 }

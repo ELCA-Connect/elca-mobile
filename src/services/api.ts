@@ -1,6 +1,7 @@
+import { File } from 'expo-file-system';
 import { backendUrl } from '@/constants/env';
 import { getAccessToken, refresh, signOut } from '@/services/session';
-import { authorizedFetch, query, unwrap, type ApiInit } from '@/utils/api-request';
+import { authorizedFetch, multipartForm, query, unwrap, type ApiInit } from '@/utils/api-request';
 import type { AvatarFile } from '@/utils/avatar';
 import type { ElderBody, ElderSaved, InviteValues } from '@/utils/elder-form';
 import type { Page, PageQuery } from '@/utils/pager';
@@ -34,21 +35,20 @@ const json = (method: 'POST' | 'PUT' | 'PATCH', body: unknown): ApiInit => ({
   body: JSON.stringify(body),
 });
 
-/**
- * `multipart/form-data` whose `data` part is JSON, for the endpoints that also take a file. Spring
- * reads that part only when it carries its own `application/json` type: React Native sends a
- * `{ string, type }` value as such a part. A file goes the same way as `{ uri, name, type }`.
- * No Content-Type header, so fetch adds the boundary.
- */
-function multipart(method: 'POST' | 'PATCH', data: unknown, avatar?: AvatarFile): ApiInit {
-  const form = new FormData();
-  // Not in React Native's FormData typings, but its native networking reads `string`.
-  form.append('data', { string: JSON.stringify(data), type: 'application/json' } as unknown as Blob);
-  if (avatar) {
-    // Not in React Native's FormData typings either: native networking uploads the file at `uri`.
-    form.append('avatar', { uri: avatar.uri, name: avatar.name, type: avatar.type } as unknown as Blob);
+/** Reads picked files as standard Blobs for SDK58 fetch. Signed attachment URLs are used only for retry. */
+async function uploadBlob(file: AvatarFile): Promise<Blob> {
+  if (/^https?:/.test(file.uri)) {
+    const response = await fetch(file.uri);
+    if (!response.ok) throw new Error('Attachment could not be read');
+    return response.blob();
   }
-  return { method, body: form };
+  // File implements Blob and exposes bytes() to Expo fetch without a JS ArrayBuffer copy.
+  return new File(file.uri);
+}
+
+async function multipart(method: 'POST' | 'PATCH', data: unknown, avatar?: AvatarFile): Promise<ApiInit> {
+  const files = avatar ? [{ field: 'avatar', blob: await uploadBlob(avatar), name: avatar.name }] : [];
+  return { method, body: multipartForm(data, files) };
 }
 
 export const getMe = () => api<AppUser>('/api/v1/users/me');
@@ -102,18 +102,18 @@ export const getElderProfile = (elderProfileId: string) =>
   api<ElderProfileDetail>(`/api/v1/elder-profiles/${elderProfileId}`);
 
 /** The caller becomes the profile's owner. `avatar` is optional (BR-46). */
-export const createElderProfile = (body: ElderBody, avatar?: AvatarFile) =>
-  api<ElderProfileDetail>('/api/v1/elder-profiles', multipart('POST', body, avatar));
+export const createElderProfile = async (body: ElderBody, avatar?: AvatarFile) =>
+  api<ElderProfileDetail>('/api/v1/elder-profiles', await multipart('POST', body, avatar));
 
 /** Owner or editor only. Fields left out of `body` keep their value, and so does the photo. */
-export const updateElderProfile = (
+export const updateElderProfile = async (
   elderProfileId: string,
   body: ElderBody & { version: number },
   avatar?: AvatarFile,
 ) =>
   api<ElderProfileDetail>(
     `/api/v1/elder-profiles/${elderProfileId}`,
-    multipart('PATCH', body, avatar),
+    await multipart('PATCH', body, avatar),
   );
 
 /** Owner only. The invited person must already have an account. */
@@ -503,3 +503,34 @@ export const registerPushSubscription = (body: {
 /** Stops push on that device. */
 export const removePushSubscription = (deviceId: string) =>
   api<void>(`${V1}/push-subscriptions/${encodeURIComponent(deviceId)}`, DELETE);
+
+// Elly contracts verified against the production query + multipart endpoint.
+export type AiConversation = {
+  conversationId: string; title: string; status: 'ACTIVE' | 'ARCHIVED';
+  lastMessageAt: string | null; version: number; createdAt: string; updatedAt: string;
+};
+export type AiAttachment = {
+  attachmentId: string; mediaFileId: string; originalFileName: string; mimeType: string;
+  fileExtension: string; fileSize: number; fileType: 'IMAGE' | 'VIDEO' | 'DOCUMENT' | 'AUDIO';
+  displayOrder: number; readUrl: string;
+};
+export type AiMessage = {
+  messageId: string; messageRole: 'USER' | 'ASSISTANT'; content: string;
+  status: 'PROCESSING' | 'COMPLETED' | 'FAILED'; sequenceNumber: number; clientMessageId: string;
+  modelName: string | null; errorCode: string | null; attachments: AiAttachment[];
+  createdAt: string; updatedAt: string;
+};
+export type AiConversationDetail = { conversation: AiConversation; messages: AiMessage[] };
+export type AiChatResponse = { conversationId: string; answer: string; mediaFiles: AiAttachment[]; duplicate: boolean };
+export const getAiConversations = (params: { page?: number; size?: number } = {}) =>
+  api<Page<AiConversation>>(`${V1}/ai/conversations${query(params)}`);
+export const getAiConversation = (id: string) => api<AiConversationDetail>(`${V1}/ai/conversations/${id}`);
+export const renameAiConversation = (id: string, body: { title: string; version: number }) =>
+  api<AiConversation>(`${V1}/ai/conversations/${id}`, json('PATCH', body));
+export const archiveAiConversation = (id: string, version: number) =>
+  api<void>(`${V1}/ai/conversations/${id}${query({ version })}`, DELETE);
+export async function sendAiChat(prompt: import('@/utils/ai-chat').AiPrompt) {
+  const files = await Promise.all(prompt.images.map(async (image) => ({ field: 'images', blob: await uploadBlob(image), name: image.name })));
+  const form = multipartForm(undefined, files);
+  return api<AiChatResponse>(`${V1}/ai/chat${query({ conversationId: prompt.conversationId, clientMessageId: prompt.clientMessageId, message: prompt.message || undefined })}`, { method: 'POST', body: form });
+}

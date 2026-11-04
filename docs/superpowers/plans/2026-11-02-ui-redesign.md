@@ -270,11 +270,11 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboard:** Reports. **Điều kiện mở:** D3–D6 được chốt; BE-01 có endpoint đầy đủ hoặc backend xác nhận phương án đọc đủ lịch sử/thuốc với giới hạn chấp nhận được. Không dùng `dosesBetween` tối đa5 trang để công bố báo cáo30 ngày.
 
-- [ ] Ghi contract được chấp nhận: danh sách thuốc gồm ACTIVE/INACTIVE/ARCHIVED có lịch sử trong kỳ, khoảng ngày, paging/completeness, zone và ý nghĩa count lịch khám. Chưa có thì dừng, giữ EmptyState; không thêm endpoint suy đoán vào api.ts.
-- [ ] Viết `check-reports` trước cho `buildMedicationReport(intakes: MedicationIntake[], start: number, end: number)` trong `utils/reports.ts`: mẫu17TAKEN/2MISSED/1SKIPPED + PENDING + CANCELLED cho85%, denominator0 trả percentage undefined; khoảng `[start,end)`, không trùng intakeId, thuốc lưu trữ vẫn nằm trong lịch sử. Chạy đỏ→xanh. Màu/ngưỡng theo D3, không tự chốt80.
-- [ ] Đọc dữ liệu theo contract đã đo, quản lý response cũ khi đổi elder/kỳ; thiếu trang/nhánh báo lỗi, không vẽ tỷ lệ từ phần tải được. Chốt output chi tiết của helper (day cells, từng thuốc, liều lỡ/bỏ qua) ngay sau gate bằng schema thật trước khi code UI.
-- [ ] Dựng segment7/30, metric, counts, lưới liều, theo từng thuốc, liều lỡ/bỏ qua và appointment counts theo artboard. Lưới30 ngày vẫn đọc được bằng nhóm/scroll ngang theo lựa chọn D6; không nén30 cột vào358. Dùng View/SVG đã cài, có accessibilityLabel đọc số; không thêm chart library.
-- [ ] Count lịch khám bấm sang Schedule đúng filter đã chốt; mở detail từ item, giữ row không có permission action. Đổi filter qua URL chỉ khi cần và có check cho trạng thái hiện tại; không tự làm route mới cho Reports detail.
+- [x] Ghi contract được chấp nhận: danh sách thuốc gồm ACTIVE/INACTIVE/ARCHIVED có lịch sử trong kỳ, khoảng ngày, paging/completeness, zone và ý nghĩa count lịch khám. Chưa có thì dừng, giữ EmptyState; không thêm endpoint suy đoán vào api.ts.
+- [x] Viết `check-reports` trước cho `buildMedicationReport(intakes: MedicationIntake[], start: number, end: number)` trong `utils/reports.ts`: mẫu17TAKEN/2MISSED/1SKIPPED + PENDING + CANCELLED cho85%, denominator0 trả percentage undefined; khoảng `[start,end)`, không trùng intakeId, thuốc lưu trữ vẫn nằm trong lịch sử. Chạy đỏ→xanh. Màu/ngưỡng theo D3, không tự chốt80.
+- [x] Đọc dữ liệu theo contract đã đo, quản lý response cũ khi đổi elder/kỳ; thiếu trang/nhánh báo lỗi, không vẽ tỷ lệ từ phần tải được. Chốt output chi tiết của helper (day cells, từng thuốc, liều lỡ/bỏ qua) ngay sau gate bằng schema thật trước khi code UI.
+- [x] Dựng segment7/30, metric, counts, lưới liều, theo từng thuốc, liều lỡ/bỏ qua và appointment counts theo artboard. Lưới30 ngày chia nhóm tối đa7 ngày xếp dọc theo D6 đã chốt; dùng cùng ScrollView dọc của màn, không cuộn ngang hoặc nén30 cột vào358. Dùng View/SVG đã cài, có accessibilityLabel đọc số; không thêm chart library.
+- [x] Count lịch khám bấm sang Schedule đúng filter đã chốt; mở detail từ item, giữ row không có permission action. Đổi filter qua URL chỉ khi cần và có check cho trạng thái hiện tại; không tự làm route mới cho Reports detail.
 
 **Kiểm tra:** check-reports đỏ→xanh, K + hai kỳ/full-data-error/0denominator/archived medication; so light/dark và chữ lớn. **Commit:** `feat: add medication adherence and appointment reports`
 
@@ -282,11 +282,11 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Nguồn:** 5 artboard AI, README AI, Media/AI handoff và Swagger. **Kết quả:** ghi bằng chứng vào “Việc cần hỏi backend”; không cần commit nếu chỉ trao đổi.
 
-- [ ] Người dùng tự đăng nhập trên emulator; thử bằng session của app, không in token. Dùng cuộc trò chuyện/nội dung “Kiểm thử …”; không đọc/sửa cuộc trò chuyện thật của người dùng để thử.
+- [x] Người dùng tự đăng nhập trên emulator; thử bằng session của app, không in token. Dùng cuộc trò chuyện/nội dung “Kiểm thử …”; không đọc/sửa cuộc trò chuyện thật của người dùng để thử.
 - [ ] Xác nhận query hay form cho3 scalar chat; đo text-only, ảnh-only, first prompt/next prompt và lỗi field. Ghi HTTP/code/schema, không đoán từ tên lỗi. Không tự thử gửi cả hai nơi để che hợp đồng chưa rõ.
 - [ ] Xác nhận model đã hoạt động; answer plain text hay Markdown; giới hạn20MB là byte nào; retry first prompt khi mất response có được chống trùng conversation không; PROCESSING/conflict trả shape gì và khoảng retry phù hợp.
 - [ ] Đo GET list/detail, PATCH title/version, DELETE/version, duplicate, expired attachment readUrl; ghi fallback lỗi/403/404. Lưu trữ các cuộc “Kiểm thử …” khi xong nếu endpoint hoạt động; ghi chưa dọn được nếu lỗi.
-- [ ] Ghi quyết định đủ rõ để Task13 có một contract; nếu backend chưa bật model hoặc scalar contract chưa chốt, giữ Task13–15 chờ và không gắn CTA giả ở Care.
+- [x] Ghi quyết định đủ rõ để Task13 có một contract; nếu backend chưa bật model hoặc scalar contract chưa chốt, giữ Task13–15 chờ và không gắn CTA giả ở Care.
 
 **Kiểm tra:** bảng bằng chứng status/code/response cho từng bước; không tuyên bố E2E nếu chỉ đọc Swagger. **Commit nếu cập nhật tài liệu:** `docs: record the verified Elly API contract`
 
@@ -294,10 +294,10 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Files:** `utils/ai-chat.ts`, `scripts/check-ai-chat.mjs`, package scripts, `services/api.ts`. **Phụ thuộc:** Task12 xong.
 
-- [ ] Viết check: trim/empty; message4000 hợp lệ/4001 lỗi; ảnh0–3/4 lỗi, JPG/PNG/WebP và tổng bytes theo contract; text rỗng+ảnh hợp lệ được gửi; title trim required/max200; retry giữ ID+nội dung+ảnh, prompt mới có ID mới; duplicate không append; errorCode→copy đúng bảng README. Chạy fail trước implementation.
-- [ ] Định nghĩa type theo schema `AiConversationResponse`, `AiConversationDetailResponse` (`conversation`+`messages`), `AiMessageResponse`, `AiMessageAttachmentResponse`, `AiChatResponse`. Reuse Page, api/json/multipart hiện có; không giữ token trong store AI, không đặt Content-Type FormData, không gửi ảnh base64.
-- [ ] Thêm wrapper `getAiConversations({page?,size?})`, `getAiConversation(id)`, `renameAiConversation(id,{title,version})`, `archiveAiConversation(id,version)`, `sendAiChat({conversationId?,clientMessageId,message,images})`, kiểu request/response theo Task12. List size20, tối đa50 theo Swagger; không thêm elderProfileId/guest flow.
-- [ ] Implement helper validate/build/retry theo check, chốt chữ theo README. ID_CONFLICT tạo ID mới/gửi lại tối đa1 lần chỉ theo contract đã xác minh; timeout/rate limit retry cùng ID, không tự loop gửi. PROCESSING chỉ GET reload có hủy khi blur/unmount.
+- [x] Viết check: trim/empty; message4000 hợp lệ/4001 lỗi; ảnh0–3/4 lỗi, JPG/PNG/WebP và tổng bytes theo contract; text rỗng+ảnh hợp lệ được gửi; title trim required/max200; retry giữ ID+nội dung+ảnh, prompt mới có ID mới; duplicate không append; errorCode→copy đúng bảng README. Chạy fail trước implementation.
+- [x] Định nghĩa type theo schema `AiConversationResponse`, `AiConversationDetailResponse` (`conversation`+`messages`), `AiMessageResponse`, `AiMessageAttachmentResponse`, `AiChatResponse`. Reuse Page, api/json/multipart hiện có; không giữ token trong store AI, không đặt Content-Type FormData, không gửi ảnh base64.
+- [x] Thêm wrapper `getAiConversations({page?,size?})`, `getAiConversation(id)`, `renameAiConversation(id,{title,version})`, `archiveAiConversation(id,version)`, `sendAiChat({conversationId?,clientMessageId,message,images})`, kiểu request/response theo Task12. List size20, tối đa50 theo Swagger; không thêm elderProfileId/guest flow.
+- [x] Implement helper validate/build/retry theo check, chốt chữ theo README. ID_CONFLICT tạo ID mới/gửi lại tối đa1 lần chỉ theo contract đã xác minh; timeout/rate limit retry cùng ID, không tự loop gửi. PROCESSING chỉ GET reload có hủy khi blur/unmount.
 
 **Interfaces:** xuất types/wrappers trên từ api.ts; pure helper không runtime import file khác. **Kiểm tra:** check-ai-chat đỏ→xanh + K + một request thật theo hợp đồng nếu backend sẵn sàng. **Commit:** `feat: add Elly chat rules and typed API requests`
 
@@ -305,12 +305,12 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboards:** AiConversations, AiChatNew, AiChat, AiChatError, AiChatActions. **Phụ thuộc:** Task13.
 
-- [ ] Tạo cả3 route `ai/index`, `ai/new`, `ai/[conversationId]` và Stack titles trước link. Components nội bộ epic: AiChat dùng chung new/detail, AiComposer, AiMessage, AiConversationActions; không dựng design system chat tổng quát. Chép avatar36/wave132 từ asset docs.
-- [ ] List usePagedList size20, title xuống dòng, group/time theo README, EmptyState “Hỏi Elly”, privacy copy. New hiện3 gợi ý gửi đúng câu và khối lưu ý; gửi đầu không conversationId, thành công replace sang detail. Giữ draft/failed prompt qua replace mà không gửi lại khi mount.
-- [ ] Composer có keyboard/safe-area, chọn ảnh nhiều còn slot, preview64/remove44, count3, char counter từ3600; gửi chỉ khi chữ hoặc ảnh hợp lệ. Loading khóa input/image/send, bubble USER bên phải và skeleton ASSISTANT3 dòng bên trái, không spinner. Scroll list không kéo người đang đọc tin cũ về cuối khi refresh không cần thiết.
-- [ ] Detail lấy messages theo sequenceNumber; dùng response GET sau gửi để hòa giải messageId/clientMessageId/duplicate, không nối answer hai lần. Retry lỗi giữ payload gốc; state PROCESSING reload theo Task12 khi focused, hủy timer/request state khi rời màn, không tự POST lại.
-- [ ] Hiện text/Markdown tối thiểu theo Task12, không render WebView/HTML. Ảnh180×220 theo artboard, readUrl lỗi thì lấy lại detail một lần theo lượt lỗi; không loop refetch vô hạn hoặc persist signed URL lâu.
-- [ ] Sheet rename200/version và archive ConfirmDialog, 409 tải lại + thông báo, archived ẩn composer, not-found xóa id khỏi state/quay list. Mọi state AI chỉ trong protected subtree để logout unmount sạch; nếu thật sự cần store shared thì phải có reset tại logout/đổi tài khoản và check riêng, không tự thêm persist.
+- [x] Tạo cả3 route `ai/index`, `ai/new`, `ai/[conversationId]` và Stack titles trước link. Components nội bộ epic: AiChat dùng chung new/detail, AiComposer, AiMessage, AiConversationActions; không dựng design system chat tổng quát. Chép avatar36/wave132 từ asset docs.
+- [x] List usePagedList size20, title xuống dòng, group/time theo README, EmptyState “Hỏi Elly”, privacy copy. New hiện3 gợi ý gửi đúng câu và khối lưu ý; gửi đầu không conversationId, thành công replace sang detail. Giữ draft/failed prompt qua replace mà không gửi lại khi mount.
+- [x] Composer có keyboard/safe-area, chọn ảnh nhiều còn slot, preview64/remove44, count3, char counter từ3600; gửi chỉ khi chữ hoặc ảnh hợp lệ. Loading khóa input/image/send, bubble USER bên phải và skeleton ASSISTANT3 dòng bên trái, không spinner. Scroll list không kéo người đang đọc tin cũ về cuối khi refresh không cần thiết.
+- [x] Detail lấy messages theo sequenceNumber; dùng response GET sau gửi để hòa giải messageId/clientMessageId/duplicate, không nối answer hai lần. Retry lỗi giữ payload gốc; state PROCESSING reload theo Task12 khi focused, hủy timer/request state khi rời màn, không tự POST lại.
+- [x] Hiện text/Markdown tối thiểu theo Task12, không render WebView/HTML. Ảnh180×220 theo artboard, readUrl lỗi thì lấy lại detail một lần theo lượt lỗi; không loop refetch vô hạn hoặc persist signed URL lâu.
+- [x] Sheet rename200/version và archive ConfirmDialog, 409 tải lại + thông báo, archived ẩn composer, not-found xóa id khỏi state/quay list. Mọi state AI chỉ trong protected subtree để logout unmount sạch; nếu thật sự cần store shared thì phải có reset tại logout/đổi tài khoản và check riêng, không tự thêm persist.
 - [ ] Review5 artboard light/dark, keyboard, TalkBack, retry/idempotency, long text/name và attachment lỗi; không hard-code câu trả lời y tế mẫu vào runtime.
 
 **Interfaces:** route AI sẵn sàng cho Care; dùng wrappers Task13 và components chung hiện có cho state/dialog. **Kiểm tra:** Metro sinh typed routes, K + check-ai-chat + visual5 artboard và E2E theo contract. **Commit:** `feat: add Elly conversations and chat screens`
@@ -319,9 +319,9 @@ Mỗi màn thay đổi: development build Android, light/dark gần 390 px; load
 
 **Artboard:** Care. **Phụ thuộc:** cả3 route AI đã có từ Task14; không thêm ElderTab vì AI thuộc tài khoản.
 
-- [ ] Chép mascot-heart72 và mascot-care120 sang asset runtime. Dựng thẻ “Trợ lý AI (Elly)”, nút “Hỏi Elly”→ai/new, row “Cuộc trò chuyện đã lưu”→ai/index; đọc `totalElements` size1, ẩn count0, lỗi count không vô hiệu link hoặc giả0.
-- [ ] Dựng phần “Sắp ra mắt”, tiêu đề/mô tả và3 tiện ích đúng artboard, reuse ListCard/ListRow/themed primitives. Phần giới thiệu là nội dung tĩnh, không thêm nút đặt dịch vụ/email.
-- [ ] Áp dụng inset tab của Task3, mọi chữ xuống dòng và mascot ẩn khỏi accessibility. Refresh count khi focus và sau archive; backend AI lỗi vẫn xem được nội dung Care/link tới state lỗi của màn AI.
+- [x] Chép mascot-heart72 và mascot-care120 sang asset runtime. Dựng thẻ “Trợ lý AI (Elly)”, nút “Hỏi Elly”→ai/new, row “Cuộc trò chuyện đã lưu”→ai/index; đọc `totalElements` size1, ẩn count0, lỗi count không vô hiệu link hoặc giả0.
+- [x] Dựng phần “Sắp ra mắt”, tiêu đề/mô tả và3 tiện ích đúng artboard, reuse ListCard/ListRow/themed primitives. Phần giới thiệu là nội dung tĩnh, không thêm nút đặt dịch vụ/email.
+- [x] Áp dụng inset tab của Task3, mọi chữ xuống dòng và mascot ẩn khỏi accessibility. Refresh count khi focus và sau archive; backend AI lỗi vẫn xem được nội dung Care/link tới state lỗi của màn AI.
 
 **Kiểm tra:** K + Care light/dark, count0/>0/lỗi, đủ3 link hoạt động và cuộn cuối. **Commit:** `feat: connect Care to Elly and the revised service preview`
 
@@ -383,10 +383,10 @@ Các mục này cần câu trả lời trước task tương ứng; chấp thu�
 
 - **D1 (Task10):** chỉ FALL_ALERT/CRITICAL dùng FallAlert hay mọi CRITICAL? Nếu SOS/SYSTEM cũng dùng, cần copy/artboard phù hợp trước code.
 - **D2 (Task10):** đánh dấu đọc lúc mở như inbox hiện tại, hay chỉ khi bấm “Đã xem, đóng cảnh báo” để pulse tồn tại khi đang xem? Một chính sách chung cho inbox/push/banner.
-- **D3 (Task11):** chốt ngưỡng warning dưới80% và trạng thái không có liều đã kết thúc (không hiện0% tuân thủ giả).
-- **D4 (Task11):** kỳ7/30 gồm hôm nay theo giờ thiết bị như các màn hiện tại hay zone của hồ sơ? Chốt trước boundary tests, không âm thầm đổi timezone toàn app.
-- **D5 (Task5/11):** số trên segment Lịch khám và thống kê Sắp tới tính mọi SCHEDULED hay chỉ lịch tương lai; count trong Reports theo kỳ hay toàn bộ? Giữ quy tắc E6 cũ tới khi chốt.
-- **D6 (Task11):** artboard chỉ vẽ7 cột. Đề xuất kỳ30 ngày có viewport cuộn ngang, giữ cỡ cell và label; cần duyệt vì chưa có artboard30 ngày.
+- **D3 (Task11, đã chốt 03/11/2026):** tỷ lệ TAKEN/(TAKEN+MISSED+SKIPPED), loại PENDING/CANCELLED; mẫu số0 hiện “Chưa có dữ liệu”. Warning khi dưới80%.
+- **D4 (Task11, đã chốt 03/11/2026):** kỳ7/30 ngày gồm hôm nay, dùng giờ thiết bị; khoảng từ đầu ngày đầu kỳ tới đầu ngày sau hôm nay.
+- **D5 (Task11, đã chốt 03/11/2026):** count lịch khám trong kỳ theo ngày hẹn; “Sắp tới” chỉ SCHEDULED trong tương lai và trong kỳ. Quyết định này không tự thay quy tắc segment Lịch trình ngoài Reports.
+- **D6 (Task11, đã chốt 03/11/2026):** người dùng chọn cuộn dọc vì trải nghiệm trên điện thoại. Giữ lưới7 cột, chia30 ngày thành các nhóm tối đa7 ngày xếp dọc; nhóm cuối chỉ có các ngày còn lại. Các quy tắc D3–D5 giữ đề xuất theo câu trả lời chỉ điều chỉnh mục4.
 
 ## Kết quả lượt lập plan — 02/11/2026
 
@@ -502,3 +502,32 @@ feat: implement phase B home and notification devices
 ```
 
 - Kết thúc QA: đã trả size1080×2400/density420, night=no, transition_animation_scale=1, Wi-Fi/mobile data1; force-stop trước khi đổi density rồi cold-start để tránh lỗi nhiều root của dev client. Cold-start mới và Home→Lịch trình→Home không có ReactNativeJS/AndroidRuntime error. Metro vẫn chạy, app ở Home. Không bắt đầu phaseC.
+
+## Reports/AI tiếp tục — 03/11/2026
+
+- Người dùng yêu cầu tiếp tục cả Reports và AI. D3–D6 đã chốt;30 ngày cuộn dọc. Chuẩn bị pure Reports trước gate dữ liệu, không nối UI cho đến khi đo contract. Sau đó đã dùng session app qua native Hermes inspector (không đọc/in token) để đo API thật: ACTIVE2thuốc, INACTIVE1thuốc (0intake), ARCHIVED3thuốc; một thuốc ARCHIVED trả4MISSED có đủ schema. Reader Reports chấp nhận API hiện có sau bằng chứng này, đọc cả3 trạng thái và đầy đủ lịch sử theo trang, giới hạn100trang×100 mỗi list; chạm giới hạn/lỗi không công bố tỷ lệ. Không dùng cap5 của Home. Đây là ruling đọc đủ có lỗi rõ trong phạm vi user yêu cầu API hiện tại; backend vẫn nên có endpoint theo elder/date.
+- Reports đã có pure helper/check đỏ→xanh, UI và links filter lịch khám; review phát hiện threshold rounded80 và from bị giữ sai khi đổi status, đã thêm check tái hiện rồi sửa. Range gốc truyền từ Reports, Pane tự tính from theo status, có nút bỏ lọc và reset khi rời tab. Đang QA, chưa tick nghiệm thu.
+- AI contract đo: scalar QUERY + empty multipart body text-only200 trả answer OK, tạo conversation; GETdetail có USER/ASSISTANT COMPLETED. Retry có conversationId đúng trả duplicate=true. Retry câu đầu cùngclientMessageId khôngconversationId tạo conversation mới duplicate=false (lỗi backend). PATCH rename200 tăngversion, versioncũ409 AI_CONVERSATION_VERSION_CONFLICT. Hai cuộc Kiểm thử (96292eaf-878a-45c2-a948-793bd3fc9449,9d960e20-2cea-4c70-b8b6-673313c7520f) đã DELETE/archive thành công bằngversionmới. Không đọc/sửa cuộc thật.
+- Người dùng đã chốt xử lý AI: vẫn triển khai; không tự retry câu đầu; gửi lại phải cảnh báo có thể tạo hội thoại mới. Bỏ gate idempotency câu đầu với giới hạn rõ này. Model hoạt động với prompt thử. PROCESSING, ảnh và expiry chưa đo;20MB chưa xác nhận bytes, dùng mức bảo thủ20.000.000 bytes phía client, ghi giới hạn thay vì khẳng định đã đo boundary. ID_CONFLICT không tự đổiID/gửi lại vì có thể gây trùng và chưa có contract đo; báo người dùng thay vì auto POST.
+
+## Reports/AI — triển khai và nghiệm thu tiếp ngày04/11/2026
+
+- Task11/13/14/15 đã triển khai trong checkout hiện tại. Đã tick bước code có bằng chứng; bước review đầy đủ5 artboard và các phép đo contract chưa đủ vẫn để mở. Task10/FallAlert không thuộc yêu cầu triển khai lượt này. Task12 mở theo quyết định người dùng dùng API hiện có và chính sách retry câu đầu nêu trên; không coi các phép đo còn thiếu là đã pass.
+- Reports đọc cả3 trạng thái thuốc, giới hạn100 trang mỗi list, tối đa4 thuốc cùng lúc. Một nhánh lỗi/thiếu trang làm mất summary và có Thử lại. Tỷ lệ dùng raw threshold dưới80 trước khi làm tròn; PENDING/CANCELLED không vào mẫu số. Kỳ7/30 gồm hôm nay theo giờ thiết bị. Nhóm7 cột xếp dọc, ngày căn cùng hàng trong nhóm; nhóm cuối giữ độ rộng7 cột. Link count mở Schedule đúng kỳ/status; đổi chip tính lại from theo status. Rời tab bỏ scope để Schedule thông thường không bị giữ kỳ báo cáo.
+- Kiểm thiết bị gần390×844dp, OWNER, session thật: Reports7/30 light/dark,30 ngày cuộn dọc tới cuối, lịch sử thuốc lưu trữ và các nhãn trạng thái tiếng Việt. Ngày04/11 kỳ30 đọc4TAKEN/35MISSED/1SKIPPED và2PENDING, tỷ lệ10%. Đã mở Đã khám từ Reports, thấy6/10–4/11 và empty đúng status; đổi Sắp tới, rời và mở lại Schedule thì không còn range caption và thấy các lịch quá giờ bình thường. Không ghi liều hay sửa lịch thật.
+- Offline Reports khi đổi kỳ: summary/count mất data, hiện2 ErrorNotice, không có0/tỷ lệ từ dữ liệu thiếu. Bật mạng và Thử lại khôi phục4/40. Skeleton được quan sát trong lúc tải. Trường hợp0 denominator, latest duplicate, raw79,59% và completeness được kiểm bằng script; chưa có profile trống/VIEWER để E2E.
+- AI có3 route, list paging20/group/time, lời chào3 gợi ý, composer chữ/ảnh, optimistic USER, skeleton ASSISTANT, GET reconciliation, retry cùng payload, polling PROCESSING chỉ khi focused, sheet rename/version/archive. Ảnh lỗi chỉ refresh một lần theo attachmentId trong lần mở màn, kể cả backend cấp URL mới vẫn lỗi; không có vòng GET vô hạn. Archived ẩn composer và retry. Không persist health text/signed URL; transfer draft một lần trong RAM qua replace và reset khi signed-in layout unmount. Check mới bao phủ transfer không trộn conversation và reset đăng xuất.
+- Review độc lập phát hiện mất draft qua replace và await reload trong catch409 có thể reject. Đã sửa, thêm check đỏ→xanh cho giữ draft B/ảnh/failed prompt khác qua thành công câu A. Đã bắt riêng refresh lỗi trong catch409; field title400 hiện dưới ô. POST thành công nhưng GET lỗi chỉ báo tải lại, không đánh dấu gửi thất bại hoặc yêu cầu POST lại.
+- E2E AI bằng UI: offline gửi “Kiểm thử UI: Chỉ trả lời OK.” giữ lỗi/câu hỏi, không tự retry. Nhập “Kiểm thử bản nháp B chưa gửi”, bấm Thử lại thấy cảnh báo tạo hội thoại mới; xác nhận gửi lại A, nhận OK và replace sang detail, B còn nguyên chưa gửi. Đổi tên thành “Kiểm thử UI Elly đã đổi tên” thành công; archive qua ConfirmDialog thành công, list trở về empty. Đã kiểm new/detail/sheet/empty/Care light/dark; native photo picker mở và hủy đúng, album emulator trống. Bằng chứng trong .superpowers/phase-c/: ai-new-light/dark, ai-detail-light/dark, ai-actions-light/dark, ai-first-retry-warning-light, ai-offline-light, ai-archive-dark, ai-empty-light/dark, care-light/dark, reports-30-light/dark, reports-bottom-light, reports-offline-light. Ảnh có Tools overlay của dev build.
+- Multipart SDK58 có lỗi thực tế với URI-object cũ (Unsupported FormDataPart implementation); RN Blob cũng không nhận ArrayBuffer. Sửa transport chung dùng expo-file-system File cho URI local, Blob cho URL retry; JSON part vẫn tên data và application/json. Không đặt Content-Type của request. Khai báo trực tiếp expo-file-system~58.0.13 bằng expo install, đúng bản đã có transitive nên không đổi native module đang chạy. Đã đo image-only200 (PNG142970 bytes, có answer/readUrl), create elder có avatar200 bằng wrapper chung; cả conversation và profile Kiểm thử đều đã archive trong finally. check:api kiểm JSON MIME/content và file name/bytes.
+- Backend còn cần xác nhận: endpoint Reports theo elder/date hoặc cam kết completeness khi thuốc thay đổi trong lúc paging; byte boundary20MB; PROCESSING/provider timeout/rate-limit thực; thời hạn và refresh signed URL;403 tài khoản khác. Bug retry câu đầu không conversationId vẫn tạo trùng, UI chỉ giảm rủi ro theo lựa chọn người dùng. Chưa đo lại backend appointment PATCH500/MISSED recording.
+- Chưa nghiệm thu toàn bộ: TalkBack thực, font lớn/màn hẹp/iOS, VIEWER và đổi elder nhanh, PROCESSING/expired URL thật, chọn/gửi ảnh qua picker (đã đo wrapper image-only), list nhiều trang trên backend thật, conflict409 rồi GET lỗi và reduce motion của các modal mới trên thiết bị. Các guard có source review/check logic nhưng không thay thế E2E. Task14 review checkbox giữ mở vì ma trận này.
+- Kiểm ngày04/11: cả13 check Node PASS; lint và tsc --noEmit PASS. Expo Doctor chạy ngoài sandbox đạt19/20, exit1 do8 package cũ hơn khuyến nghị hiện tại (expo58.0.22, @expo/ui58.0.26, auth-session58.0.16, constants58.0.14, linking58.0.15, router58.0.29, splash-screen58.0.12, safe-area5.10.1). Không tự nâng các native dependency trong epic này. git diff --check không lỗi whitespace, chỉ LF→CRLF.
+
+**Commit đề xuất:** toàn bộ thay đổi hiện tại thuộc Reports/AI và sửa multipart bắt buộc: src/app/(app)/(tabs)/{care,reports,schedule}.tsx, src/app/(app)/_layout.tsx, src/app/(app)/ai/, src/components/{ai-*,appointment-pane,icon}.tsx, src/services/{api,ai-draft}.ts, src/utils/{reports,ai-chat,api-request}.ts, src/constants/theme.ts, scripts/check-{reports,ai-chat,api-request}.mjs, assets/images/mascot/mascot-{avatar,care,heart,wave}.png, package.json/package-lock.json, docs/design/README.md và plan này. Không gồm scratch/ảnh .superpowers đang ignore; không commit/push.
+
+- Kết thúc QA04/11: đã xóa hai file ảnh probe tự tạo trong app files/local tmp, trả size/density về mặc định1080×2400/420, night=no, transition_animation_scale=1, Wi-Fi/mobile data bật. Force-stop trước khi reset density rồi mở lại dev build; Metro tiếp tục chạy.
+
+```text
+feat: implement reports and Elly chat flows
+```

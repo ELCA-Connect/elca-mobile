@@ -45,6 +45,8 @@ const symbols = {
   notifications: { ios: 'bell', android: 'notifications', web: 'notifications' },
   smartphone: { ios: 'iphone', android: 'smartphone', web: 'smartphone' },
   desktop: { ios: 'desktopcomputer', android: 'desktop_windows', web: 'desktop_windows' },
+  chat: { ios: 'bubble.left', android: 'chat_bubble', web: 'chat_bubble' },
+  more: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
   notes: { ios: 'note.text', android: 'notes', web: 'notes' },
   'photo-camera': { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
 } as const satisfies Record<string, SymbolViewProps['name']>;

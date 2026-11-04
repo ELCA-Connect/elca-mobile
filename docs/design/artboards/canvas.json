@@ -209,6 +209,14 @@
       "w": 390,
       "x": 2500,
       "y": 8720
+    },
+    "AiChatSheet.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Elly - Popup hỏi nhanh từ tab",
+      "w": 390,
+      "x": 2970,
+      "y": 8720
     }
   },
   "createdOnFiles": {
@@ -246,7 +254,7 @@
     },
     "row4": {
       "kind": "title1",
-      "maxW": 2270,
+      "maxW": 2740,
       "text": "Trợ lý AI (API mới)",
       "w": 240,
       "x": 620,
@@ -279,7 +287,8 @@
     "AiChatNew.dc.html",
     "AiChat.dc.html",
     "AiChatError.dc.html",
-    "AiChatActions.dc.html"
+    "AiChatActions.dc.html",
+    "AiChatSheet.dc.html"
   ],
   "pages": [],
   "title": "ELCA Mobile UI"

@@ -138,6 +138,13 @@ export const Header = { height: 64 } as const;
 export const RoleCard = { iconSize: 40, avatarSize: 44 } as const;
 export const MedicationLayout = { avatarSize: 36 } as const;
 export const DeviceLayout = { tileSize: 44, iconSize: 22, touchTarget: 44 } as const;
+export const ReportLayout = { cellHeight: 14, cellRadius: 4, touchTarget: 44, metricSize: 44, metricLine: 52 } as const;
+export const AiLayout = {
+  avatar: 36, wave: 132, heart: 72, care: 120, preview: 64,
+  attachmentWidth: 180, attachmentHeight: 220, touchTarget: 44,
+  bubbleRadius: 18, bubbleWidth: '88%' as const, composerRadius: 22,
+  composerMaxHeight: 160, sheetMaxHeight: '90%' as const, pollInterval: 3000,
+} as const;
 export const HomeLayout = {
   cardPadding: 20,
   progressHeight: 12,
