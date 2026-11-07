@@ -99,12 +99,35 @@ export function startPush({ onForeground, onOpen }: PushHandlers) {
   if (!pushSupported) return () => {};
   const messaging = getMessaging();
   const stops = [
-    // Fires after register(), at start-up and whenever the FID rotates; the backend needs each one.
     onRegistered(messaging, (fid) => {
-      sendFid(fid).catch(() => {});
+      console.log('[FCM] Registered FID:', fid);
+
+      sendFid(fid)
+        .then(() => {
+          console.log('[FCM] FID sent to backend successfully');
+        })
+        .catch((error) => {
+          console.error('[FCM] Failed to send FID:', error);
+        });
     }),
-    onMessage(messaging, onForeground),
-    onNotificationOpenedApp(messaging, (message) => onOpen(message.data)),
+
+    onMessage(messaging, (message) => {
+      console.log(
+        '🔥 [FCM RECEIVED - FOREGROUND]',
+        JSON.stringify(message, null, 2)
+      );
+
+      onForeground(message);
+    }),
+
+    onNotificationOpenedApp(messaging, (message) => {
+      console.log(
+        '[FCM OPENED - BACKGROUND]',
+        JSON.stringify(message.data, null, 2)
+      );
+
+      onOpen(message.data);
+    }),
   ];
   if (!launchChecked) {
     launchChecked = true;
@@ -112,8 +135,13 @@ export function startPush({ onForeground, onOpen }: PushHandlers) {
       if (message) onOpen(message.data);
     }, () => {});
   }
-  enablePush().catch(() => {});
-  return () => stops.forEach((stop) => stop());
+  enablePush()
+    .then(() => {
+      console.log('[FCM] enablePush completed');
+    })
+    .catch((error) => {
+      console.error('[FCM] enablePush failed:', error);
+    });
 }
 
 const STEP_MS = 5000;
