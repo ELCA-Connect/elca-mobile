@@ -142,6 +142,7 @@ export function startPush({ onForeground, onOpen }: PushHandlers) {
     .catch((error) => {
       console.error('[FCM] enablePush failed:', error);
     });
+  return () => stops.forEach((stop) => stop());
 }
 
 const STEP_MS = 5000;
