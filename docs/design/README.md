@@ -206,7 +206,7 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 
 ### Lịch trình: Thuốc (`Schedule`)
 - Thẻ cảnh báo cam khi hôm nay có MISSED.
-- **Hôm nay:** mỗi intake là một `DoseRow`. TAKEN hiện giờ uống thật (`takenAt`) và người xác nhận (`resolvedByUserId` → tên thành viên). PENDING có "Đã uống" / "Bỏ qua". MISSED (đổi 04/11/2026 sau đánh giá trên emulator): không viền cam, chỉ pill "Bị lỡ", không có nút mà có dòng "Liều này đã quá giờ nên chưa ghi nhận được trong app." vì backend từ chối cả hai thao tác (BE-10); khi backend sửa, trả lại "Đã uống muộn" / "Bỏ qua". Thẻ cảnh báo đầu tab có nút viền "Hỏi Elly nên làm gì" mở `ai/new`. "Bỏ qua" mở ô ghi chú (`notes`, tối đa 1000 ký tự, không bắt buộc).
+- **Hôm nay:** mỗi intake là một `DoseRow`. TAKEN hiện giờ uống thật (`takenAt`) và người xác nhận (`resolvedByUserId` → tên thành viên). PENDING có "Đã uống" / "Bỏ qua". MISSED: không viền cam, pill "Bị lỡ" và hai nút "Đã uống muộn" / "Bỏ qua" (backend nhận cả hai từ 16/11/2026). Chỉ hiện liều của thuốc đang dùng (ACTIVE). Thẻ cảnh báo đầu tab có nút viền "Hỏi Elly nên làm gì" mở `ai/new`. "Bỏ qua" mở ô ghi chú (`notes`, tối đa 1000 ký tự, không bắt buộc).
 - **Thuốc đang dùng:** `GET /elder-profiles/{id}/medications?status=ACTIVE`; dòng phụ là `form • purpose • lịch tóm tắt`.
 - VIEWER chỉ xem: ẩn các nút ghi nhận và "Thêm thuốc".
 - Đo backend thật 30/10/2026: PENDING ghi Đã uống/Bỏ qua được; MISSED gọi cả hai thao tác đều trả 409 `MEDICATION_INTAKE_NOT_PENDING`, vẫn MISSED (BE-10). Nút MISSED theo thiết kế đã có trong frontend, tiêu chí ghi nhận còn chờ backend; không tự đổi trạng thái theo đồng hồ.
