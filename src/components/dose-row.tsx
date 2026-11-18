@@ -35,9 +35,9 @@ type DoseRowProps = {
 export function DoseRow({ intake, detail, onTaken, onSkip, busy = false, overview = false }: DoseRowProps) {
   const theme = useTheme();
   const { status } = intake;
-  // ponytail: a MISSED dose gets no buttons because the backend answers both with 409 (BE-10).
-  // Add MISSED back here, with the button reading "Đã uống muộn", once the backend records it.
-  const open = status === 'PENDING';
+  // A MISSED dose can still be recorded as taken late or skipped.
+  const open = status === 'PENDING' || status === 'MISSED';
+  const taken = status === 'MISSED' ? 'Đã uống muộn' : 'Đã uống';
   const time = timeOf(intake.scheduledAt);
   const dose = `${decimal(intake.doseAmount)} ${intake.doseUnit}`;
 
@@ -93,18 +93,12 @@ export function DoseRow({ intake, detail, onTaken, onSkip, busy = false, overvie
         )}
       </View>}
 
-      {status === 'MISSED' && onTaken ? (
-        <ThemedText type="caption" themeColor="textSecondary">
-          Liều này đã quá giờ nên chưa ghi nhận được trong app.
-        </ThemedText>
-      ) : null}
-
       {open && onTaken && onSkip ? (
         <View style={styles.actions}>
           <View style={[styles.action, overview && styles.primaryAction]}>
             <Button
-              label="Đã uống"
-              accessibilityLabel={`Đã uống ${intake.medicationName} lúc ${time}`}
+              label={taken}
+              accessibilityLabel={`${taken} ${intake.medicationName} lúc ${time}`}
               onPress={onTaken}
               disabled={busy}
             />

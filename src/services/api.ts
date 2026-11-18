@@ -303,16 +303,32 @@ export type MedicationIntake = {
   updatedAt: DateTime;
 };
 
-/** One medication's doses. There is no per-elder or per-day query yet (BE-01). */
+/** One medication's doses. */
 export const getIntakes = (
   medicationId: string,
   params: PageQuery & { status?: IntakeStatus } = {},
 ) => api<Page<MedicationIntake>>(`${V1}/medication-intakes${query({ medicationId, ...params })}`);
 
+/**
+ * Every dose of one elder planned in [from, to), whatever its medication's status. The range is
+ * at most 31 days (400 MEDICATION_INTAKE_RANGE_TOO_LARGE). Measured 2026-11-16: always earliest
+ * first, `sort` is ignored.
+ */
+export const getElderIntakes = (
+  elderProfileId: string,
+  params: { from: DateTime; to: DateTime; status?: IntakeStatus; page?: number; size?: number },
+) =>
+  api<Page<MedicationIntake>>(
+    `${V1}/elder-profiles/${elderProfileId}/medication-intakes${query(params)}`,
+  );
+
 export const getIntake = (intakeId: string) =>
   api<MedicationIntake>(`${V1}/medication-intakes/${intakeId}`);
 
-/** PENDING, or MISSED when taken late. Notes are up to 1000 characters. */
+/**
+ * PENDING, or MISSED when taken late. Notes are up to 1000 characters. A dose already TAKEN or
+ * SKIPPED answers 409 MEDICATION_INTAKE_NOT_RESOLVABLE, here and on skip.
+ */
 export const markIntakeTaken = (
   intakeId: string,
   body: { takenAt?: DateTime; notes?: string } = {},

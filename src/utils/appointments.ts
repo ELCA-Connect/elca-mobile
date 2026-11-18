@@ -261,7 +261,7 @@ export function appointmentInstant({ date, time }: Pick<AppointmentValues, 'date
   return new Date(day[0], day[1] - 1, day[2], clock[0], clock[1]).toISOString();
 }
 
-/** The offsets whose reminder time is still ahead of `now`; the backend rejects a PUT holding a past one. */
+/** The offsets whose reminder time is still ahead of `now`; the backend skips the others. */
 export function futureOffsets(
   offsets: number[],
   values: Pick<AppointmentValues, 'date' | 'time'>,
@@ -305,8 +305,6 @@ export function validateAppointment(values: AppointmentValues, saved?: Appointme
 
   const phone = cleanPhone(values.facilityPhone);
   if (phone && !PHONE.test(phone)) errors.facilityPhone = 'Số điện thoại gồm 8 đến 15 chữ số.';
-  // The backend refuses an empty phone (400 on PATCH), so a saved number can only be replaced.
-  if (!phone && saved?.facilityPhone) errors.facilityPhone = 'Chưa xóa được số điện thoại. Nhập số mới.';
 
   return errors;
 }

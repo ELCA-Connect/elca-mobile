@@ -19,7 +19,7 @@ import { Fonts, HomeLayout, Radius, Spacing, cardShadow, type ThemeColor } from 
 import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
 import {
-  canEdit, getAppointments, getIntakes, getMedications, getNotifications, markIntakeTaken, skipIntake,
+  canEdit, getAppointments, getElderIntakes, getMedications, getNotifications, markIntakeTaken, skipIntake,
   type AppNotification, type Appointment, type ElderProfile, type Medication, type MedicationIntake,
 } from '@/services/api';
 import { openFromPush } from '@/services/notification-links';
@@ -27,7 +27,7 @@ import { refreshUnread } from '@/services/unread';
 import { ApiError, errorMessage } from '@/utils/api-request';
 import { placeLine, whenText } from '@/utils/appointments';
 import { loadTodayDoses, summarizeToday } from '@/utils/home';
-import { dayBounds, dosesBetween, noteBody } from '@/utils/intakes';
+import { dayBounds, noteBody, PAGE_SIZE, readDoses } from '@/utils/intakes';
 import { inboxSource, notificationLabel, severityTone, subline, typeIcon } from '@/utils/notifications';
 
 type Day = ReturnType<typeof dayBounds> & { revision: number };
@@ -99,9 +99,9 @@ function Overview({ elder, day }: { elder: ElderProfile; day: Day }) {
 
     loadTodayDoses(
       (page) => getMedications(elder.id, { status: 'ACTIVE', page, size: 100, sort: ['name,asc'] }),
-      (medication) => dosesBetween((page) => getIntakes(medication.medicationId, {
-        page, size: 20, sort: ['scheduledAt,desc'],
-      }), day.start, day.end),
+      () => readDoses((page) => getElderIntakes(elder.id, {
+        from: new Date(day.start).toISOString(), to: new Date(day.end).toISOString(), page, size: PAGE_SIZE,
+      })),
     ).then(
       (data) => {
         if (active) setToday({ data: { ...data, intakes: data.intakes.map((item) => updates.get(item.intakeId) ?? item) }, loading: false });
@@ -151,7 +151,7 @@ function Overview({ elder, day }: { elder: ElderProfile; day: Day }) {
       retry();
     } catch (caught) {
       if (!mounted.current) return;
-      if (caught instanceof ApiError && caught.code === 'MEDICATION_INTAKE_NOT_PENDING') {
+      if (caught instanceof ApiError && caught.code === 'MEDICATION_INTAKE_NOT_RESOLVABLE') {
         retry();
         return 'Liều không còn chờ ghi nhận. Vui lòng kiểm tra lại.';
       }
