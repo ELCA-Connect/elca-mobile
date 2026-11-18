@@ -34,7 +34,7 @@ import {
   type AppointmentReminder,
   type ElderProfileDetail,
 } from '@/services/api';
-import { errorMessage } from '@/utils/api-request';
+import { ApiError, errorMessage } from '@/utils/api-request';
 import { doctorLine, reminderRow, statusPill, timeRange, typeLabel } from '@/utils/appointments';
 
 export default function AppointmentDetailScreen() {
@@ -106,6 +106,14 @@ export default function AppointmentDetailScreen() {
       setAttempt((count) => count + 1);
     } catch (caught) {
       setDialogError(errorMessage(caught));
+      // Someone else completed or cancelled it first: read the appointment again behind the dialog.
+      if (
+        caught instanceof ApiError &&
+        (caught.code === 'MEDICAL_APPOINTMENT_COMPLETION_NOT_ALLOWED' ||
+          caught.code === 'MEDICAL_APPOINTMENT_CANCELLATION_NOT_ALLOWED')
+      ) {
+        setAttempt((count) => count + 1);
+      }
     } finally {
       setBusy(false);
     }

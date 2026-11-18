@@ -11,10 +11,11 @@ import { ThemedView } from '@/components/themed-view';
 import { Fonts, Radius, ReportLayout, Spacing, cardShadow, type ThemeColor } from '@/constants/theme';
 import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
-import { getAppointments, getIntakes, getMedications, type AppointmentStatus, type ElderProfile, type MedicationIntake } from '@/services/api';
+import { getAppointments, getElderIntakes, type AppointmentStatus, type ElderProfile, type MedicationIntake } from '@/services/api';
 import { errorMessage } from '@/utils/api-request';
 import { dayMonth, timeOf, weekdayShort } from '@/utils/format';
-import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, readReportIntakes, reportBounds, reportWeeks } from '@/utils/reports';
+import { PAGE_SIZE, readDoses } from '@/utils/intakes';
+import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, REPORT_MAX_PAGES, reportBounds, reportWeeks } from '@/utils/reports';
 
 const STATUS_LABELS = { SCHEDULED: 'Sắp tới', COMPLETED: 'Đã khám', CANCELLED: 'Đã hủy' } as const;
 const TONES: Record<MedicationIntake['status'], ThemeColor> = {
@@ -58,8 +59,9 @@ function Report({ elder, start, end, revision }: { elder: ElderProfile; start: n
   useEffect(() => {
     if (!focused) return;
     let active = true;
-    readReportIntakes((status, page) => getMedications(elder.id, { status, page, size: 100, sort: ['name,asc'] }),
-      (id, page) => getIntakes(id, { page, size: 100, sort: ['scheduledAt,desc'] }), start, end).then(
+    readDoses((page) => getElderIntakes(elder.id, {
+      from: new Date(start).toISOString(), to: new Date(end).toISOString(), page, size: PAGE_SIZE,
+    }), REPORT_MAX_PAGES).then(
       (items) => { if (active) { setData(buildMedicationReport(items, start, end)); setError(undefined); } },
       (caught: unknown) => { if (active) { setData(undefined); setError(caught instanceof Error && caught.message.startsWith('Không đọc đủ') ? caught.message : errorMessage(caught)); } },
     );

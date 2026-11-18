@@ -27,33 +27,30 @@ export function dayBounds(now = new Date()) {
 export const byTime = (a: MedicationIntake, b: MedicationIntake) =>
   Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt);
 
-/** How many pages one medication may read to reach back to `start`. */
+/** Doses per page, and how many pages one read may take. */
+export const PAGE_SIZE = 100;
 export const MAX_PAGES = 5;
 
 /**
- * One medication's doses planned in [start, end), earliest first, CANCELLED left out.
- * `fetchPage` must return the doses newest first (`sort=scheduledAt,desc`): pages are read until
- * one reaches back past `start` or the list ends.
- * ponytail: up to MAX_PAGES requests per medication, because GET /medication-intakes has no date
- * filter. BE-01 (doses per elder and day) replaces the loop with one request.
+ * Every dose of one range, page after page until the last, earliest first, CANCELLED left out.
+ * `fetchPage` reads one page of GET /elder-profiles/{id}/medication-intakes for that range.
+ * A dose seen on two pages (the list moved between them) is kept once, in its later version.
+ * ponytail: at most `maxPages` pages; past that the read fails rather than shows a short list.
  */
-export async function dosesBetween(
+export async function readDoses(
   fetchPage: (page: number) => Promise<Page<MedicationIntake>>,
-  start: number,
-  end: number,
+  maxPages = MAX_PAGES,
 ) {
-  const found: MedicationIntake[] = [];
-  for (let page = 0; page < MAX_PAGES; page += 1) {
+  const found = new Map<string, MedicationIntake>();
+  for (let page = 0; page < maxPages; page += 1) {
     const { content, last } = await fetchPage(page);
-    for (const intake of content) {
-      const at = Date.parse(intake.scheduledAt);
-      if (at >= start && at < end && intake.status !== 'CANCELLED') found.push(intake);
+    for (const intake of content) found.set(intake.intakeId, intake);
+    if (last || content.length === 0) {
+      return [...found.values()].filter((intake) => intake.status !== 'CANCELLED').sort(byTime);
     }
-    const oldest = content.at(-1);
-    if (last || !oldest || Date.parse(oldest.scheduledAt) < start) return found.sort(byTime);
   }
   // Better a visible error than a day that silently misses doses.
-  throw new Error('Too many planned doses to reach today');
+  throw new Error('Không đọc đủ danh sách liều.');
 }
 
 /** Who recorded the dose: a member's name, the wristband or the system. */

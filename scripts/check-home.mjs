@@ -27,29 +27,29 @@ assert.deepEqual(counts([dose('x', 'CANCELLED')]), counts([]));
 const page = (content, last = true) => ({ content, last });
 const medication = (medicationId) => ({ medicationId, status: 'ACTIVE' });
 
-// Page two must contribute doses; reading only the first page undercounts the day.
+// Page two must contribute medications; reading only the first page loses instructions.
 {
   const pages = [];
-  let active = 0;
-  let peak = 0;
+  let doseReads = 0;
   const result = await loadTodayDoses(async (number) => {
     pages.push(number);
     return number === 0
       ? page(Array.from({ length: 6 }, (_, index) => medication(String(index))), false)
-      : page([medication('last')]);
-  }, async (item) => {
-    active += 1;
-    peak = Math.max(peak, active);
-    await new Promise((resolve) => setTimeout(resolve, 1));
-    active -= 1;
-    return [dose(item.medicationId)];
+      : page([medication('last'), medication('0')]);
+  }, async () => {
+    doseReads += 1;
+    return [
+      { ...dose('a'), medicationId: '0' },
+      { ...dose('b'), medicationId: 'last' },
+      { ...dose('archived'), medicationId: 'archived' },
+    ];
   });
   assert.deepEqual(pages, [0, 1]);
-  assert.equal(result.medications.length, 7);
-  assert.equal(result.intakes.length, 7);
-  assert.equal(peak, 4, 'At most four medications may load dose pages concurrently');
+  assert.equal(result.medications.length, 7, 'A medication on two pages is listed once');
+  assert.deepEqual(result.intakes.map((item) => item.intakeId), ['a', 'b'], 'Doses of a medication no longer ACTIVE are left out');
+  assert.equal(doseReads, 1, 'The day is one dose read for the whole elder');
 }
-assert.deepEqual(await loadTodayDoses(async () => page([]), async () => { throw new Error('No medications'); }), { medications: [], intakes: [] });
+assert.deepEqual(await loadTodayDoses(async () => page([]), async () => []), { medications: [], intakes: [] });
 await assert.rejects(loadTodayDoses(async () => page([medication('x')], false), async () => []), /Không tải đủ danh sách thuốc/);
 let pages = 0;
 await assert.rejects(loadTodayDoses(async () => {
@@ -60,4 +60,4 @@ assert.equal(pages, MAX_MEDICATION_PAGES);
 await assert.rejects(loadTodayDoses(async () => { throw new Error('Medication page failed'); }, async () => []), /Medication page failed/);
 await assert.rejects(loadTodayDoses(async () => page([medication('x')]), async () => { throw new Error('Dose page failed'); }), /Dose page failed/);
 
-console.log('Home summary, complete paging and bounded dose reads: PASS');
+console.log('Home summary, complete paging and one dose read: PASS');

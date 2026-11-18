@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, readReportIntakes, reportBounds, reportWeeks } from '../src/utils/reports.ts';
+import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, REPORT_MAX_PAGES, reportBounds, reportWeeks } from '../src/utils/reports.ts';
 
 const now = new Date(2026, 10, 3, 15);
 const { start, end } = reportBounds(7, now);
@@ -46,21 +46,7 @@ assert.equal(weeks.flat().length, 30);
 assert.equal(items.length, 22);
 console.log('Reports: counts, range boundaries, deduplication and vertical day groups PASS');
 
-const requested = [];
-const fetched = await readReportIntakes(async (status, page) => {
-  requested.push(`${status}:${page}`);
-  return { content: [{ medicationId: status }], last: true };
-}, async (id, page) => ({ content: [intake(id + page, 'TAKEN')], last: true }), start, end);
-assert.deepEqual(requested, ['ACTIVE:0', 'INACTIVE:0', 'ARCHIVED:0']);
-assert.equal(fetched.length, 3);
-await assert.rejects(readReportIntakes(async () => ({ content: [], last: false }), async () => [], start, end));
-await assert.rejects(readReportIntakes(async () => ({ content: [{ medicationId: 'x' }], last: true }), async () => { throw new Error('Missing dose page'); }, start, end), /Missing dose page/);
-let dosePages = 0;
-await assert.rejects(readReportIntakes(async () => ({ content: [{ medicationId: 'x' }], last: true }), async () => {
-  dosePages++; return { content: [intake('x', 'TAKEN')], last: false };
-}, start, end), /đủ/);
-assert.ok(dosePages > 5, 'Reports must not reuse the five-page Home limit');
-console.log('Reports: all medication statuses, complete reads and visible truncation errors PASS');
+assert.ok(REPORT_MAX_PAGES > 5, 'Reports must not reuse the five-page Home limit');
 const borderline = buildMedicationReport(Array.from({ length: 49 }, (_, index) => intake(`threshold-${index}`, index < 39 ? 'TAKEN' : 'MISSED')), start, end);
 assert.equal(borderline.percentage, 80);
 assert.equal(borderline.warning, true, 'A rounded 80% must still warn when the actual rate is below80');

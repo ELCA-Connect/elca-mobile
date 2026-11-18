@@ -22,31 +22,33 @@ export function summarizeToday(intakes: MedicationIntake[]) {
 }
 
 export const MAX_MEDICATION_PAGES = 5;
-const DOSE_CONCURRENCY = 4;
 
-/** Reads the complete ACTIVE medication list before collecting any summary-worthy dose data. */
-export async function loadTodayDoses(
-  fetchMedications: (page: number) => Promise<Page<Medication>>,
-  readDoses: (medication: Medication) => Promise<MedicationIntake[]>,
-) {
+/** The complete ACTIVE medication list. */
+async function readMedications(fetchMedications: (page: number) => Promise<Page<Medication>>) {
   const medications: Medication[] = [];
   const ids = new Set<string>();
-  let complete = false;
   for (let number = 0; number < MAX_MEDICATION_PAGES; number += 1) {
     const page = await fetchMedications(number);
     for (const medication of page.content) {
       if (!ids.has(medication.medicationId)) medications.push(medication);
       ids.add(medication.medicationId);
     }
-    if (page.last) { complete = true; break; }
+    if (page.last) return medications;
     if (!page.content.length) break;
   }
-  if (!complete) throw new Error('Không tải đủ danh sách thuốc. Vui lòng thử lại.');
-  const intakes: MedicationIntake[] = [];
-  // ponytail: BE-01 still needs per-medication reads; replace with a per-elder/day endpoint.
-  for (let index = 0; index < medications.length; index += DOSE_CONCURRENCY) {
-    const batch = await Promise.all(medications.slice(index, index + DOSE_CONCURRENCY).map(readDoses));
-    intakes.push(...batch.flat());
-  }
-  return { medications, intakes };
+  throw new Error('Không tải đủ danh sách thuốc. Vui lòng thử lại.');
+}
+
+/**
+ * Today's doses of the ACTIVE medications. Either read failing fails both: no partial summary.
+ * The per-elder dose list also keeps PENDING doses of archived or paused medications (measured
+ * 2026-11-16), which must not be offered as the next dose.
+ */
+export async function loadTodayDoses(
+  fetchMedications: (page: number) => Promise<Page<Medication>>,
+  readDoses: () => Promise<MedicationIntake[]>,
+) {
+  const [medications, all] = await Promise.all([readMedications(fetchMedications), readDoses()]);
+  const active = new Set(medications.map((medication) => medication.medicationId));
+  return { medications, intakes: all.filter((intake) => active.has(intake.medicationId)) };
 }

@@ -237,14 +237,12 @@ assert.deepEqual(
 assert.deepEqual(futureOffsets([10080, 1440, 180, 60, 30], { date: '24/10/2026', time: '09:00' }, now), [180, 60, 30]);
 assert.deepEqual(futureOffsets([1440, 60], { date: '', time: '09:00' }, now), []);
 
-// A saved phone cannot be cleared.
-assert.equal(
-  validateAppointment(
-    { ...appointmentValues(appointment({ facilityPhone: '0901234567' }), []), facilityPhone: '' },
-    appointment({ facilityPhone: '0901234567' }),
-    now,
-  ).facilityPhone,
-  'Chưa xóa được số điện thoại. Nhập số mới.',
-);
+// A saved phone can be cleared: the PATCH sends '' and the backend stores null.
+{
+  const saved = appointment({ facilityPhone: '0901234567' });
+  const cleared = { ...appointmentValues(saved, []), facilityPhone: '' };
+  assert.deepEqual(validateAppointment(cleared, saved, now), {});
+  assert.deepEqual(appointmentChanges(cleared, saved), { facilityPhone: '' });
+}
 
 console.log('appointments: all checks passed');

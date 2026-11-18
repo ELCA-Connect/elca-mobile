@@ -129,7 +129,8 @@ export function AppointmentForm({ elderId, saved, offsets = [] }: AppointmentFor
       leave(detail(saved.appointmentId));
       return;
     }
-    // The backend rejects the whole PUT when one reminder time is already past.
+    // The backend now drops past offsets itself (measured 2026-11-16); dropping them here too keeps
+    // the request matching the "Mốc đã qua" notice the form shows.
     const ahead = futureOffsets(values.reminders, values);
     setSaving(true);
     setFormError(undefined);
