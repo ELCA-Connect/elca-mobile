@@ -1,55 +1,15 @@
 // Pure on purpose: scripts/check-reports.mjs reads this directly in Node.
-import type { AppointmentStatus, Medication, MedicationIntake, MedicationStatus } from '@/services/api';
-import type { Page } from '@/utils/pager';
+import type { AppointmentStatus, MedicationIntake } from '@/services/api';
 
 export function appointmentReportRange(status: AppointmentStatus, range: { from: string; to: string }, now = Date.now()) {
   return { from: status === 'SCHEDULED' ? new Date(Math.max(Date.parse(range.from), now)).toISOString() : range.from, to: range.to };
 }
 
-/** A bounded read never publishes a partial report. This is not the Home five-page limit. */
+/** Dose pages one report may read. A bounded read never publishes a partial report. */
 export const REPORT_MAX_PAGES = 100;
 
-export async function readReportIntakes(
-  medicationsPage: (status: MedicationStatus, page: number) => Promise<Page<Medication>>,
-  intakesPage: (medicationId: string, page: number) => Promise<Page<MedicationIntake>>,
-  start: number,
-  end: number,
-) {
-  const ids = new Set<string>();
-  for (const status of ['ACTIVE', 'INACTIVE', 'ARCHIVED'] as const) {
-    let complete = false;
-    for (let number = 0; number < REPORT_MAX_PAGES; number++) {
-      const page = await medicationsPage(status, number);
-      page.content.forEach((item) => ids.add(item.medicationId));
-      if (page.last) { complete = true; break; }
-      if (!page.content.length) break;
-    }
-    if (!complete) throw new Error('Không đọc đủ danh sách thuốc để lập báo cáo.');
-  }
-  const read = async (id: string) => {
-    const found: MedicationIntake[] = [];
-    for (let number = 0; number < REPORT_MAX_PAGES; number++) {
-      const page = await intakesPage(id, number);
-      found.push(...page.content.filter((item) => {
-        const at = Date.parse(item.scheduledAt);
-        return at >= start && at < end;
-      }));
-      const oldest = page.content.at(-1);
-      if (page.last || (oldest && Date.parse(oldest.scheduledAt) < start)) return found;
-      if (!oldest) break;
-    }
-    throw new Error('Không đọc đủ lịch sử liều để lập báo cáo.');
-  };
-  const result: MedicationIntake[] = [];
-  const medications = [...ids];
-  // ponytail: BE-01 has no per-elder/date endpoint; keep four medication reads in flight at most.
-  for (let index = 0; index < medications.length; index += 4) {
-    result.push(...(await Promise.all(medications.slice(index, index + 4).map(read))).flat());
-  }
-  return result;
-}
-
-/** Calendar days in the device zone, including today; the end is exclusive. */
+/** Calendar days in the device zone, including today; the end is exclusive. 30 days stays inside
+ *  the 31-day limit of GET /elder-profiles/{id}/medication-intakes. */
 export function reportBounds(days: 7 | 30, now = new Date()) {
   return {
     start: new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1).getTime(),

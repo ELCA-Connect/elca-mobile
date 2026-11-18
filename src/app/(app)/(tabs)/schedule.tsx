@@ -21,8 +21,8 @@ import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
 import {
   canEdit,
+  getElderIntakes,
   getElderMembers,
-  getIntakes,
   getMedications,
   getSchedules,
   markIntakeTaken,
@@ -33,7 +33,15 @@ import {
 } from '@/services/api';
 import { ApiError, errorMessage } from '@/utils/api-request';
 import { dayMonth, displayName, timeOf, weekdayLong } from '@/utils/format';
-import { byTime, dayBounds, dosesBetween, intakeDetail, missedNotice, noteBody } from '@/utils/intakes';
+import {
+  byTime,
+  dayBounds,
+  intakeDetail,
+  missedNotice,
+  noteBody,
+  PAGE_SIZE,
+  readDoses,
+} from '@/utils/intakes';
 import { medicationLine, medicationTitle } from '@/utils/medication-form';
 
 type Pane = 'medications' | 'appointments';
@@ -140,48 +148,44 @@ function Medications({
     const updates = new Map<string, MedicationIntake>();
     recorded.current = updates;
     const { start, end } = day;
-    // ponytail: one page of 100 medications, and per medication one schedule request plus up to
-    // MAX_PAGES dose pages. BE-01 turns the dose part into one request per elder and day;
-    // usePagedList and a backend schedule summary replace the medication limits when needed.
+    // ponytail: one page of 100 medications, and one schedule request per medication for its
+    // second line; usePagedList and a backend schedule summary replace that when needed.
     Promise.all([
-      getMedications(elder.id, { status: 'ACTIVE', size: 100, sort: ['name,asc'] }),
+      getMedications(elder.id, { status: 'ACTIVE', size: 100, sort: ['name,asc'] }).then((page) =>
+        Promise.all(
+          page.content.map(async (medication) => {
+            // A failed summary only shortens the second line.
+            const schedules = await getSchedules(medication.medicationId, 'ACTIVE').catch(() => []);
+            return { medication, line: medicationLine(medication, schedules) };
+          }),
+        ),
+      ),
+      readDoses((page) =>
+        getElderIntakes(elder.id, {
+          from: new Date(start).toISOString(),
+          to: new Date(end).toISOString(),
+          page,
+          size: PAGE_SIZE,
+        }),
+      ).catch(() => undefined),
       // Only the names of who recorded a dose depend on this; without it a row loses the name.
       getElderMembers(elder.id).catch(() => []),
     ])
-      .then(([page, members]) =>
-        Promise.all(
-          page.content.map(async (medication) => {
-            const [schedules, doses] = await Promise.all([
-              // A failed summary only shortens the second line.
-              getSchedules(medication.medicationId, 'ACTIVE').catch(() => []),
-              dosesBetween(
-                (number) =>
-                  getIntakes(medication.medicationId, {
-                    page: number,
-                    size: 20,
-                    sort: ['scheduledAt,desc'],
-                  }),
-                start,
-                end,
-              ).catch(() => undefined),
-            ]);
-            return { medication, line: medicationLine(medication, schedules), doses };
-          }),
-        ).then((found) => ({ found, members })),
-      )
       .then(
-        ({ found, members }) => {
+        ([found, doses, members]) => {
           if (!active) return;
-          setRows(found.map(({ medication, line }) => ({ medication, line })));
+          setRows(found);
           setNames(Object.fromEntries(members.map((member) => [member.appUserId, displayName(member)])));
-          // One medication's doses missing would make the day look lighter than it is.
-          if (found.some((item) => !item.doses)) {
+          // A partial read would make the day look lighter than it is.
+          if (!doses) {
             setToday(undefined);
             setTodayError('Không tải được liều hôm nay.');
           } else {
+            // The dose list also keeps PENDING doses of archived or paused medications.
+            const active = new Set(found.map(({ medication }) => medication.medicationId));
             setToday(
-              found
-                .flatMap((item) => item.doses ?? [])
+              doses
+                .filter((intake) => active.has(intake.medicationId))
                 .map((intake) => updates.get(intake.intakeId) ?? intake)
                 .sort(byTime),
             );
@@ -215,7 +219,7 @@ function Medications({
       setToday((doses) => doses?.map((item) => (item.intakeId === updated.intakeId ? updated : item)));
       return undefined;
     } catch (caught) {
-      if (caught instanceof ApiError && caught.code === 'MEDICATION_INTAKE_NOT_PENDING') {
+      if (caught instanceof ApiError && caught.code === 'MEDICATION_INTAKE_NOT_RESOLVABLE') {
         setAttempt((count) => count + 1);
         return 'Liều này không còn chờ ghi nhận. Danh sách đã được tải lại.';
       }

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {
   byTime,
   dayBounds,
-  dosesBetween,
   intakeDetail,
   MAX_PAGES,
+  PAGE_SIZE,
+  readDoses,
   missedNotice,
   noteBody,
   resolverName,
@@ -38,91 +39,68 @@ const { start, end } = dayBounds(new Date(2026, 9, 25, 15, 30));
 assert.equal(start, new Date(2026, 9, 25).getTime());
 assert.equal(end, new Date(2026, 9, 26).getTime());
 
-// Newest-first pages: future doses, then today, then the past. Reading stops at the first page
-// that reaches back past midnight.
+// Every page is read until the last; CANCELLED is left out and the result is earliest first.
 {
   const pages = [
-    [dose('f2', at(27, 8)), dose('f1', at(26, 8)), dose('t3', at(25, 20))],
-    [
-      dose('t2', at(25, 12, 30)),
-      dose('x', at(25, 9), { status: 'CANCELLED' }),
-      dose('t1', at(25, 7)),
-    ],
-    [dose('p1', at(24, 20))],
-    [dose('never', at(23, 20))],
+    [dose('t2', at(25, 12, 30)), dose('x', at(25, 9), { status: 'CANCELLED' })],
+    [dose('t1', at(25, 7)), dose('t3', at(25, 20))],
   ];
   const asked = [];
-  const found = await dosesBetween(
-    async (page) => {
-      asked.push(page);
-      return { content: pages[page], last: page === pages.length - 1 };
-    },
-    start,
-    end,
-  );
-  assert.deepEqual(
-    found.map((item) => item.intakeId),
-    ['t1', 't2', 't3'],
-  );
-  assert.deepEqual(asked, [0, 1, 2]);
+  const found = await readDoses(async (page) => {
+    asked.push(page);
+    return { content: pages[page], last: page === pages.length - 1 };
+  });
+  assert.deepEqual(found.map((item) => item.intakeId), ['t1', 't2', 't3']);
+  assert.deepEqual(asked, [0, 1]);
 }
 
-// An empty list or a last page ends the read.
-assert.deepEqual(await dosesBetween(async () => ({ content: [], last: true }), start, end), []);
-{
-  let calls = 0;
-  const found = await dosesBetween(
-    async () => {
-      calls += 1;
-      return { content: [dose('t', at(25, 8))], last: true };
-    },
-    start,
-    end,
-  );
-  assert.equal(found.length, 1);
-  assert.equal(calls, 1);
-}
+// An empty list or an empty page ends the read.
+assert.deepEqual(await readDoses(async () => ({ content: [], last: true })), []);
+assert.deepEqual(await readDoses(async () => ({ content: [], last: false })), []);
 
-// A plan so far ahead that today is never reached is an error, never a silently short day.
-await assert.rejects(
-  dosesBetween(async () => ({ content: [dose('f', at(30, 8))], last: false }), start, end),
-);
-assert.equal(MAX_PAGES, 5);
-
-// Include midnight today, exclude midnight tomorrow, even when both are on the same page.
+// A dose seen on two pages is kept once, in the later version.
 assert.deepEqual(
-  (await dosesBetween(async () => ({
-    content: [dose('tomorrow', at(26, 0)), dose('late', at(25, 23, 59)), dose('midnight', at(25, 0))],
-    last: true,
-  }), start, end)).map((item) => item.intakeId),
-  ['midnight', 'late'],
+  (await readDoses(async (page) => page === 0
+    ? { content: [dose('same', at(25, 8))], last: false }
+    : { content: [dose('same', at(25, 8), { status: 'TAKEN' })], last: true })).map((item) => item.status),
+  ['TAKEN'],
 );
 
-// A complete fifth page succeeds; an unfinished fifth page rejects without requesting a sixth.
+// A complete last page within the limit succeeds; an unfinished last allowed page rejects
+// without requesting another, never returning a short day.
+assert.equal(MAX_PAGES, 5);
+assert.equal(PAGE_SIZE, 100);
 {
   const asked = [];
-  const found = await dosesBetween(async (page) => {
+  const found = await readDoses(async (page) => {
     asked.push(page);
     return { content: [dose(String(page), at(25, 23 - page))], last: page === 4 };
-  }, start, end);
+  });
   assert.deepEqual(asked, [0, 1, 2, 3, 4]);
   assert.deepEqual(found.map((item) => item.intakeId), ['4', '3', '2', '1', '0']);
 
   const limited = [];
-  await assert.rejects(dosesBetween(async (page) => {
+  await assert.rejects(readDoses(async (page) => {
     limited.push(page);
-    return { content: [dose(String(page), at(25, 23 - page))], last: false };
-  }, start, end));
+    return { content: [dose(String(page), at(25, 8))], last: false };
+  }), /Không đọc đủ/);
   assert.deepEqual(limited, [0, 1, 2, 3, 4]);
+
+  const wider = [];
+  await readDoses(async (page) => {
+    wider.push(page);
+    return { content: [dose(String(page), at(25, 8))], last: page === 9 };
+  }, 10);
+  assert.equal(wider.length, 10, 'A caller may allow more pages, as the 30-day report does');
 }
 
 // A failed later page rejects the entire read, rather than returning a partial day.
 {
   const failure = new Error('Page unavailable');
-  await assert.rejects(dosesBetween(async (page) => {
+  await assert.rejects(readDoses(async (page) => {
     if (page === 1) throw failure;
     return { content: [dose('today', at(25, 20))], last: false };
-  }, start, end), (error) => error === failure);
+  }), (error) => error === failure);
 }
 
 // Midnight bounds cross month/year and daylight-saving transitions using the local calendar.
