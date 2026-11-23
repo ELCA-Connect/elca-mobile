@@ -165,7 +165,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
 | `Care` | Chăm sóc | `(tabs)/care.tsx` | thẻ AI đếm `GET /ai/conversations` → `totalElements` | Đã dựng Care và entry Elly |
-| `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đã nối API, kỳ7/30 ngày cuộn dọc |
+| `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đã nối API; redesign tuân thủ 23/11 |
 | `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có hàng thành viên, chi tiết, chuông và link thiết bị kèm số ACTIVE |
 | `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có bố cục Họ/Tên cùng hàng; chờ đối chiếu visual |
 | `ElderNew` | Thêm người thân | `elder/new.tsx` | `POST /elder-profiles` | Có progress, icon/badge section, BMI và avatar; chờ đối chiếu visual |
@@ -223,9 +223,9 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 - Lý do đặt ở đây: tab bar đã đủ 5 tab, và Trợ lý AI không gắn với người thân đang chọn nên không nằm trong `ElderTab`.
 
 ### Báo cáo (`Reports`)
-- Segment 7 ngày / 30 ngày. Tuân thủ = TAKEN / (TAKEN + MISSED + SKIPPED), không tính PENDING.
-- Lưới từng liều theo ngày, theo từng thuốc (thanh ngang, cam khi dưới 80%), liều lỡ và bỏ qua gom theo thuốc (đổi 04/11/2026 sau đánh giá trên emulator: mỗi thuốc một dòng "n lần bị lỡ, m lần bỏ qua • gần nhất dd/MM HH:mm • ghi chú gần nhất", thuốc lỡ nhiều nhất lên đầu, bấm mở Chi tiết thuốc; phía trên là một câu tóm tắt, ví dụ "26 liều bị lỡ và 1 liều bỏ qua trong kỳ, phần lớn vào buổi sáng", chỉ nêu buổi khi có từ 3 liều và một buổi chiếm quá nửa; `exceptionsByMedication` trong `utils/reports.ts`), đếm lịch khám theo trạng thái.
-- Quyết định Reports ngày03/11/2026: đã chốt warning dưới80%; kỳ7/30 gồm hôm nay theo giờ thiết bị. Tỷ lệ TAKEN/(TAKEN+MISSED+SKIPPED), mẫu số0 hiện “Chưa có dữ liệu”. Kỳ30 dùng các nhóm tối đa7 ngày xếp dọc trong màn, không cuộn ngang. Count lịch khám theo ngày hẹn trong kỳ; “Sắp tới” chỉ SCHEDULED tương lai trong kỳ. Chi tiết tại D3–D6 của plan redesign.
+- Redesign 23/11/2026 (`docs/superpowers/plans/2026-11-23-reports-adherence.md`, mockup `docs/design/proposals/reports-adherence.html`): segment trượt 7/30 ngày; thẻ tóm tắt có donut (cam dưới 80%), "x/y liều đã uống", câu trạng thái, lưới Đã uống / Bị lỡ / Bỏ qua / Đang chờ (token `pending`); lịch sử 7 ngày là dải 7 cột với dấu tóm tắt ngày (lỡ → bỏ qua → còn chờ → uống đủ), 30 ngày là biểu đồ cột có vạch 80%, chạm chọn ngày, "Xem chi tiết" mở sheet; sheet chi tiết ngày chỉ đọc, kéo phần đầu sheet để đóng. Đọc liều 30 ngày một lần, kỳ 7 ngày tính từ đó. Tuân thủ = TAKEN / (TAKEN + MISSED + SKIPPED), không tính PENDING.
+- Bên dưới giữ: theo từng thuốc (thanh ngang, cam khi dưới 80%), liều lỡ và bỏ qua gom theo thuốc (đổi 04/11/2026 sau đánh giá trên emulator: mỗi thuốc một dòng "n lần bị lỡ, m lần bỏ qua • gần nhất dd/MM HH:mm • ghi chú gần nhất", thuốc lỡ nhiều nhất lên đầu, bấm mở Chi tiết thuốc; phía trên là một câu tóm tắt, ví dụ "26 liều bị lỡ và 1 liều bỏ qua trong kỳ, phần lớn vào buổi sáng", chỉ nêu buổi khi có từ 3 liều và một buổi chiếm quá nửa; `exceptionsByMedication` trong `utils/reports.ts`), đếm lịch khám theo trạng thái.
+- Quyết định Reports ngày03/11/2026: đã chốt warning dưới80%; kỳ7/30 gồm hôm nay theo giờ thiết bị. Tỷ lệ TAKEN/(TAKEN+MISSED+SKIPPED), mẫu số0 hiện “Chưa có dữ liệu”. Count lịch khám theo ngày hẹn trong kỳ; “Sắp tới” chỉ SCHEDULED tương lai trong kỳ. Chi tiết tại D3–D6 của plan redesign.
 
 ### Hồ sơ (`Profile`)
 Giữ như `profile.tsx` hiện tại, thêm:

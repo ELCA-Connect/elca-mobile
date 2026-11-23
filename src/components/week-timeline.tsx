@@ -16,6 +16,9 @@ const MARKS: Record<DaySummary, { icon?: IconName; label: string; legend?: strin
   none: { label: 'không có liều', fill: 'transparent', ink: 'outline', ring: 'border' },
 };
 
+// Seven columns on a 360 dp screen with large system text: shrink a date rather than break "18/11" in two.
+const ONE_LINE = { numberOfLines: 1, adjustsFontSizeToFit: true } as const;
+
 /** Seven day columns: weekday, date, one mark for the day and doses taken / scheduled. Tapping a day opens it. */
 export function WeekTimeline({ days, selected, onOpen }: { days: ReportDay[]; selected?: number; onOpen: (day: ReportDay) => void }) {
   const theme = useTheme();
@@ -48,10 +51,10 @@ export function WeekTimeline({ days, selected, onOpen }: { days: ReportDay[]; se
                     pressed && styles.pressed,
                     !reduced && { transitionProperty: ['backgroundColor', 'opacity', 'transform'], transitionDuration: ReportLayout.pressDuration },
                   ]}>
-                  <ThemedText type="micro" themeColor="textSecondary">{weekdayShort(date)}</ThemedText>
-                  <ThemedText type="micro">{dayMonth(date)}</ThemedText>
+                  <ThemedText type="micro" themeColor="textSecondary" {...ONE_LINE}>{weekdayShort(date)}</ThemedText>
+                  <ThemedText type="micro" {...ONE_LINE}>{dayMonth(date)}</ThemedText>
                   <DayMark summary={summary} size={ReportLayout.dayMark} icon={ReportLayout.dayMarkIcon} />
-                  <ThemedText type="micro" themeColor="textSecondary">{day.intakes.length ? `${day.taken}/${day.intakes.length}` : '—'}</ThemedText>
+                  <ThemedText type="micro" themeColor="textSecondary" {...ONE_LINE}>{day.intakes.length ? `${day.taken}/${day.intakes.length}` : '—'}</ThemedText>
                   <View style={[styles.dot, { backgroundColor: today ? theme.primary : 'transparent' }]} />
                 </Animated.View>
               )}

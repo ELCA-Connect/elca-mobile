@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo tuân thủ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Tokens copied from src/constants/theme.ts. `pending` is the one new token this proposal adds. */
+:root {
+  --text:#001B3C; --background:#F4FAF9; --surface:#FFFFFF; --selected:#E0F2EF; --text2:#3D4947;
+  --primary:#00685D; --onPrimary:#FFFFFF; --outline:#6D7A77; --border:rgba(42,157,143,0.12);
+  --error:#BA1A1A; --warning:#C96A22; --warningStrong:#A3561B; --warningSoft:#FDEFE3; --onWarningSoft:#8A4A0F;
+  --neutralSoft:#EEF1F0; --shadow:rgba(29,53,87,0.06); --scrim:rgba(0,27,60,0.4);
+  --pending:#667D89; --pendingSoft:#E9EFF2; --onPendingSoft:#3F5562;
+  --tabSurface:#F1F3F4; --tabInactive:#858C91; --tabShadow:rgba(0,104,93,0.14);
+  --page:#E4ECEB; --panel:#FFFFFF; --panelText:#001B3C;
+}
+:root[data-theme="dark"] {
+  --text:#ECF1FF; --background:#0B213F; --surface:#183153; --selected:#22406B; --text2:#BCC9C6;
+  --primary:#6FD8C8; --onPrimary:#00201C; --outline:#879391; --border:rgba(111,216,200,0.16);
+  --error:#FFB4AB; --warning:#F4A261; --warningStrong:#F7B67F; --warningSoft:#43301F; --onWarningSoft:#FFD3B0;
+  --neutralSoft:#22364F; --shadow:rgba(0,0,0,0.32); --scrim:rgba(0,0,0,0.6);
+  --pending:#A3B8C4; --pendingSoft:#24394F; --onPendingSoft:#CFDDE6;
+  --tabSurface:#183153; --tabInactive:#8193AD; --tabShadow:rgba(0,0,0,0.32);
+  --page:#071830; --panel:#102745; --panelText:#ECF1FF;
+}
+* { box-sizing:border-box; margin:0; }
+body { font-family:'Lexend', system-ui, sans-serif; background:var(--page); color:var(--panelText); min-height:100vh; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+.layout { display:flex; gap:32px; padding:24px 16px; justify-content:center; align-items:flex-start; flex-wrap:wrap; }
+
+/* ---------- review panel ---------- */
+.panel { width:min(420px,100%); background:var(--panel); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px; box-shadow:0 8px 24px var(--shadow); }
+.panel h1 { font-size:20px; } .panel h2 { font-size:15px; margin-top:4px; }
+.panel p, .panel li { font-size:13px; line-height:20px; opacity:.9; }
+.panel ol { padding-left:20px; display:flex; flex-direction:column; gap:8px; }
+.ctrl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; }
+.ctrl span { width:84px; opacity:.75; }
+.ctrl button { padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--background); color:var(--text); font-size:12px; }
+.ctrl button[aria-pressed="true"] { background:var(--primary); color:var(--onPrimary); border-color:var(--primary); }
+.tag { display:inline-block; padding:1px 8px; border-radius:99px; background:var(--warningSoft); color:var(--onWarningSoft); font-size:11px; }
+
+/* ---------- phone ---------- */
+.phone { width:var(--w,390px); height:820px; border-radius:36px; border:8px solid #0d1b2a; background:var(--background); color:var(--text); position:relative; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.18); flex-shrink:0; }
+.status { height:28px; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:12px; color:var(--text); }
+.scroll { position:absolute; top:28px; left:0; right:0; bottom:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+.scroll::-webkit-scrollbar { display:none; }
+.header { display:flex; align-items:center; gap:12px; padding:8px 16px; height:64px; }
+.avatar { width:40px; height:40px; border-radius:50%; background:var(--selected); color:var(--primary); display:grid; place-items:center; font-weight:700; }
+.header .who { flex:1; } .header small { display:block; font-size:12px; color:var(--text2); }
+.header b { font-size:16px; }
+.iconbtn { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; }
+.content { padding:0 16px 120px; display:flex; flex-direction:column; gap:16px; }
+.h-screen { font-size:28px; line-height:34px; font-weight:700; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 8px 24px var(--shadow); }
+.overline { font-size:13px; line-height:18px; letter-spacing:.5px; text-transform:uppercase; font-weight:500; color:var(--text2); }
+.cardTitle { font-size:18px; line-height:24px; font-weight:700; }
+.caption { font-size:14px; line-height:20px; color:var(--text2); }
+.micro { font-size:12px; line-height:16px; font-weight:500; color:var(--text2); }
+
+/* Section 1: segmented */
+.seg { position:relative; display:flex; padding:4px; gap:4px; border-radius:12px; background:var(--selected); }
+.seg .thumb { position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 6px); border-radius:8px; background:var(--surface); box-shadow:0 8px 24px var(--shadow); transition:transform 220ms cubic-bezier(.45,0,.55,1); }
+.seg[data-v="30"] .thumb { transform:translateX(calc(100% + 4px)); }
+.seg button { position:relative; flex:1; min-height:44px; border-radius:8px; font-size:14px; font-weight:500; color:var(--text2); transition:color 180ms ease-in-out; }
+.seg button[aria-selected="true"] { color:var(--primary); }
+
+/* Section 2: summary */
+.summary-top { display:flex; gap:16px; align-items:center; }
+.donut { width:128px; height:128px; position:relative; flex-shrink:0; }
+.donut svg { width:100%; height:100%; transform:rotate(-90deg); }
+.donut .center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.donut .pct { font-size:32px; line-height:38px; font-weight:700; font-variant-numeric:tabular-nums; }
+.summary-text { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.summary-text .doses { font-size:16px; line-height:22px; font-weight:500; }
+.msg { font-size:14px; line-height:20px; }
+.msg.warn { color:var(--warningStrong); } .msg.ok { color:var(--primary); }
+.grid4 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+.stat { background:var(--background); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:2px; min-height:72px; }
+.stat .row { display:flex; align-items:center; gap:8px; }
+.stat .mark { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+.stat .num { font-size:24px; line-height:30px; font-weight:700; font-variant-numeric:tabular-nums; }
+.stat .lbl { font-size:13px; line-height:18px; color:var(--text2); }
+
+/* Section 3: history */
+.history-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:12px; }
+.history-body { position:relative; transition:height 300ms ease-in-out; overflow:hidden; }
+.pane { transition:opacity 180ms ease-out; }
+.pane.hidden { opacity:0; pointer-events:none; position:absolute; inset:0 0 auto 0; }
+.week { display:flex; gap:2px; }
+.day { flex:1 1 0; min-width:0; min-height:44px; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 0; border-radius:12px; transition:background-color 180ms ease-out, transform 120ms ease-out; }
+.day:active, .press:active { transform:scale(.98); opacity:.85; }
+.day[aria-pressed="true"] { background:var(--selected); }
+.day .wd { font-size:12px; line-height:16px; font-weight:500; color:var(--text2); }
+.day .dt { font-size:12px; line-height:16px; font-weight:700; }
+.day .today-dot { width:4px; height:4px; border-radius:2px; background:var(--primary); }
+.day .today-dot.off { background:transparent; }
+.ind { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; }
+.ind svg { width:18px; height:18px; }
+.ind.all { background:var(--primary); color:var(--onPrimary); }
+.ind.missed { background:var(--warningSoft); color:var(--warningStrong); box-shadow:inset 0 0 0 2px var(--warning); }
+.ind.skipped { background:var(--neutralSoft); color:var(--text2); box-shadow:inset 0 0 0 2px var(--outline); }
+.ind.pending { color:var(--pending); background:var(--pendingSoft); outline:2px dashed var(--pending); outline-offset:-2px; }
+.ind.none { color:var(--outline); }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; }
+.legend span { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text2); }
+.legend .ind { width:18px; height:18px; } .legend .ind svg { width:12px; height:12px; }
+
+.info { display:flex; align-items:center; gap:12px; min-height:52px; margin-bottom:8px; transition:opacity 160ms ease-out; }
+.info .txt { flex:1; min-width:0; }
+.info b { font-size:15px; line-height:20px; display:block; }
+.btn-link { min-height:44px; padding:0 14px; border-radius:12px; background:var(--selected); color:var(--primary); font-size:14px; font-weight:500; transition:transform 120ms ease-out, opacity 120ms; }
+.btn-link:disabled { opacity:.45; cursor:default; }
+.chart { position:relative; height:132px; touch-action:none; cursor:pointer; }
+.chart .bars { position:absolute; inset:0; display:flex; align-items:flex-end; gap:3px; }
+.bar { flex:1 1 0; border-radius:3px 3px 1px 1px; transform-origin:bottom; transition:opacity 160ms ease-out, background-color 160ms; }
+.bar.empty { height:4px !important; background:transparent !important; box-shadow:inset 0 0 0 1px var(--outline); opacity:.6; }
+.chart.has-sel .bar:not(.sel) { opacity:.42; }
+.bar.sel { box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
+.target { position:absolute; left:0; right:0; border-top:1.5px dashed var(--outline); opacity:.7; pointer-events:none; }
+.target span { position:absolute; right:0; top:-17px; font-size:11px; color:var(--text2); background:var(--surface); padding-left:4px; }
+.axis { display:flex; justify-content:space-between; margin-top:6px; }
+.baseline { position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--border); }
+
+/* lower sections (kept, aligned) */
+.medrow { padding:12px 0; display:flex; flex-direction:column; gap:8px; min-height:44px; }
+.medrow + .medrow { border-top:1px solid var(--border); }
+.medrow .top { display:flex; gap:8px; align-items:baseline; }
+.medrow .top b { flex:1; font-size:16px; font-weight:500; }
+.track { height:8px; border-radius:8px; background:var(--selected); overflow:hidden; }
+.track i { display:block; height:100%; border-radius:8px; }
+.counts { display:flex; gap:8px; }
+.count { flex:1; min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.count b { font-size:20px; line-height:26px; }
+.sentence { font-size:15px; line-height:24px; color:var(--text2); }
+
+/* skeleton / error */
+.sk { background:var(--selected); border-radius:8px; position:relative; overflow:hidden; }
+.sk::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); transform:translateX(-100%); animation:shim 1.3s infinite; }
+:root[data-theme="dark"] .sk::after { background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent); }
+@keyframes shim { to { transform:translateX(100%); } }
+.err { display:flex; gap:12px; align-items:flex-start; border-color:var(--error); }
+.err .t { flex:1; display:flex; flex-direction:column; gap:10px; }
+.err button { align-self:flex-start; min-height:44px; padding:0 16px; border-radius:12px; background:var(--primary); color:var(--onPrimary); font-weight:500; }
+
+/* entrance */
+.enter { opacity:0; transform:translateY(10px); }
+.enter.in { opacity:1; transform:none; transition:opacity 300ms ease-out, transform 300ms ease-out; }
+.stagger { opacity:0; transform:translateY(5px); }
+.stagger.in { opacity:1; transform:none; transition:opacity 220ms ease-out, transform 220ms ease-out; }
+.bar.grow { transform:scaleY(0); }
+.bar.grow.in { transform:none; transition:transform 400ms cubic-bezier(.33,1,.68,1), opacity 160ms; }
+
+/* tab bar (static, unchanged by this redesign) */
+.tabs { position:absolute; left:16px; right:16px; bottom:10px; height:64px; border-radius:24px; background:var(--tabSurface); display:flex; justify-content:space-around; align-items:center; box-shadow:0 10px 24px var(--tabShadow); z-index:5; }
+.tabs svg { width:26px; height:26px; color:var(--tabInactive); }
+.tabs .on svg { color:var(--primary); }
+
+/* Section 4: bottom sheet */
+.scrim { position:absolute; inset:0; background:var(--scrim); opacity:0; pointer-events:none; transition:opacity 300ms ease-out; z-index:10; }
+.scrim.open { opacity:1; pointer-events:auto; }
+.sheet { position:absolute; left:0; right:0; bottom:0; max-height:82%; display:flex; flex-direction:column; background:var(--background); border-radius:24px 24px 0 0; transform:translateY(105%); z-index:11; transition:transform 240ms cubic-bezier(.4,0,1,1); }
+.sheet.open { transform:translateY(0); transition:transform 340ms cubic-bezier(.2,.9,.3,1); }
+.sheet.drag { transition:none; }
+.sheet-head { padding:8px 8px 12px 16px; background:var(--surface); border-radius:24px 24px 0 0; border-bottom:1px solid var(--border); touch-action:none; cursor:grab; }
+.handle { width:40px; height:4px; border-radius:2px; background:var(--outline); margin:0 auto 8px; }
+.sheet-head .r { display:flex; gap:8px; align-items:flex-start; }
+.sheet-head .r > div { flex:1; padding-top:4px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.pill { flex-shrink:0; padding:2px 12px; border-radius:99px; font-size:12px; line-height:16px; font-weight:500; white-space:nowrap; }
+.pill.TAKEN { background:var(--selected); color:var(--primary); }
+.pill.MISSED { background:var(--warningSoft); color:var(--onWarningSoft); }
+.pill.SKIPPED { background:var(--neutralSoft); color:var(--text2); }
+.pill.PENDING { background:var(--pendingSoft); color:var(--onPendingSoft); }
+.sheet-body { overflow-y:auto; padding:12px 16px 24px; display:flex; flex-direction:column; gap:8px; overscroll-behavior:contain; }
+.dose { display:flex; gap:12px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px; }
+.dose .time { width:52px; flex-shrink:0; font-size:16px; font-weight:700; }
+.dose .time.MISSED { color:var(--warningStrong); } .dose .time.PENDING { color:var(--pending); } .dose .time.TAKEN { color:var(--primary); } .dose .time.SKIPPED { color:var(--text2); }
+.dose .rule { width:1px; align-self:stretch; background:var(--border); }
+.dose .mid { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.dose .mid b { font-size:16px; line-height:22px; font-weight:500; }
+.sheet-empty { padding:24px 0; text-align:center; }
+
+/* reduced motion: final state at once, opacity only */
+:root.rm *, :root.rm *::after { transition-duration:0ms !important; animation:none !important; }
+:root.rm .pane { transition:opacity 120ms ease-out !important; }
+:root.rm .scrim { transition:opacity 120ms ease-out !important; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="phone" id="phone">
+    <div class="status"><b>14:30</b><span>●●● 5G ▮</span></div>
+    <div class="scroll" id="scroll">
+      <div class="header">
+        <div class="avatar" aria-hidden="true">L</div>
+        <div class="who"><small>Đang xem</small><b>Bà Nguyễn Thị Lan ▾</b></div>
+        <button class="iconbtn" aria-label="Thông báo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+    <nav class="tabs" aria-label="Thanh tab (không đổi)">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7v9H4z"/></svg></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg></span>
+      <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+    </nav>
+    <div class="scrim" id="scrim"></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head" id="sheetHead">
+        <div class="handle" aria-hidden="true"></div>
+        <div class="r">
+          <div><div class="cardTitle" id="sheetTitle"></div><div class="chips" id="sheetChips"></div></div>
+          <button class="iconbtn" id="sheetClose" aria-label="Đóng"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </section>
+  </div>
+
+  <aside class="panel">
+    <div>
+      <h1>Báo cáo tuân thủ (đề xuất)</h1>
+      <p>Mockup bấm thử được cho tab Báo cáo. Dữ liệu là dữ liệu mẫu, tính đúng như <code>buildMedicationReport</code>: tỷ lệ = Đã uống / (Đã uống + Bị lỡ + Bỏ qua), không tính Đang chờ, cam khi dưới 80%. Hôm nay là 23/11/2026, 14:30.</p>
+    </div>
+    <div class="ctrl"><span>Giao diện</span><button data-theme-btn="light" aria-pressed="true">Sáng</button><button data-theme-btn="dark" aria-pressed="false">Tối</button></div>
+    <div class="ctrl"><span>Chiều rộng</span><button data-w="390" aria-pressed="true">390</button><button data-w="360" aria-pressed="false">360</button></div>
+    <div class="ctrl"><span>Trạng thái</span><button data-state="data" aria-pressed="true">Có dữ liệu</button><button data-state="loading" aria-pressed="false">Đang tải</button><button data-state="error" aria-pressed="false">Lỗi</button><button data-state="empty" aria-pressed="false">Chưa có liều</button></div>
+    <div class="ctrl"><span>Chuyển động</span><button id="rmBtn" aria-pressed="false">Giảm chuyển động</button><button id="replay">Phát lại vào màn</button></div>
+
+    <h2>Cần bạn duyệt</h2>
+    <ol>
+      <li><b>Màu "Đang chờ"</b> <span class="tag">token mới</span>: thêm <code>pending</code> #667D89 (dark #A3B8C4, 4,3:1 trên nền trắng) và nền <code>pendingSoft</code>. Hiện app vẽ liều chờ bằng nền teal nhạt viền đứt; brief muốn xanh xám. Các màu khác dùng token có sẵn (teal <code>primary</code>, cam <code>warning</code>, xám <code>outline</code>), không lấy hex của brief.</li>
+      <li><b>Màu donut</b>: giữ quy tắc đang có, teal khi từ 80% trở lên, cam khi dưới 80%. Brief chỉ nói teal.</li>
+      <li><b>Câu trạng thái</b> (chữ mới, cần duyệt): "Uống thuốc đều đặn trong kỳ." / "Dưới 80%: cần nhắc uống thuốc đúng giờ hơn." / "Chưa có liều nào để tính trong kỳ này.", kèm "Chưa tính n liều đang chờ" khi có.</li>
+      <li><b>Tóm tắt ngày (7 ngày)</b>: một biểu tượng cho mỗi ngày, xét theo thứ tự: có liều lỡ (cam, dấu !) → có liều bỏ qua (xám, dấu –) → còn liều chờ (xanh xám, viền đứt) → uống đủ (teal, dấu ✓) → không có liều. Dưới biểu tượng là "đã uống/tổng số liều theo lịch". Màu luôn đi kèm biểu tượng.</li>
+      <li><b>Biểu đồ 30 ngày</b>: cột cao theo % của ngày, teal/cam theo ngưỡng 80%, có vạch đứt 80%. Ngày chưa có liều để tính hiện một gạch rỗng (không vẽ 0%). Mặc định chọn hôm nay; chạm hoặc kéo ngang để chọn; "Xem chi tiết" mở sheet.</li>
+      <li><b>Sheet chi tiết ngày</b>: giờ theo lịch, tên thuốc + liều, giờ thực tế ("Uống lúc 08:12", hoặc "Bỏ qua lúc … · ghi chú", "Chưa ghi nhận"), pill trạng thái. Kéo tay nắm xuống để đóng, chạm nền mờ để đóng, nút Đóng. Trong danh sách, kéo xuống chỉ đóng sheet khi đã cuộn lên đầu.</li>
+      <li><b>3 khối bên dưới</b> (Theo từng thuốc, Liều bị lỡ & bỏ qua, Lịch khám): giữ dữ liệu và hành vi, chỉ chỉnh cho cùng kiểu card.</li>
+    </ol>
+    <h2>Chuyển động trong mockup</h2>
+    <p>Vào màn: segment → thẻ tóm tắt → thẻ lịch sử, cách nhau 60 ms, trồi lên 10 px. Segment trượt 220 ms, chữ đổi màu 180 ms. Donut chạy 700 ms ease-out từ giá trị cũ, không vượt quá đích; số đếm 420 ms. Ô ngày hiện lần lượt cách 35 ms; cột mọc từ đáy cách 8 ms (khoảng 630 ms tổng). Sheet mở 340 ms, đóng 240 ms. Bật "Giảm chuyển động" thì mọi thứ hiện ngay giá trị cuối, chỉ còn mờ dần.</p>
+  </aside>
+</div>
+
+<script>
+/* ---------- sample data (deterministic) ---------- */
+const NOW = new Date(2026, 10, 23, 14, 30);
+const MEDS = [
+  { id:'amlo', name:'Amlodipine 5 mg', dose:'1 viên', times:[[7,30]] },
+  { id:'metf', name:'Metformin 500 mg', dose:'1 viên', times:[[8,0],[20,0]] },
+  { id:'ator', name:'Atorvastatin 10 mg', dose:'1 viên', times:[[21,0]] },
+];
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pad = (n) => String(n).padStart(2, '0');
+const timeOf = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dayMonth = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+const weekdayShort = (d) => d.getDay() === 0 ? 'CN' : `Th ${d.getDay() + 1}`;
+const weekdayLong = (d) => d.getDay() === 0 ? 'Chủ nhật' : `Thứ ${d.getDay() + 1}`;
+
+const ALL = [];
+for (let back = 29; back >= 0; back--) {
+  const day = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - back);
+  const rough = back === 9 || back === 10 || back === 17; // a few harder days
+  for (const med of MEDS) for (const [h, m] of med.times) {
+    const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
+    let status, takenAt = null, resolvedAt = null, notes = null;
+    if (at > NOW) status = 'PENDING';
+    else if (back === 3 && med.id === 'ator') status = 'PENDING'; // the backend may leave an old dose open
+    else if (back === 0) { status = 'TAKEN'; takenAt = new Date(+at + 12 * 6e4); }
+    else {
+      const r = rnd();
+      const missP = rough ? 0.45 : back < 7 ? 0.08 : 0.14;
+      if (r < missP) status = 'MISSED';
+      else if (r < missP + 0.05) { status = 'SKIPPED'; resolvedAt = new Date(+at + 40 * 6e4); notes = rnd() < .5 ? 'Bà mệt, không muốn uống' : null; }
+      else { status = 'TAKEN'; takenAt = new Date(+at + Math.round(rnd() * 50 - 5) * 6e4); }
+    }
+    ALL.push({ id:`${med.id}-${+at}`, med, at, status, takenAt, resolvedAt, notes });
+  }
+}
+
+function counts(list) {
+  const c = { taken:0, missed:0, skipped:0, pending:0 };
+  for (const i of list) c[{ TAKEN:'taken', MISSED:'missed', SKIPPED:'skipped', PENDING:'pending' }[i.status]]++;
+  c.total = c.taken + c.missed + c.skipped;
+  c.pct = c.total ? Math.round(c.taken / c.total * 100) : undefined;
+  c.warning = c.total > 0 && c.taken * 100 < c.total * 80;
+  return c;
+}
+function report(days, empty) {
+  const start = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - days + 1);
+  const items = empty ? [] : ALL.filter((i) => i.at >= start);
+  const list = [];
+  for (let k = 0; k < days; k++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k);
+    const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    const intakes = items.filter((i) => i.at >= d && i.at < next).sort((a, b) => a.at - b.at || a.med.name.localeCompare(b.med.name));
+    list.push({ date:d, intakes, ...counts(intakes), today: k === days - 1 });
+  }
+  return { ...counts(items), items, days:list };
+}
+function daySummary(day) {
+  if (!day.intakes.length) return 'none';
+  if (day.missed) return 'missed';
+  if (day.skipped) return 'skipped';
+  if (day.pending) return 'pending';
+  return 'all';
+}
+const ICONS = {
+  all:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></svg>',
+  missed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18.5v.01"/></svg>',
+  skipped:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 12h10"/></svg>',
+  pending:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 8.5V12l2.5 1.8"/></svg>',
+  none:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 12h6"/></svg>',
+};
+const SUMMARY_LABEL = { all:'uống đủ', missed:'có liều bị lỡ', skipped:'có liều bỏ qua', pending:'còn liều đang chờ', none:'không có liều' };
+const STATUS_LABEL = { TAKEN:'Đã uống', MISSED:'Bị lỡ', SKIPPED:'Bỏ qua', PENDING:'Đang chờ' };
+
+/* ---------- state ---------- */
+const S = { period:'7', state:'data', shown:{ pct:0, taken:0, missed:0, skipped:0, pending:0 }, sel30:29, firstRender:true };
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const rm = () => root.classList.contains('rm');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('rm');
+
+/* Numeric tween that starts from the value on screen and is cancelled by the next one. */
+const tweens = {};
+function tween(key, from, to, ms, draw) {
+  cancelAnimationFrame(tweens[key]);
+  if (rm() || from === to) { draw(to); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    draw(from + (to - from) * e);
+    if (p < 1) tweens[key] = requestAnimationFrame(step);
+  };
+  tweens[key] = requestAnimationFrame(step);
+}
+
+/* ---------- render ---------- */
+const R = 54, CIRC = 2 * Math.PI * R;
+function shell() {
+  $('content').innerHTML = `
+    <div class="h-screen">Báo cáo</div>
+    <div class="seg enter" data-v="${S.period}" role="tablist" aria-label="Kỳ báo cáo" id="seg">
+      <div class="thumb" aria-hidden="true"></div>
+      <button role="tab" class="press" data-p="7" aria-selected="${S.period === '7'}">7 ngày qua</button>
+      <button role="tab" class="press" data-p="30" aria-selected="${S.period === '30'}">30 ngày qua</button>
+    </div>
+    <div id="body"></div>`;
+  $('seg').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b && b.dataset.p !== S.period) setPeriod(b.dataset.p); });
+}
+
+function renderBody() {
+  const body = $('body');
+  if (S.state === 'loading') {
+    body.innerHTML = `<div style="display:flex;flex-direction:column;gap:16px" aria-label="Đang tải báo cáo">
+      <div class="card"><div class="summary-top"><div class="sk" style="width:128px;height:128px;border-radius:50%"></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:20px;width:80%"></div><div class="sk" style="height:14px;width:90%"></div></div></div>
+      <div class="grid4">${'<div class="sk" style="height:72px;border-radius:12px"></div>'.repeat(4)}</div></div>
+      <div class="card"><div class="sk" style="height:18px;width:45%;margin-bottom:16px"></div><div class="sk" style="height:${S.period === '7' ? 92 : 190}px;border-radius:12px"></div></div>
+    </div>`;
+    return;
+  }
+  if (S.state === 'error') {
+    body.innerHTML = `<div class="card err" role="alert"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg>
+      <div class="t"><div style="font-size:15px;line-height:22px">Không tải được báo cáo. Kiểm tra kết nối mạng rồi thử lại.</div><button class="press" id="retry">Thử lại</button></div></div>`;
+    $('retry').onclick = () => { S.state = 'loading'; renderBody(); setTimeout(() => { S.state = 'data'; syncCtrl(); fullRender(true); }, 900); };
+    return;
+  }
+  body.innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">
+    <section class="card enter" id="summary" aria-label="Tuân thủ uống thuốc">
+      <div class="overline">Tuân thủ uống thuốc</div>
+      <div class="summary-top" style="margin-top:12px">
+        <div class="donut" id="donut" role="img">
+          <svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="${R}" fill="none" stroke="var(--selected)" stroke-width="14"/>
+          <circle id="arc" cx="64" cy="64" r="${R}" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/></svg>
+          <div class="center"><div class="pct" id="pct">0%</div></div>
+        </div>
+        <div class="summary-text"><div class="doses" id="doses"></div><div class="msg" id="msg"></div><div class="micro" id="pendingNote"></div></div>
+      </div>
+      <div class="grid4">
+        ${[['taken','Đã uống','var(--primary)'],['missed','Bị lỡ','var(--warning)'],['skipped','Bỏ qua','var(--outline)'],['pending','Đang chờ','var(--pending)']].map(([k,l,c]) =>
+          `<div class="stat"><div class="row"><span class="mark" style="background:${c}"></span><span class="num" id="n-${k}">0</span></div><span class="lbl">${l}</span></div>`).join('')}
+      </div>
+    </section>
+    <section class="card enter" id="history" aria-labelledby="histTitle">
+      <div class="history-head"><div class="cardTitle" id="histTitle">Lịch sử uống thuốc</div><div class="micro" id="histRange"></div></div>
+      <div class="history-body" id="hbody"><div class="pane" id="p7"></div><div class="pane hidden" id="p30"></div></div>
+    </section>
+    <div class="enter" id="lower" style="display:flex;flex-direction:column;gap:16px"></div>
+  </div>`;
+}
+
+function updateSummary(rep) {
+  const to = { pct: rep.pct ?? 0, taken:rep.taken, missed:rep.missed, skipped:rep.skipped, pending:rep.pending };
+  const from = { ...S.shown };
+  S.shown = to;
+  const arc = $('arc');
+  arc.setAttribute('stroke', rep.warning ? 'var(--warning)' : 'var(--primary)');
+  $('pct').style.color = rep.pct === undefined ? 'var(--text2)' : rep.warning ? 'var(--warningStrong)' : 'var(--primary)';
+  tween('donut', from.pct, to.pct, 700, (v) => {
+    arc.setAttribute('stroke-dashoffset', CIRC * (1 - v / 100));
+    arc.style.opacity = v < 0.5 ? 0 : 1;
+    $('pct').textContent = rep.pct === undefined ? '—' : `${Math.round(v)}%`;
+  });
+  for (const k of ['taken','missed','skipped','pending']) tween(k, from[k], to[k], 420, (v) => { $(`n-${k}`).textContent = Math.round(v); });
+  $('doses').textContent = rep.total ? `${rep.taken}/${rep.total} liều đã uống` : 'Chưa có dữ liệu';
+  const msg = $('msg');
+  msg.className = 'msg ' + (rep.pct === undefined ? '' : rep.warning ? 'warn' : 'ok');
+  msg.textContent = rep.pct === undefined ? 'Chưa có liều nào để tính trong kỳ này.' : rep.warning ? 'Dưới 80%: cần nhắc uống thuốc đúng giờ hơn.' : 'Uống thuốc đều đặn trong kỳ.';
+  $('pendingNote').textContent = rep.pending ? `Chưa tính ${rep.pending} liều đang chờ.` : '';
+  $('donut').setAttribute('aria-label', rep.pct === undefined ? 'Tuân thủ: chưa có dữ liệu' : `Tuân thủ ${rep.pct}%, ${rep.taken} trên ${rep.total} liều đã uống`);
+}
+
+function render7(rep, animate) {
+  const p = $('p7');
+  p.innerHTML = `<div class="week">${rep.days.map((d, i) => {
+    const s = daySummary(d);
+    return `<button class="day stagger" data-i="${i}" aria-pressed="false" aria-label="${weekdayLong(d.date)} ${dayMonth(d.date)}${d.today ? ', hôm nay' : ''}: ${SUMMARY_LABEL[s]}, ${d.taken} trên ${d.intakes.length} liều đã uống. Mở chi tiết">
+      <span class="wd">${weekdayShort(d.date)}</span><span class="dt">${dayMonth(d.date)}</span>
+      <span class="ind ${s}">${ICONS[s]}</span><span class="micro">${d.intakes.length ? `${d.taken}/${d.intakes.length}` : '—'}</span>
+      <span class="today-dot ${d.today ? '' : 'off'}"></span></button>`;
+  }).join('')}</div>
+  <div class="legend" aria-hidden="true">${['all','missed','skipped','pending'].map((s) => `<span><i class="ind ${s}">${ICONS[s]}</i>${{ all:'Uống đủ', missed:'Có liều lỡ', skipped:'Có bỏ qua', pending:'Còn chờ' }[s]}</span>`).join('')}</div>`;
+  p.querySelectorAll('.day').forEach((b) => b.onclick = () => {
+    p.querySelectorAll('.day').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    openSheet(rep.days[+b.dataset.i], () => b.setAttribute('aria-pressed', 'false'));
+  });
+  stagger(p.querySelectorAll('.stagger'), 35, animate);
+}
+
+function render30(rep, animate) {
+  const p = $('p30');
+  p.innerHTML = `<div class="info" id="info" aria-live="polite"></div>
+    <div class="chart has-sel" id="chart" tabindex="0" role="slider" aria-label="Biểu đồ tuân thủ theo ngày" aria-valuemin="1" aria-valuemax="30">
+      <div class="target" style="bottom:${80 * 1.32}px"><span>80%</span></div>
+      <div class="bars">${rep.days.map((d, i) => {
+        const empty = d.pct === undefined;
+        const h = empty ? 4 : Math.max(4, d.pct * 1.32);
+        return `<div class="bar grow ${empty ? 'empty' : ''}" data-i="${i}" style="height:${h}px;background:${d.warning ? 'var(--warning)' : 'var(--primary)'}"></div>`;
+      }).join('')}</div><div class="baseline"></div>
+    </div>
+    <div class="axis"><span class="micro">${dayMonth(rep.days[0].date)}</span><span class="micro">${dayMonth(rep.days[15].date)}</span><span class="micro">Hôm nay</span></div>`;
+  const chart = $('chart');
+  const pick = (x) => { const r = chart.getBoundingClientRect(); select30(rep, Math.max(0, Math.min(29, Math.floor((x - r.left) / r.width * 30)))); };
+  let down = false;
+  chart.onpointerdown = (e) => { down = true; chart.setPointerCapture(e.pointerId); pick(e.clientX); };
+  chart.onpointermove = (e) => { if (down) pick(e.clientX); };
+  chart.onpointerup = chart.onpointercancel = () => { down = false; };
+  chart.onkeydown = (e) => { if (e.key === 'ArrowLeft') select30(rep, Math.max(0, S.sel30 - 1)); if (e.key === 'ArrowRight') select30(rep, Math.min(29, S.sel30 + 1)); };
+  select30(rep, S.sel30, true);
+  stagger(p.querySelectorAll('.bar'), 8, animate);
+}
+
+function select30(rep, i, first) {
+  const changed = i !== S.sel30;
+  S.sel30 = i;
+  const d = rep.days[i];
+  $('chart').querySelectorAll('.bar').forEach((b) => b.classList.toggle('sel', +b.dataset.i === i));
+  $('chart').setAttribute('aria-valuenow', i + 1);
+  $('chart').setAttribute('aria-valuetext', `${weekdayLong(d.date)} ${dayMonth(d.date)}: ${d.pct === undefined ? 'chưa có liều để tính' : `${d.pct}%`}`);
+  const info = $('info');
+  const fill = () => {
+    info.innerHTML = `<div class="txt"><b>${weekdayLong(d.date)}, ${dayMonth(d.date)}${d.today ? ' · Hôm nay' : ''}</b>
+      <span class="caption" style="color:${d.warning ? 'var(--warningStrong)' : 'var(--text2)'}">${d.pct === undefined ? (d.intakes.length ? `${d.pending} liều đang chờ, chưa tính` : 'Không có liều theo lịch') : `${d.pct}% · ${d.taken}/${d.total} liều đã uống`}</span></div>
+      <button class="btn-link press" id="more" ${d.intakes.length ? '' : 'disabled'}>Xem chi tiết</button>`;
+    $('more').onclick = () => openSheet(d);
+    info.style.opacity = 1;
+  };
+  if (first || !changed || rm()) { fill(); return; }
+  info.style.opacity = 0.35; clearTimeout(select30.t); select30.t = setTimeout(fill, 90);
+}
+
+function lower(rep) {
+  const byMed = MEDS.map((m) => ({ m, ...counts(rep.items.filter((i) => i.med === m)) })).filter((x) => x.taken + x.missed + x.skipped + x.pending);
+  const ex = MEDS.map((m) => { const l = rep.items.filter((i) => i.med === m && (i.status === 'MISSED' || i.status === 'SKIPPED')); return { m, missed:l.filter((i) => i.status === 'MISSED').length, skipped:l.filter((i) => i.status === 'SKIPPED').length, last:l.at(-1) }; })
+    .filter((x) => x.missed + x.skipped).sort((a, b) => b.missed - a.missed || b.skipped - a.skipped);
+  const tm = ex.reduce((s, x) => s + x.missed, 0), ts = ex.reduce((s, x) => s + x.skipped, 0);
+  $('lower').innerHTML = `
+    <div class="cardTitle" role="heading">Theo từng thuốc</div>
+    <div class="card" style="padding:4px 16px">${byMed.length ? byMed.map((x) => `<button class="medrow press" style="width:100%;text-align:left"><div class="top"><b>${x.m.name}</b><span class="caption">${x.pct === undefined ? '—' : x.pct + '%'}</span></div><div class="track"><i style="width:${x.pct ?? 0}%;background:${x.warning ? 'var(--warning)' : 'var(--primary)'}"></i></div></button>`).join('') : '<div class="medrow caption">Chưa có liều trong kỳ</div>'}</div>
+    <div class="cardTitle" role="heading">Liều bị lỡ & bỏ qua</div>
+    ${tm + ts ? `<div class="sentence">${[tm ? `${tm} liều bị lỡ` : '', ts ? `${ts} liều bỏ qua` : ''].filter(Boolean).join(' và ')} trong kỳ.</div>` : ''}
+    <div class="card" style="padding:4px 16px">${ex.length ? ex.map((x) => `<button class="medrow press" style="width:100%;text-align:left"><div class="top"><b>${x.m.name}</b><span aria-hidden="true">›</span></div><span class="caption">${[x.missed ? `${x.missed} lần bị lỡ` : '', x.skipped ? `${x.skipped} lần bỏ qua` : ''].filter(Boolean).join(', ')} • gần nhất ${dayMonth(x.last.at)} ${timeOf(x.last.at)}</span></button>`).join('') : '<div class="medrow caption">Không có liều bị lỡ hoặc bỏ qua trong kỳ</div>'}</div>
+    <div class="cardTitle" role="heading">Lịch khám</div>
+    <div class="counts">${[['Sắp tới', 1, true], ['Đã khám', S.period === '7' ? 0 : 2], ['Đã hủy', 0]].map(([l, n, p]) => `<button class="card count press"><b style="color:${p ? 'var(--primary)' : 'var(--text)'}">${n}</b><span class="micro">${l}</span></button>`).join('')}</div>`;
+}
+
+function stagger(nodes, gap, animate) {
+  nodes.forEach((n, i) => {
+    n.classList.remove('in');
+    if (!animate || rm()) { n.classList.add('in'); return; }
+    void n.offsetWidth;
+    setTimeout(() => n.classList.add('in'), i * gap);
+  });
+}
+
+/* Crossfades the history panes and animates the card height between them. */
+function showPane(which) {
+  const hb = $('hbody'), a = $(which === '7' ? 'p7' : 'p30'), b = $(which === '7' ? 'p30' : 'p7');
+  const fromH = hb.offsetHeight;
+  b.classList.add('hidden'); a.classList.remove('hidden');
+  const toH = a.offsetHeight;
+  if (rm() || !fromH) { hb.style.height = 'auto'; return; }
+  hb.style.height = fromH + 'px'; void hb.offsetHeight; hb.style.height = toH + 'px';
+  clearTimeout(showPane.t); showPane.t = setTimeout(() => { hb.style.height = 'auto'; }, 320);
+}
+
+function fillData(animatePanes) {
+  const rep = report(S.period === '7' ? 7 : 30, S.state === 'empty');
+  const r7 = report(7, S.state === 'empty'), r30 = report(30, S.state === 'empty');
+  updateSummary(rep);
+  $('histRange').textContent = `${dayMonth(rep.days[0].date)} – ${dayMonth(rep.days.at(-1).date)}`;
+  if (S.period === '7') render7(r7, animatePanes); else render30(r30, animatePanes);
+  showPane(S.period);
+  lower(rep);
+}
+
+function fullRender(entrance) {
+  closeSheet(true);
+  S.shown = { pct:0, taken:0, missed:0, skipped:0, pending:0 };
+  shell(); renderBody();
+  if (S.state === 'data' || S.state === 'empty') fillData(true);
+  const parts = [...document.querySelectorAll('.enter')];
+  parts.forEach((n, i) => { if (!entrance || rm()) n.classList.add('in'); else setTimeout(() => n.classList.add('in'), 40 + i * 60); });
+}
+
+function setPeriod(p) {
+  S.period = p;
+  $('seg').dataset.v = p;
+  $('seg').querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-selected', b.dataset.p === p));
+  if (S.state === 'data' || S.state === 'empty') fillData(true);
+  else renderBody();
+}
+
+/* ---------- bottom sheet ---------- */
+let onSheetClose = null, lastFocus = null;
+function openSheet(day, onClose) {
+  onSheetClose = onClose || null; lastFocus = document.activeElement;
+  const d = day.date;
+  $('sheetTitle').textContent = `${weekdayLong(d)}, ${dayMonth(d)}/${d.getFullYear()}`;
+  const chips = [`<span class="pill" style="background:var(--neutralSoft);color:var(--text)">${day.intakes.length} liều theo lịch</span>`];
+  for (const s of ['TAKEN','MISSED','SKIPPED','PENDING']) { const n = day.intakes.filter((i) => i.status === s).length; if (n) chips.push(`<span class="pill ${s}">${n} ${STATUS_LABEL[s].toLowerCase()}</span>`); }
+  $('sheetChips').innerHTML = chips.join('');
+  $('sheetBody').innerHTML = day.intakes.length ? day.intakes.map((i) => `<div class="dose">
+      <span class="time ${i.status}">${timeOf(i.at)}</span><span class="rule"></span>
+      <span class="mid"><b>${i.med.name}</b><span class="caption">${i.med.dose} · ${
+        i.status === 'TAKEN' ? `Uống lúc ${timeOf(i.takenAt)}` : i.status === 'SKIPPED' ? `Bỏ qua lúc ${timeOf(i.resolvedAt)}${i.notes ? ` · ${i.notes}` : ''}` : i.status === 'MISSED' ? 'Không ghi nhận đã uống' : 'Chưa ghi nhận'}</span></span>
+      <span class="pill ${i.status}">${STATUS_LABEL[i.status]}</span></div>`).join('')
+    : '<div class="sheet-empty caption">Không có liều theo lịch trong ngày này.</div>';
+  $('sheetBody').scrollTop = 0;
+  $('sheet').style.transform = '';
+  $('scrim').classList.add('open'); $('sheet').classList.add('open');
+  setTimeout(() => $('sheetClose').focus({ preventScroll:true }), rm() ? 0 : 340);
+}
+function closeSheet(silent) {
+  $('sheet').classList.remove('open', 'drag'); $('sheet').style.transform = '';
+  $('scrim').classList.remove('open');
+  if (!silent && onSheetClose) onSheetClose();
+  onSheetClose = null;
+  if (!silent && lastFocus) lastFocus.focus({ preventScroll:true });
+}
+$('scrim').onclick = () => closeSheet();
+$('sheetClose').onclick = () => closeSheet();
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('sheet').classList.contains('open')) closeSheet(); });
+
+/* Drag down to dismiss: from the header always, from the list only when it is scrolled to the top. */
+(function drag() {
+  const sheet = $('sheet'), body = $('sheetBody');
+  let y0 = null, dy = 0, t0 = 0, fromBody = false;
+  const start = (e, isBody) => { if (isBody && body.scrollTop > 0) return; y0 = e.clientY; dy = 0; t0 = performance.now(); fromBody = isBody; };
+  const move = (e) => {
+    if (y0 === null) return;
+    dy = e.clientY - y0;
+    if (fromBody && (dy < 0 || body.scrollTop > 0)) { y0 = null; return; }
+    if (dy > 0) { sheet.classList.add('drag'); sheet.style.transform = `translateY(${dy}px)`; e.preventDefault(); }
+  };
+  const end = () => {
+    if (y0 === null) return;
+    const v = dy / Math.max(1, performance.now() - t0);
+    sheet.classList.remove('drag');
+    if (dy > 110 || v > 0.6) closeSheet(); else sheet.style.transform = '';
+    y0 = null;
+  };
+  $('sheetHead').addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { start(e, false); $('sheetHead').setPointerCapture(e.pointerId); } });
+  $('sheetHead').addEventListener('pointermove', move); $('sheetHead').addEventListener('pointerup', end); $('sheetHead').addEventListener('pointercancel', end);
+  body.addEventListener('pointerdown', (e) => start(e, true));
+  body.addEventListener('pointermove', move, { passive:false }); body.addEventListener('pointerup', end); body.addEventListener('pointercancel', end);
+})();
+
+/* ---------- review controls ---------- */
+function syncCtrl() {
+  document.querySelectorAll('[data-state]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.state === S.state));
+}
+document.querySelectorAll('[data-theme-btn]').forEach((b) => b.onclick = () => {
+  root.dataset.theme = b.dataset.themeBtn;
+  document.querySelectorAll('[data-theme-btn]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+});
+document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => {
+  $('phone').style.setProperty('--w', (+b.dataset.w + 16) + 'px');
+  document.querySelectorAll('[data-w]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+});
+document.querySelectorAll('[data-state]').forEach((b) => b.onclick = () => { S.state = b.dataset.state; syncCtrl(); fullRender(true); });
+$('rmBtn').onclick = () => { root.classList.toggle('rm'); $('rmBtn').setAttribute('aria-pressed', rm()); };
+$('rmBtn').setAttribute('aria-pressed', rm());
+$('replay').onclick = () => fullRender(true);
+$('phone').style.setProperty('--w', '406px');
+fullRender(true);
+</script>
+</body>
+</html>

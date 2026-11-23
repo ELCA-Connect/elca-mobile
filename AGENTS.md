@@ -35,6 +35,7 @@ npx expo install --fix      # fix incompatible package versions
   - `npm run check:avatar` — elder profile photo rules (`scripts/check-avatar.mjs`)
   - `npm run check:appointments` — appointment cards, reminder rows and the appointment form (`scripts/check-appointments.mjs`)
   - `npm run check:notifications` — inbox grouping, badge, filters and where a notification opens (`scripts/check-notifications.mjs`)
+  - `npm run check:reports` — report periods, adherence counts, day marks and wording (`scripts/check-reports.mjs`)
 
   They import the `.ts` source directly, so they need Node 22.18 or later (the repo is developed on 24). A file such a script imports must stay pure: no React Native imports and no runtime `@/` imports (`import type` is fine, Node strips it), and no imports of other `.ts` files, because `tsc` here refuses `.ts` import paths.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Never run it.
