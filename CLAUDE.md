@@ -6,6 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 AGENTS.md is the shared guide for every agent: commands, git workflow, how to carry out a plan, code style, architecture, design rules and visual verification. Everything below only concerns Claude Code and does not repeat it.
 
+## Commits when carrying out a plan
+
+This overrides "Git workflow" and step 6 of "Working from a plan" in AGENTS.md, for Claude Code only.
+
+When the user has reviewed a plan in `docs/superpowers/plans/` and tells you to start implementing it ("bắt đầu implement", "làm đi"), carry out its tasks in order and commit after each one:
+
+- Commit only when that task's "Kiểm tra" commands pass. If one fails and you cannot fix it inside the task, stop, leave the task uncommitted and report.
+- One commit per task, holding only that task's files (`git add <paths>`, never `git add -A`), with the git identity already configured on the machine (`git config user.name` / `user.email`). Do not pass `--author` and do not change the git config.
+- The message follows "Git workflow" in AGENTS.md, with no `Co-Authored-By` line.
+- If the current branch is `dev`, create a branch for the plan first (e.g. `feature/<plan-topic>`) and say its name.
+- Never push, and never commit outside this case. A question such as "có thể commit không?" is not a request to commit.
+- After the last task, report each task's commit hash and subject.
+
 ## Stitch
 
 The Stitch project **"Hệ thống ELCA"** is `projects/508311047530453086`. Use the Stitch MCP (`get_project`, `list_screens`, `get_screen`) to read a screen that is not in `docs/design/artboards/`; most screens are hidden, so list them rather than guessing. Use it to generate screens, variants and design systems too.

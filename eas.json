@@ -18,6 +18,7 @@
       "autoIncrement": true
     },
     "production-apk": {
+      "environment": "production",
       "distribution": "internal",
       "autoIncrement": true,
       "android": {
