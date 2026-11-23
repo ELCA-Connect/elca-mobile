@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { AdherenceSummary } from '@/components/adherence-summary';
+import { DaySheet } from '@/components/day-sheet';
 import { ElderTab } from '@/components/elder-tab';
 import { Enter } from '@/components/enter';
 import { ErrorNotice } from '@/components/error-notice';
@@ -10,6 +11,7 @@ import { ListCard, ListRow } from '@/components/list-card';
 import { SegmentedControl } from '@/components/segmented-control';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
+import { WeekTimeline } from '@/components/week-timeline';
 import { Radius, ReportLayout, Spacing, cardShadow, type ThemeColor } from '@/constants/theme';
 import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
@@ -62,6 +64,7 @@ function Report({ elder, period, revision }: { elder: ElderProfile; period: Peri
   const [items, setItems] = useState<MedicationIntake[]>();
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
+  const [openDay, setOpenDay] = useState<ReportDay>();
   const month = reportBounds(30, new Date(revision));
   const range = reportBounds(period === '7' ? 7 : 30, new Date(revision));
   // One read covers both periods, so switching only recounts and the numbers move from their old values.
@@ -92,7 +95,9 @@ function Report({ elder, period, revision }: { elder: ElderProfile; period: Peri
             <ThemedText type="cardTitle" accessibilityRole="header" style={styles.flex}>Lịch sử uống thuốc</ThemedText>
             <ThemedText type="micro" themeColor="textSecondary">{dayMonth(new Date(range.start))} – {dayMonth(new Date(range.end - 1))}</ThemedText>
           </View>
-          <DoseGrid days={data.days} />
+          {period === '7'
+            ? <WeekTimeline days={data.days} selected={openDay?.start} onOpen={setOpenDay} />
+            : <DoseGrid days={data.days} />}
         </Animated.View>
       </Enter>
       <Enter index={3}>
@@ -107,6 +112,7 @@ function Report({ elder, period, revision }: { elder: ElderProfile; period: Peri
           <ListCard>{exceptions?.medications.length ? exceptions.medications.map((item, index) => <ListRow key={item.medicationId} divided={index > 0} title={item.name} subtitle={[[item.missed ? `${item.missed} lần bị lỡ` : '', item.skipped ? `${item.skipped} lần bỏ qua` : ''].filter(Boolean).join(', '), `gần nhất ${dayMonth(item.lastAt)} ${timeOf(item.lastAt)}`, item.lastNote].filter(Boolean).join(' • ')} onPress={() => openMedication(item.medicationId)} />) : <ListRow title="Không có liều bị lỡ hoặc bỏ qua trong kỳ" />}</ListCard>
         </Animated.View>
       </Enter>
+      <DaySheet day={openDay} onClose={() => setOpenDay(undefined)} />
     </> : null}
     <Animated.View layout={smooth} style={styles.section}>
       <AppointmentCounts key={range.start} elderId={elder.id} start={range.start} end={range.end} />
