@@ -26,6 +26,8 @@ const symbols = {
   'open-in-full': { ios: 'arrow.up.left.and.arrow.down.right', android: 'open_in_full', web: 'open_in_full' },
   history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
+  'priority-high': { ios: 'exclamationmark', android: 'priority_high', web: 'priority_high' },
+  remove: { ios: 'minus', android: 'remove', web: 'remove' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
   'check-circle': { ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' },
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
