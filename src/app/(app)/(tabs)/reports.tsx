@@ -1,7 +1,8 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { LinearTransition, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, LinearTransition, ReduceMotion } from 'react-native-reanimated';
+import { AdherenceBars } from '@/components/adherence-bars';
 import { AdherenceSummary } from '@/components/adherence-summary';
 import { DaySheet } from '@/components/day-sheet';
 import { ElderTab } from '@/components/elder-tab';
@@ -12,20 +13,17 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { WeekTimeline } from '@/components/week-timeline';
-import { Radius, ReportLayout, Spacing, cardShadow, type ThemeColor } from '@/constants/theme';
+import { Radius, ReportLayout, Spacing, cardShadow } from '@/constants/theme';
 import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { getAppointments, getElderIntakes, type AppointmentStatus, type ElderProfile, type MedicationIntake } from '@/services/api';
 import { errorMessage } from '@/utils/api-request';
-import { dayMonth, timeOf, weekdayShort } from '@/utils/format';
+import { dayMonth, timeOf } from '@/utils/format';
 import { PAGE_SIZE, readDoses } from '@/utils/intakes';
-import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, INTAKE_STATUS_LABEL, REPORT_MAX_PAGES, reportBounds, reportWeeks, type ReportDay } from '@/utils/reports';
+import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, REPORT_MAX_PAGES, reportBounds, type ReportDay } from '@/utils/reports';
 
 type Period = '7' | '30';
 const STATUS_LABELS = { SCHEDULED: 'Sắp tới', COMPLETED: 'Đã khám', CANCELLED: 'Đã hủy' } as const;
-const TONES: Record<MedicationIntake['status'], ThemeColor> = {
-  TAKEN: 'primary', MISSED: 'warning', SKIPPED: 'outline', PENDING: 'backgroundSelected', CANCELLED: 'neutralSoft',
-};
 // Cards below a growing or shrinking card slide to their new place instead of jumping.
 const smooth = LinearTransition.duration(ReportLayout.heightDuration).reduceMotion(ReduceMotion.System);
 
@@ -95,9 +93,11 @@ function Report({ elder, period, revision }: { elder: ElderProfile; period: Peri
             <ThemedText type="cardTitle" accessibilityRole="header" style={styles.flex}>Lịch sử uống thuốc</ThemedText>
             <ThemedText type="micro" themeColor="textSecondary">{dayMonth(new Date(range.start))} – {dayMonth(new Date(range.end - 1))}</ThemedText>
           </View>
-          {period === '7'
-            ? <WeekTimeline days={data.days} selected={openDay?.start} onOpen={setOpenDay} />
-            : <DoseGrid days={data.days} />}
+          <Animated.View key={period} entering={FadeIn.duration(ReportLayout.paneDuration).reduceMotion(ReduceMotion.System)}>
+            {period === '7'
+              ? <WeekTimeline days={data.days} selected={openDay?.start} onOpen={setOpenDay} />
+              : <AdherenceBars days={data.days} onOpen={setOpenDay} />}
+          </Animated.View>
         </Animated.View>
       </Enter>
       <Enter index={3}>
@@ -169,27 +169,12 @@ function ReportSkeleton({ period }: { period: Period }) {
   </View>;
 }
 
-// ponytail: the old per-dose grid, kept until Tasks 4–5 replace it with the timeline and the chart.
-function DoseGrid({ days }: { days: ReportDay[] }) {
-  const theme = useTheme();
-  return <>{reportWeeks(days).map((week) => <View key={week[0].start} style={styles.week}>{week.map((day) => <View key={day.start} style={styles.day} accessible accessibilityLabel={`${new Date(day.start).toLocaleDateString('vi-VN')}: ${day.intakes.map((item) => `${timeOf(item.scheduledAt)} ${item.medicationName} ${INTAKE_STATUS_LABEL[item.status]}`).join(', ') || 'Không có liều'}`}>
-    <View style={styles.dayCells}>{day.intakes.map((item) => <View key={item.intakeId} style={[styles.cell, { backgroundColor: theme[TONES[item.status]], borderColor: theme.outline }, item.status === 'PENDING' && styles.pending]} />)}</View>
-    <ThemedText type="micro" themeColor="textSecondary">{weekdayShort(new Date(day.start))}</ThemedText>
-    <ThemedText type="micro" themeColor="textSecondary">{dayMonth(new Date(day.start))}</ThemedText>
-  </View>)}{Array.from({ length: 7 - week.length }, (_, index) => <View key={`spacer-${index}`} style={styles.day} />)}</View>)}</>;
-}
-
 const styles = StyleSheet.create({
   content: { padding: Spacing.three, gap: Spacing.three },
   card: { padding: Spacing.three, gap: Spacing.twoHalf, borderWidth: 1, borderRadius: Radius.card },
   section: { gap: Spacing.three },
   historyHead: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
   metricRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: Spacing.two },
-  week: { flexDirection: 'row', gap: Spacing.two },
-  day: { flexBasis: 0, flexGrow: 1, gap: Spacing.one, alignItems: 'stretch' },
-  dayCells: { flex: 1, gap: Spacing.one },
-  cell: { height: ReportLayout.cellHeight, borderRadius: ReportLayout.cellRadius },
-  pending: { borderWidth: 1, borderStyle: 'dashed' },
   flex: { flex: 1 },
   medication: { minHeight: ReportLayout.touchTarget, padding: Spacing.three, gap: Spacing.two },
   bar: { height: Spacing.two, borderRadius: Radius.input, overflow: 'hidden' },

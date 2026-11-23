@@ -69,13 +69,6 @@ export function buildMedicationReport(intakes: MedicationIntake[], start: number
   };
 }
 
-/** At most seven columns per group; groups stack in the screen's vertical ScrollView. */
-export function reportWeeks<T>(days: T[]) {
-  const groups: T[][] = [];
-  for (let index = 0; index < days.length; index += 7) groups.push(days.slice(index, index + 7));
-  return groups;
-}
-
 // Repeated from format.ts: Node runs this file as it is and tsc refuses `.ts` import paths.
 const pad = (value: number) => String(value).padStart(2, '0');
 const timeOf = (iso: string) => {

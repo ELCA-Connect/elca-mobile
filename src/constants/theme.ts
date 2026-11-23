@@ -151,8 +151,7 @@ export const MedicationLayout = { avatarSize: 36 } as const;
 export const DeviceLayout = { tileSize: 44, iconSize: 22, touchTarget: 44 } as const;
 /** The Reports tab (docs/superpowers/plans/2026-11-23-reports-adherence.md). Durations are ms. */
 export const ReportLayout = {
-  cellHeight: 14, cellRadius: 4, // the old dose grid; removed in Task 5
-  touchTarget: 44, metricSize: 44, metricLine: 52,
+  touchTarget: 44,
   donut: 128, donutStroke: 14, donutValue: 32, donutValueLine: 38,
   statMinHeight: 72, statMark: 10, statMarkRadius: 3, statValue: 24, statValueLine: 30,
   dayMark: 32, dayMarkIcon: 18, legendMark: 18, legendIcon: 12, todayDot: 4, pressedScale: 0.98, pressedOpacity: 0.85,

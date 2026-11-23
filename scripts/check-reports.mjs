@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { adherenceMessage, appointmentReportRange, buildMedicationReport, chartIndex, daySummary, dayLine, doseDetail, exceptionsByMedication, INTAKE_STATUS_LABEL, REPORT_MAX_PAGES, reportBounds, reportWeeks } from '../src/utils/reports.ts';
+import { adherenceMessage, appointmentReportRange, buildMedicationReport, chartIndex, daySummary, dayLine, doseDetail, exceptionsByMedication, INTAKE_STATUS_LABEL, REPORT_MAX_PAGES, reportBounds } from '../src/utils/reports.ts';
 
 const now = new Date(2026, 10, 3, 15);
 const { start, end } = reportBounds(7, now);
@@ -40,11 +40,9 @@ const newer = intake('same', 'TAKEN', { updatedAt: '2026-11-03T02:00:00Z' });
 assert.equal(buildMedicationReport([newer, older], start, end).taken, 1);
 assert.equal(buildMedicationReport([older, newer], start, end).pending, 0);
 const thirty = reportBounds(30, now);
-const weeks = reportWeeks(buildMedicationReport([], thirty.start, thirty.end).days);
-assert.deepEqual(weeks.map((week) => week.length), [7, 7, 7, 7, 2]);
-assert.equal(weeks.flat().length, 30);
+assert.equal(buildMedicationReport([], thirty.start, thirty.end).days.length, 30);
 assert.equal(items.length, 22);
-console.log('Reports: counts, range boundaries, deduplication and vertical day groups PASS');
+console.log('Reports: counts, range boundaries and deduplication PASS');
 
 assert.ok(REPORT_MAX_PAGES > 5, 'Reports must not reuse the five-page Home limit');
 const borderline = buildMedicationReport(Array.from({ length: 49 }, (_, index) => intake(`threshold-${index}`, index < 39 ? 'TAKEN' : 'MISSED')), start, end);
