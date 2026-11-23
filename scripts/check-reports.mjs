@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appointmentReportRange, buildMedicationReport, exceptionsByMedication, REPORT_MAX_PAGES, reportBounds, reportWeeks } from '../src/utils/reports.ts';
+import { adherenceMessage, appointmentReportRange, buildMedicationReport, chartIndex, daySummary, dayLine, doseDetail, exceptionsByMedication, INTAKE_STATUS_LABEL, REPORT_MAX_PAGES, reportBounds, reportWeeks } from '../src/utils/reports.ts';
 
 const now = new Date(2026, 10, 3, 15);
 const { start, end } = reportBounds(7, now);
@@ -72,3 +72,40 @@ assert.equal(grouped.sentence, '3 liều bị lỡ và 1 liều bỏ qua trong k
 assert.equal(exceptionsByMedication([intake('x', 'MISSED', { scheduledAt: at(1, 20) })]).sentence, '1 liều bị lỡ trong kỳ.');
 assert.equal(exceptionsByMedication([]).sentence, undefined);
 console.log('Reports: missed and skipped doses grouped per medication PASS');
+
+// Per-day counts, the 7-day marks, the wording and the chart's touch mapping.
+const dayItems = [
+  intake('d-taken', 'TAKEN', { scheduledAt: new Date(2026, 10, 2, 8).toISOString(), takenAt: new Date(2026, 10, 2, 8, 12).toISOString() }),
+  intake('d-missed', 'MISSED', { scheduledAt: new Date(2026, 10, 2, 20).toISOString() }),
+  intake('d-pending', 'PENDING', { scheduledAt: new Date(2026, 10, 3, 9).toISOString() }),
+];
+const daily = buildMedicationReport(dayItems, start, end);
+const nov2 = daily.days.find((day) => day.start === new Date(2026, 10, 2).getTime());
+const nov3 = daily.days.find((day) => day.start === new Date(2026, 10, 3).getTime());
+assert.deepEqual([nov2.taken, nov2.missed, nov2.total, nov2.percentage, nov2.warning], [1, 1, 2, 50, true]);
+assert.deepEqual([nov3.pending, nov3.total, nov3.percentage, nov3.warning], [1, 0, undefined, false]);
+assert.equal(daySummary(nov2), 'missed');
+assert.equal(daySummary(nov3), 'pending');
+assert.equal(daySummary(daily.days[0]), 'none');
+assert.equal(daySummary({ intakes: [1, 2, 3], missed: 0, skipped: 1, pending: 1 }), 'skipped');
+assert.equal(daySummary({ intakes: [1], missed: 0, skipped: 0, pending: 0 }), 'all');
+assert.equal(adherenceMessage({ percentage: undefined, warning: false }), 'Chưa có liều nào để tính trong kỳ này.');
+assert.equal(adherenceMessage({ percentage: 85, warning: false }), 'Uống thuốc đều đặn trong kỳ.');
+assert.equal(adherenceMessage({ percentage: 80, warning: true }), 'Dưới 80%: cần nhắc uống thuốc đúng giờ hơn.');
+assert.equal(dayLine(nov2), '50% • 1/2 liều đã uống');
+assert.equal(dayLine(nov3), '1 liều đang chờ, chưa tính');
+assert.equal(dayLine(daily.days[0]), 'Không có liều theo lịch');
+assert.equal(doseDetail(dayItems[0]), 'Uống lúc 08:12');
+assert.equal(doseDetail(intake('t', 'TAKEN', { takenAt: null })), 'Đã uống');
+assert.equal(doseDetail(intake('s', 'SKIPPED', { resolvedAt: new Date(2026, 10, 2, 8, 40).toISOString(), notes: 'Mẹ mệt' })), 'Bỏ qua lúc 08:40 • Mẹ mệt');
+assert.equal(doseDetail(intake('s2', 'SKIPPED', { resolvedAt: null, notes: null })), 'Đã bỏ qua');
+assert.equal(doseDetail(dayItems[1]), 'Không ghi nhận đã uống');
+assert.equal(doseDetail(dayItems[2]), 'Chưa ghi nhận');
+assert.equal(chartIndex(0, 300, 30), 0);
+assert.equal(chartIndex(15, 300, 30), 1);
+assert.equal(chartIndex(299.9, 300, 30), 29);
+assert.equal(chartIndex(-5, 300, 30), 0);
+assert.equal(chartIndex(350, 300, 30), 29);
+assert.equal(chartIndex(10, 0, 30), 29, 'Before layout, the chart points at today');
+assert.equal(INTAKE_STATUS_LABEL.PENDING, 'Đang chờ');
+console.log('Reports: day counts, day marks, wording and chart touch PASS');

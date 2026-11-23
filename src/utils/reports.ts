@@ -1,5 +1,5 @@
 // Pure on purpose: scripts/check-reports.mjs reads this directly in Node.
-import type { AppointmentStatus, MedicationIntake } from '@/services/api';
+import type { AppointmentStatus, IntakeStatus, MedicationIntake } from '@/services/api';
 
 export function appointmentReportRange(status: AppointmentStatus, range: { from: string; to: string }, now = Date.now()) {
   return { from: status === 'SCHEDULED' ? new Date(Math.max(Date.parse(range.from), now)).toISOString() : range.from, to: range.to };
@@ -17,7 +17,13 @@ export function reportBounds(days: 7 | 30, now = new Date()) {
   };
 }
 
-function counts(intakes: MedicationIntake[]) {
+export type ReportCounts = {
+  taken: number; missed: number; skipped: number; pending: number; total: number;
+  warning: boolean; percentage: number | undefined;
+};
+export type ReportDay = ReportCounts & { start: number; intakes: MedicationIntake[] };
+
+function counts(intakes: MedicationIntake[]): ReportCounts {
   const taken = intakes.filter((item) => item.status === 'TAKEN').length;
   const missed = intakes.filter((item) => item.status === 'MISSED').length;
   const skipped = intakes.filter((item) => item.status === 'SKIPPED').length;
@@ -37,14 +43,15 @@ export function buildMedicationReport(intakes: MedicationIntake[], start: number
     const at = Date.parse(item.scheduledAt);
     return at >= start && at < end && item.status !== 'CANCELLED';
   }).sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt) || a.intakeId.localeCompare(b.intakeId));
-  const days: { start: number; intakes: MedicationIntake[] }[] = [];
+  const days: ReportDay[] = [];
   for (let cursor = start; cursor < end;) {
     const date = new Date(cursor);
     const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
-    days.push({ start: cursor, intakes: ordered.filter((item) => {
+    const intakes = ordered.filter((item) => {
       const at = Date.parse(item.scheduledAt);
       return at >= cursor && at < next;
-    }) });
+    });
+    days.push({ start: cursor, intakes, ...counts(intakes) });
     cursor = next;
   }
   const grouped = new Map<string, MedicationIntake[]>();
@@ -67,6 +74,55 @@ export function reportWeeks<T>(days: T[]) {
   const groups: T[][] = [];
   for (let index = 0; index < days.length; index += 7) groups.push(days.slice(index, index + 7));
   return groups;
+}
+
+// Repeated from format.ts: Node runs this file as it is and tsc refuses `.ts` import paths.
+const pad = (value: number) => String(value).padStart(2, '0');
+const timeOf = (iso: string) => {
+  const date = new Date(iso);
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+export const INTAKE_STATUS_LABEL: Record<IntakeStatus, string> = {
+  TAKEN: 'Đã uống', MISSED: 'Bị lỡ', SKIPPED: 'Bỏ qua', PENDING: 'Đang chờ', CANCELLED: 'Đã hủy',
+};
+
+export type DaySummary = 'none' | 'missed' | 'skipped' | 'pending' | 'all';
+
+/** One mark per day in the 7-day timeline: what most needs attention first, then "all taken". */
+export function daySummary(day: { intakes: readonly unknown[]; missed: number; skipped: number; pending: number }): DaySummary {
+  if (!day.intakes.length) return 'none';
+  if (day.missed) return 'missed';
+  if (day.skipped) return 'skipped';
+  if (day.pending) return 'pending';
+  return 'all';
+}
+
+/** The short sentence beside the donut. The 80% line is the report's existing warning rule. */
+export function adherenceMessage(report: { percentage: number | undefined; warning: boolean }) {
+  if (report.percentage === undefined) return 'Chưa có liều nào để tính trong kỳ này.';
+  return report.warning ? 'Dưới 80%: cần nhắc uống thuốc đúng giờ hơn.' : 'Uống thuốc đều đặn trong kỳ.';
+}
+
+/** The selected bar's line in the 30-day chart. A day with only pending doses has no rate yet. */
+export function dayLine(day: { intakes: readonly unknown[] } & ReportCounts) {
+  if (day.percentage !== undefined) return `${day.percentage}% • ${day.taken}/${day.total} liều đã uống`;
+  return day.intakes.length ? `${day.pending} liều đang chờ, chưa tính` : 'Không có liều theo lịch';
+}
+
+/** What really happened to a dose, under its name in the day sheet. */
+export function doseDetail(intake: MedicationIntake) {
+  if (intake.status === 'TAKEN') return intake.takenAt ? `Uống lúc ${timeOf(intake.takenAt)}` : 'Đã uống';
+  if (intake.status === 'SKIPPED') {
+    return [intake.resolvedAt ? `Bỏ qua lúc ${timeOf(intake.resolvedAt)}` : 'Đã bỏ qua', intake.notes].filter(Boolean).join(' • ');
+  }
+  return intake.status === 'MISSED' ? 'Không ghi nhận đã uống' : 'Chưa ghi nhận';
+}
+
+/** The column under a finger at `x` across a chart `width` wide with `count` equal columns. */
+export function chartIndex(x: number, width: number, count: number) {
+  if (width <= 0) return count - 1;
+  return Math.min(count - 1, Math.max(0, Math.floor(x / width * count)));
 }
 
 const PARTS_OF_DAY = [['buổi sáng', 4, 11], ['buổi trưa', 11, 14], ['buổi chiều', 14, 18]] as const;
