@@ -8,7 +8,7 @@ const CDN = `https://cdn.jsdelivr.net/npm/@tabler/icons@${VERSION}`;
 // App icon name → Tabler outline icon (docs/superpowers/specs/2026-11-24-animated-icons-design.md, decision 10).
 const TABLER = {
   add: 'plus',
-  'arrow-forward': 'send',
+  'arrow-forward': 'send', // the composer's send button
   assessment: 'chart-bar',
   'calendar-month': 'calendar',
   call: 'phone',

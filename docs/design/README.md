@@ -355,7 +355,7 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
   - Ảnh trang trí, ẩn khỏi trình đọc màn hình.
   - Muốn mascot thật sự trồi lên từ sau sóng thì cần đầu và hai tay là hai lớp ảnh riêng (đầu sau sóng, tay trước sóng). Ảnh tham chiếu là một khối nên hiện tại chỉ nảy lên tại chỗ.
 - Lỗi field: rung ngang một lần như `TextField` hiện tại.
-- Icon: bộ Tabler Icons, đứng yên. Chỉ chuyển động một lượt sau tương tác: tick của chip và liều vừa uống nảy (`pop`, 300 ms), mắt hiện mật khẩu nháy (`blink`, 240 ms), mũi tên mở dropdown nhích xuống (`nudge`, 240 ms), chuông lắc khi có thông báo mới (`wiggle`, 500 ms). Token `IconMotion`; tắt khi giảm chuyển động.
+- Icon: bộ Tabler Icons, đứng yên. Chỉ chuyển động một lượt sau tương tác: tick của chip và liều vừa uống nảy (`pop`, 300 ms), mắt hiện/ẩn mật khẩu nháy (`blink`, 240 ms), mũi tên mở dropdown nhích theo hướng nó chỉ (`nudge`, 240 ms), chuông lắc khi có thông báo mới (`wiggle`, 500 ms). Token `IconMotion`; tắt khi giảm chuyển động.
 
 ## Trợ năng
 - Vùng chạm tối thiểu 44 px (thiết kế dùng 44–56).

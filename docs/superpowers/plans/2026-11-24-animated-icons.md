@@ -10,7 +10,7 @@
 
 **Tech stack:** `expo ~58.0.23`, React Native 0.88.1, React 19 (React Compiler bật), Reanimated 4 + `react-native-worklets`, `react-native-svg 15.16.0`, TypeScript strict, Node ≥ 22.18 cho script. **Không thêm dependency**; bỏ `expo-symbols`.
 
-**Spec:** `docs/superpowers/specs/2026-11-24-animated-icons-design.md` (Quyết định 1–12, bảng icon ở Quyết định 10). Trang chọn icon: `docs/design/tabler-preview.html`.
+**Spec:** `docs/superpowers/specs/2026-11-24-animated-icons-design.md` (Quyết định 1–12, bảng icon ở Quyết định 10). Trang chọn icon: `docs/design/proposals/tabler-icons.html` (mở bằng trình duyệt).
 
 ## Ràng buộc chung
 
@@ -667,4 +667,4 @@ Commit từng task trên nhánh `fix/redesign-UI`:
 
 Chưa kiểm được trên thiết bị (không có emulator, `adb devices` trống): Task 2 Step 6, Task 3 Step 4, Task 4 Step 6, Task 5 Step 1–2 (reduce motion và hiệu năng cuộn).
 
-Lưu ý: nháy `visibility` (`blink`) chỉ chạy khi icon mắt hiện lại (ô nhập quay về dạng ẩn), vì `visibility-off` không có chuyển động.
+Lưu ý: cả hai lần bấm "Hiện" và "Ẩn" đều nháy, kể từ bản sửa của lần review cuối (`visibility-off` cũng có `blink`).

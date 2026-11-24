@@ -26,7 +26,7 @@ Bản đầu (sáng 24/11) chọn icon động icons8 dạng Lottie. Khi tải, 
 
 ## Nguồn
 
-- Trang chọn icon: `docs/design/tabler-preview.html` (server `design-docs` trong `.claude/launch.json`, mở `http://localhost:4173/tabler-preview.html`). Người dùng chốt các ô đề xuất ngày 24/11/2026.
+- Trang chọn icon: `docs/design/proposals/tabler-icons.html` (mở bằng trình duyệt). Người dùng chốt các ô đề xuất ngày 24/11/2026.
 - Tabler Icons 3.52.0: `https://cdn.jsdelivr.net/npm/@tabler/icons@3.52.0/icons/outline/<tên>.svg`, giấy phép `https://cdn.jsdelivr.net/npm/@tabler/icons@3.52.0/LICENSE` (MIT, "Copyright (c) 2020-2026 Paweł Kuna").
 - `docs/design/README.md` mục tab bar và "Tương tác và chuyển động"; AGENTS.md mục "Animation (Reanimated)".
 
@@ -49,8 +49,8 @@ Bản đầu (sáng 24/11) chọn icon động icons8 dạng Lottie. Khi tải, 
    |---|---|---|
    | `pop` | scale 0,8 → 1,12 → 1 | `check`, `check-circle` |
    | `wiggle` | xoay 0 → −14° → 12° → −8° → 0 | `notifications` |
-   | `blink` | scaleY 1 → 0,1 → 1 | `visibility` |
-   | `nudge` | dịch xuống 0 → 3 → 0 px | `expand-more` |
+   | `blink` | scaleY 1 → 0,1 → 1 | `visibility`, `visibility-off` |
+   | `nudge` | dịch 3 px theo hướng mũi tên (0 → 3 → 0) | `expand-more` |
 
    Icon khác không có kiểu nào: truyền `play` cho chúng không làm gì.
 5. **Chỗ chạy chuyển động:**
