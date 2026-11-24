@@ -36,6 +36,7 @@ npx expo install --fix      # fix incompatible package versions
   - `npm run check:appointments` — appointment cards, reminder rows and the appointment form (`scripts/check-appointments.mjs`)
   - `npm run check:notifications` — inbox grouping, badge, filters and where a notification opens (`scripts/check-notifications.mjs`)
   - `npm run check:reports` — report periods, adherence counts, day marks and wording (`scripts/check-reports.mjs`)
+  - `npm run check:icons` — the icon set: names, Tabler paths and licence (`scripts/check-icons.mjs`)
 
   They import the `.ts` source directly, so they need Node 22.18 or later (the repo is developed on 24). A file such a script imports must stay pure: no React Native imports and no runtime `@/` imports (`import type` is fine, Node strips it), and no imports of other `.ts` files, because `tsc` here refuses `.ts` import paths.
 - `npm run reset-project` moves the starter code to `app-example/` and blanks `src/app`. Never run it.
@@ -124,7 +125,8 @@ The Swagger and the handoff documents do not say these yet, or say otherwise. Ke
 ## Code style
 
 - Write code that reads like the file around it: same naming, idiom and comment density. Code and comments are English; text on screen is Vietnamese.
-- Keep it minimal. Reuse what exists before writing anything new: components in `src/components/` (`Button`, `TextField`, `ChoiceChips`, `ListCard`/`ListRow`, `StatusPill`, `DoseRow`, `SegmentedControl`, `ConfirmDialog`, `EmptyState`, `ErrorNotice`, `Skeleton`, `Avatar`), hooks in `src/hooks/`, helpers in `src/utils/`. No new dependency for what a few lines can do, no abstraction with one user. A deliberate shortcut with a known limit gets a `ponytail:` comment naming the limit and the upgrade path.
+- Keep it minimal. Reuse what exists before writing anything new: components in `src/components/` (`Button`, `TextField`, `ChoiceChips`, `ListCard`/`ListRow`, `StatusPill`, `DoseRow`, `SegmentedControl`, `ConfirmDialog`, `EmptyState`, `ErrorNotice`, `Skeleton`, `Avatar`, `Icon`), hooks in `src/hooks/`, helpers in `src/utils/`. No new dependency for what a few lines can do, no abstraction with one user. A deliberate shortcut with a known limit gets a `ponytail:` comment naming the limit and the upgrade path.
+- Icons are Tabler Icons (MIT) drawn by `Icon` (`src/components/icon.tsx`) from `src/components/icon-paths.ts`, which `scripts/icon-paths.mjs` generates. To add one, add a row to that script's table, run `node scripts/icon-paths.mjs`, and add the name to `scripts/check-icons.mjs`. An icon moves only through `Icon`'s `play` / `playOnMount` (tokens in `IconMotion`).
 - The React Compiler is on: do not add `useMemo` / `useCallback` without a measured reason.
 - Forms follow `src/components/elder-form.tsx`: rules in a pure `src/utils/*-form.ts` (validate, build the body, map the backend's 400 field errors), errors under the field, focus on the first invalid field, the button reads "Đang lưu…" while saving, 409 gets a sentence telling the user to reopen.
 - Destructive actions ask first with `ConfirmDialog` (themed, can hold a field), not `Alert.alert`.

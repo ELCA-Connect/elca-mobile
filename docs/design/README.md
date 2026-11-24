@@ -62,7 +62,7 @@ Mascot chính của ELCA Connect (bông sen trắng, áo choàng teal, huy hiệ
 - **Tab bar sáng có khấc** (đổi 02/11/2026, theo ảnh tham chiếu thanh tab sáng có chấm teal): thanh nổi `#F1F3F4` rộng 358 (cách mép trái phải 16, đáy 10 cộng safe area), cao 64, bo 24, đổ bóng teal nhạt `drop-shadow(0 10px 24px rgba(0,104,93,0.14))` cộng một lớp `0 1px 2px rgba(0,27,60,0.06)` để tách thanh khỏi nền. Nội dung cuộn chạy bên dưới thanh, nên cuối mỗi tab chừa khoảng trống bằng chiều cao thanh.
   - **Khấc:** mép trên thanh lõm nhẹ ở tab đang mở, sâu 11, rộng 68, phần khoét được tô bằng màu nền màn (`background`), nên nội dung cuộn dưới thanh không lộ qua khấc. Đường khoét quanh tâm tab `cx`: `M cx-34 -2 C cx-20 -2 cx-19 11 cx 11 C cx+19 11 cx+20 -2 cx+34 -2 Z`, dùng làm mask cắt khỏi thanh. Tâm tab thứ i (0–4): `cx = 35.8 + 71.6 × i`.
   - **Chấm:** tròn bán kính 6, teal `#0F9A86` (3,15:1 trên nền thanh; `#14B8A0` cũ chỉ đạt 2,3:1), tâm cao hơn mép trên thanh 4 px (lơ lửng trên khấc), có quầng sáng `drop-shadow(0 3px 6px rgba(20,184,160,0.45))`.
-  - **Icon:** nét 1,8, cỡ 26, không chữ. Tab thường `#858C91` (3,1:1 trên nền thanh), tab đang mở teal `#00685D` nét 2,3 (6,0:1) có quầng sáng `drop-shadow(0 0 6px rgba(20,184,160,0.45))`; tab đang mở khác tab thường về độ sáng và độ dày nét, không chỉ về màu. Tối: tab thường `#8193AD` (4,2:1), tab đang mở `#6FD8C8` (7,7:1). Đổi 04/11/2026 sau đánh giá trên emulator (giá trị cũ `#00897A` / `#6B7378` chỉ khác nhau về sắc).
+  - **Icon:** hình Tabler Icons (đổi 24/11/2026), nét 1,8, cỡ 26, không chữ. Tab thường `#858C91` (3,1:1 trên nền thanh), tab đang mở teal `#00685D` nét 2,3 (6,0:1) có quầng sáng `drop-shadow(0 0 6px rgba(20,184,160,0.45))`; tab đang mở khác tab thường về độ sáng và độ dày nét, không chỉ về màu. Tối: tab thường `#8193AD` (4,2:1), tab đang mở `#6FD8C8` (7,7:1). Đổi 04/11/2026 sau đánh giá trên emulator (giá trị cũ `#00897A` / `#6B7378` chỉ khác nhau về sắc).
   - **Chuyển động khi đổi tab** (0,5 s, `cubic-bezier(.3,1.25,.5,1)`, có nảy nhẹ):
     1. Khấc trượt ngang từ tab cũ sang tab mới.
     2. Chấm đi cùng khấc nhưng nhảy vòng cung: lên cao 16 px ở giữa đường rồi rơi vào khấc mới.
@@ -355,6 +355,7 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
   - Ảnh trang trí, ẩn khỏi trình đọc màn hình.
   - Muốn mascot thật sự trồi lên từ sau sóng thì cần đầu và hai tay là hai lớp ảnh riêng (đầu sau sóng, tay trước sóng). Ảnh tham chiếu là một khối nên hiện tại chỉ nảy lên tại chỗ.
 - Lỗi field: rung ngang một lần như `TextField` hiện tại.
+- Icon: bộ Tabler Icons, đứng yên. Chỉ chuyển động một lượt sau tương tác: tick của chip và liều vừa uống nảy (`pop`, 300 ms), mắt hiện mật khẩu nháy (`blink`, 240 ms), mũi tên mở dropdown nhích xuống (`nudge`, 240 ms), chuông lắc khi có thông báo mới (`wiggle`, 500 ms). Token `IconMotion`; tắt khi giảm chuyển động.
 
 ## Trợ năng
 - Vùng chạm tối thiểu 44 px (thiết kế dùng 44–56).

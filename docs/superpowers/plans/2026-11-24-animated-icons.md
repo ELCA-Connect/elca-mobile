@@ -614,22 +614,22 @@ Files: 7 file ở mục Files của task.
 
 Cuộn nhanh danh sách thuốc (`elder/[id]/medications`) và tab Hồ sơ lên xuống 10 lần: không giật thấy được; `adb logcat -d ReactNativeJS:V AndroidRuntime:E *:S` không có lỗi.
 
-- [ ] **Step 3: Sửa `AGENTS.md`**
+- [x] **Step 3: Sửa `AGENTS.md`**
 
 - Danh sách check script (sau dòng `check:reports`): thêm `` - `npm run check:icons` — the icon set: names, Tabler paths and licence (`scripts/check-icons.mjs`) ``.
 - Mục "Code style", câu liệt kê component dùng lại: sau `` `Avatar` `` thêm `` , `Icon` ``. Ngay sau gạch đầu dòng đó thêm một gạch mới: `` - Icons are Tabler Icons (MIT) drawn by `Icon` (`src/components/icon.tsx`) from `src/components/icon-paths.ts`, which `scripts/icon-paths.mjs` generates. To add one, add a row to that script's table, run `node scripts/icon-paths.mjs`, and add the name to `scripts/check-icons.mjs`. An icon moves only through `Icon`'s `play` / `playOnMount` (tokens in `IconMotion`). ``
 
-- [ ] **Step 4: Sửa `docs/design/README.md`**
+- [x] **Step 4: Sửa `docs/design/README.md`**
 
 - Mục tab bar, dòng "**Icon:** nét 1,8, cỡ 26…": thêm ngay sau "**Icon:**" cụm "hình Tabler Icons (đổi 24/11/2026),". Giữ nguyên phần còn lại (nét, màu, quầng sáng).
 - Mục "Tương tác và chuyển động": thêm một gạch: "Icon: bộ Tabler Icons, đứng yên. Chỉ chuyển động một lượt sau tương tác: tick của chip và liều vừa uống nảy (`pop`, 300 ms), mắt hiện mật khẩu nháy (`blink`, 240 ms), mũi tên mở dropdown nhích xuống (`nudge`, 240 ms), chuông lắc khi có thông báo mới (`wiggle`, 500 ms). Token `IconMotion`; tắt khi giảm chuyển động."
 - Run: `rg -n "Material Symbols|SF Symbols|expo-symbols" docs/design/README.md AGENTS.md CLAUDE.md` và sửa chỗ nào còn nói icon lấy từ đó.
 
-- [ ] **Step 5: Lưu trang chọn icon**
+- [x] **Step 5: Lưu trang chọn icon**
 
 `git mv` không dùng được (file chưa được theo dõi): `mv docs/design/tabler-preview.html docs/design/proposals/tabler-icons.html`.
 
-- [ ] **Step 6: Nghiệm thu cuối**
+- [x] **Step 6: Nghiệm thu cuối**
 
 Run: `npx expo lint`, `npx tsc --noEmit`, `npm run check:icons` và mọi `npm run check:*` khác. Tất cả pass. Ghi "Kết quả thực thi" cuối plan này: commit từng task, điều chưa kiểm được trên thiết bị.
 
@@ -654,3 +654,17 @@ Không có.
 - Phủ spec: Quyết định 1, 10, 11 → Task 1 (11 cũng Task 5 Step 3); 2, 3, 4, 6, 7, 8, 9 → Task 2; 5 → Task 3–4; 7 (tab bar) → Task 3; 12 → commit theo task. Kiểm tra của spec → Task 2 Step 6, Task 3 Step 4, Task 4 Step 6, Task 5 Step 1–2.
 - Tên dùng chung: `ICON_PATHS`, `IconName`, `Icon` props `play` / `playOnMount`, `IconMotion` (`popDuration`, `popFrom`, `popPeak`, `wiggleDuration`, `wiggleAngle`, `blinkDuration`, `blinkScale`, `nudgeDuration`, `nudgeDistance`), `TAB_ICONS`.
 - Task 1 cần mạng (jsDelivr). Các bước emulator là "nếu có"; báo rõ khi không kiểm được.
+
+## Kết quả thực thi
+
+Commit từng task trên nhánh `fix/redesign-UI`:
+
+- Task 1: `14458f0` chore(assets): add Tabler icon paths and icon check
+- Task 2: `5c47fba` feat(theme): draw icons from Tabler with tap motions
+- Task 3: `d81d3de` feat(nav): draw tab bar icons from Tabler
+- Task 4: `a0e7d87` feat(theme): play icon motions after taps on chips, doses and toggles
+- Task 5: `docs: record the Tabler icon set and its motions`
+
+Chưa kiểm được trên thiết bị (không có emulator, `adb devices` trống): Task 2 Step 6, Task 3 Step 4, Task 4 Step 6, Task 5 Step 1–2 (reduce motion và hiệu năng cuộn).
+
+Lưu ý: nháy `visibility` (`blink`) chỉ chạy khi icon mắt hiện lại (ô nhập quay về dạng ẩn), vì `visibility-off` không có chuyển động.
