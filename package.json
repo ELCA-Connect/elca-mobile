@@ -60,7 +60,8 @@
     "check:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-notifications.mjs",
     "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs",
     "check:reports": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-reports.mjs",
-    "check:ai-chat": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-ai-chat.mjs"
+    "check:ai-chat": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-ai-chat.mjs",
+    "check:icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-icons.mjs"
   },
   "private": true
 }
