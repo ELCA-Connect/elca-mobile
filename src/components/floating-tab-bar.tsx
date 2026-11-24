@@ -6,8 +6,10 @@ import Animated, {
   cancelAnimation, Easing, FadeInRight, ReduceMotion, useAnimatedProps, useAnimatedStyle,
   useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, G, Mask, Path, Rect } from 'react-native-svg';
+import Svg, { Defs, G, Mask, Path, Rect } from 'react-native-svg';
 
+import type { IconName } from '@/components/icon';
+import { ICON_PATHS } from '@/components/icon-paths';
 import { ThemedText } from '@/components/themed-text';
 import { Elly, Fonts, Radius, Spacing, TabBar, cardShadow, tabIndicatorShadow, tabShadow } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,13 +17,13 @@ import { dismissEllyHint, ellyHintThisLaunch, openElly } from '@/services/elly';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-// The five artboard icons, on a 24 px grid.
-const ICONS: Record<string, string[]> = {
-  index: ['M3 10.5 12 3l9 7.5', 'M5 9.5V21h14V9.5'],
-  schedule: ['M16 2v4M8 2v4M3 10h18'],
-  care: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'M12 8v6M9 11h6'],
-  reports: ['M8 17v-4M12 17V7M16 17v-7'],
-  profile: ['M4 21c0-4 4-6 8-6s8 2 8 6'],
+// Route name → Tabler icon, drawn here rather than through Icon to keep the glow and stroke weights.
+const TAB_ICONS: Record<string, IconName> = {
+  index: 'home',
+  schedule: 'calendar-month',
+  care: 'health-and-safety',
+  reports: 'assessment',
+  profile: 'person',
 };
 
 function TabIcon({ name, selected }: { name: string; selected: boolean }) {
@@ -43,14 +45,7 @@ function TabIcon({ name, selected }: { name: string; selected: boolean }) {
   }, [selected, reduced, scale]);
 
   const style = useAnimatedStyle(() => ({ transform: [{ scale: reduced ? 1 : scale.get() }] }));
-  const shape = (
-    <>
-      {name === 'schedule' ? <Rect x={3} y={4} width={18} height={18} rx={2} /> : null}
-      {name === 'reports' ? <Rect x={3} y={3} width={18} height={18} rx={2} /> : null}
-      {name === 'profile' ? <Circle cx={12} cy={8} r={4} /> : null}
-      {(ICONS[name] ?? []).map((d) => <Path key={d} d={d} />)}
-    </>
-  );
+  const shape = ICON_PATHS[TAB_ICONS[name] ?? 'home'].map((d, index) => <Path key={index} d={d} />);
   return (
     <Animated.View aria-hidden style={style}>
       <Svg width={TabBar.iconSize} height={TabBar.iconSize} viewBox="0 0 24 24"

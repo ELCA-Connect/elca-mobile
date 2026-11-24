@@ -429,7 +429,7 @@ Files: `src/components/icon.tsx`, `src/constants/theme.ts`, `scripts/check-icons
 **Interfaces:**
 - Consumes: `ICON_PATHS` (Task 1), `IconName` (Task 2).
 
-- [ ] **Step 1: Thay `ICONS` bằng `TAB_ICONS`**
+- [x] **Step 1: Thay `ICONS` bằng `TAB_ICONS`**
 
 Xóa hằng `ICONS` (comment "The five artboard icons, on a 24 px grid." và các path). Thêm ở chỗ đó:
 
@@ -451,7 +451,7 @@ import type { IconName } from '@/components/icon';
 import { ICON_PATHS } from '@/components/icon-paths';
 ```
 
-- [ ] **Step 2: Thay `shape` trong `TabIcon`**
+- [x] **Step 2: Thay `shape` trong `TabIcon`**
 
 Thay toàn bộ khối `const shape = ( <> … </> );` bằng:
 
@@ -461,7 +461,7 @@ Thay toàn bộ khối `const shape = ( <> … </> );` bằng:
 
 Giữ nguyên phần còn lại của `TabIcon`: `scale`, `first`, `useEffect`, `style`, `<Animated.View aria-hidden style={style}>`, `<Svg … stroke={selected ? theme.tabActive : theme.tabInactive} strokeWidth={selected ? TabBar.activeStrokeWidth : TabBar.strokeWidth} …>`, dòng `G` quầng sáng và `{shape}`.
 
-- [ ] **Step 3: Dọn import**
+- [x] **Step 3: Dọn import**
 
 Import `react-native-svg` thành `import Svg, { Defs, G, Mask, Path, Rect } from 'react-native-svg';` (`Circle` không còn dùng; `Rect` vẫn dùng cho notch). Run: `npx expo lint` để chắc không còn tên thừa.
 
