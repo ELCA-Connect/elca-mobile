@@ -233,6 +233,19 @@ export const TabBar = {
   easing: [0.3, 1.25, 0.5, 1] as const,
 } as const;
 
+/** One-off icon motions after a tap (Icon's `play`). Durations are milliseconds, angles degrees. */
+export const IconMotion = {
+  popDuration: 300,
+  popFrom: 0.8,
+  popPeak: 1.12,
+  wiggleDuration: 500,
+  wiggleAngle: 14,
+  blinkDuration: 240,
+  blinkScale: 0.1,
+  nudgeDuration: 240,
+  nudgeDistance: 3,
+} as const;
+
 /** Welcome illustration and its timeline after the splash hides. */
 export const WelcomeArt = {
   minHeight: 230,

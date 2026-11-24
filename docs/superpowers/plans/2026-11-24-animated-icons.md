@@ -235,7 +235,7 @@ type IconProps = {
 export function Icon(props: IconProps): React.JSX.Element;
 ```
 
-- [ ] **Step 1: Thêm check cho `icon.tsx` trước**
+- [x] **Step 1: Thêm check cho `icon.tsx` trước**
 
 Trong `scripts/check-icons.mjs`, trước `console.log`:
 
@@ -249,7 +249,7 @@ assert.match(icon, /ICON_PATHS/);
 Run: `npm run check:icons`
 Expected: FAIL ở `assert.doesNotMatch(icon, /expo-symbols/)`.
 
-- [ ] **Step 2: Token `IconMotion`**
+- [x] **Step 2: Token `IconMotion`**
 
 Trong `src/constants/theme.ts`, ngay sau khối `export const TabBar = { … } as const;`:
 
@@ -268,7 +268,7 @@ export const IconMotion = {
 } as const;
 ```
 
-- [ ] **Step 3: Viết lại `src/components/icon.tsx`**
+- [x] **Step 3: Viết lại `src/components/icon.tsx`**
 
 ```tsx
 import { useEffect, useRef, useState } from 'react';
@@ -394,11 +394,11 @@ function MovingIcon({ name, size = 20, color, play, playOnMount = false }: IconP
 
 Nếu `react-hooks/exhaustive-deps` hoặc React Compiler báo về `last` / `progress`, làm theo gợi ý của lint nhưng giữ đúng hành vi (chạy khi `play` đổi sang truthy, hoặc một lần khi gắn với `playOnMount`); ghi lại thay đổi trong báo cáo.
 
-- [ ] **Step 4: Bỏ `expo-symbols`**
+- [x] **Step 4: Bỏ `expo-symbols`**
 
 Run: `rg "expo-symbols" src app.json` → không còn kết quả. Rồi `npm uninstall expo-symbols`.
 
-- [ ] **Step 5: Chạy check, typecheck, lint**
+- [x] **Step 5: Chạy check, typecheck, lint**
 
 Run: `npm run check:icons` → `check:icons ok`. `npx tsc --noEmit` → không lỗi. `npx expo lint` → không lỗi mới. Mọi `npm run check:*` khác vẫn pass.
 

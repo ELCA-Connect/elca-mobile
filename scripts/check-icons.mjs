@@ -28,4 +28,9 @@ const generated = readFileSync('src/components/icon-paths.ts', 'utf8');
 assert.match(generated, /MIT License/);
 assert.match(generated, /Paweł Kuna/);
 
+// The platform symbol set is gone; every icon comes from ICON_PATHS.
+const icon = readFileSync('src/components/icon.tsx', 'utf8');
+assert.doesNotMatch(icon, /expo-symbols/);
+assert.match(icon, /ICON_PATHS/);
+
 console.log('check:icons ok');
