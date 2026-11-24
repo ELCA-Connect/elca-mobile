@@ -56,6 +56,7 @@ export function TextField({
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(secure);
+  const [toggled, setToggled] = useState(false);
 
   const borderColor = error ? theme.error : focused ? theme.primary : theme.outline;
   // A read-only box is a tinted block with no border, so it does not look like a place to type.
@@ -128,9 +129,12 @@ export function TextField({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu'}
-            onPress={() => setHidden(!hidden)}
+            onPress={() => {
+              setHidden(!hidden);
+              setToggled(true);
+            }}
             style={styles.toggle}>
-            <Icon name={hidden ? 'visibility' : 'visibility-off'} color={theme.textSecondary} />
+            <Icon name={hidden ? 'visibility' : 'visibility-off'} color={theme.textSecondary} playOnMount={toggled} />
           </Pressable>
         ) : null}
       </Animated.View>

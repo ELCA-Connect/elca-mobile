@@ -42,7 +42,7 @@ export function ElderSwitcherHeader({ elders, selected }: ElderSwitcherHeaderPro
           <ThemedText type="label" style={styles.bold}>
             {selected.fullName}
           </ThemedText>
-          {canSwitch ? <Icon name="expand-more" size={18} color={theme.textSecondary} /> : null}
+          {canSwitch ? <Icon name="expand-more" size={18} color={theme.textSecondary} play={picking} /> : null}
         </View>
         <ThemedText type="micro" themeColor="textSecondary" style={styles.regular}>
           {details(selected)}

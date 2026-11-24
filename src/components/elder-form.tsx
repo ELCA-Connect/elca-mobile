@@ -446,7 +446,7 @@ function Section({ title, icon, subtitle, filled, total, open, onToggle, childre
           </View>
         ) : null}
         <View style={open && styles.flipped}>
-          <Icon name="expand-more" size={24} color={theme.textSecondary} />
+          <Icon name="expand-more" size={24} color={theme.textSecondary} play={open} />
         </View>
       </Pressable>
       {open ? <View style={[styles.body, { borderTopColor: theme.border }]}>{children}</View> : null}

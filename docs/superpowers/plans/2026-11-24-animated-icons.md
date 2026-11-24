@@ -489,7 +489,7 @@ Files: `src/components/floating-tab-bar.tsx`.
 **Interfaces:**
 - Consumes: `Icon` với `play` / `playOnMount` (Task 2).
 
-- [ ] **Step 1: Chip — `check` khi vừa chọn**
+- [x] **Step 1: Chip — `check` khi vừa chọn**
 
 Trong `ChoiceChips`, thêm sau `const theme = useTheme();`:
 
@@ -522,7 +522,7 @@ Trong `CheckChips`: thêm cùng hai dòng `touched` sau `const theme = useTheme(
 
 và `<Icon name="check" size={18} color={theme.primary} playOnMount={touched} />`. Thêm `useState` vào import từ `react` (tạo dòng import nếu file chưa có).
 
-- [ ] **Step 2: Liều — `check-circle` khi vừa ghi đã uống**
+- [x] **Step 2: Liều — `check-circle` khi vừa ghi đã uống**
 
 Trong `DoseRow`, sau `const { status } = intake;`:
 
@@ -535,7 +535,7 @@ Trong `DoseRow`, sau `const { status } = intake;`:
 
 Kiểm chỗ gọi (`rg -n "<DoseRow" src`): ghi trong báo cáo dòng có `key` theo id liều không, và màn có thay danh sách bằng skeleton khi tải lại sau khi ghi không (nếu có, chuyển động không thấy được; chỉ ghi lại, không sửa luồng tải).
 
-- [ ] **Step 3: Ô mật khẩu — `visibility` khi bấm**
+- [x] **Step 3: Ô mật khẩu — `visibility` khi bấm**
 
 Trong `TextField`, sau `const [hidden, setHidden] = useState(secure);`:
 
@@ -554,7 +554,7 @@ Nút hiện/ẩn:
 
 và `<Icon name={hidden ? 'visibility' : 'visibility-off'} color={theme.textSecondary} playOnMount={toggled} />`. (`visibility-off` không có kiểu chuyển động nên prop không làm gì.)
 
-- [ ] **Step 4: `expand-more` khi mở**
+- [x] **Step 4: `expand-more` khi mở**
 
 - `src/components/elder-card.tsx`: `<Icon name="expand-more" size={24} color={theme.textSecondary} play={expanded} />`
 - `src/components/elder-form.tsx`: `<Icon name="expand-more" size={24} color={theme.textSecondary} play={open} />`
@@ -562,7 +562,7 @@ và `<Icon name={hidden ? 'visibility' : 'visibility-off'} color={theme.textSeco
 
 Giữ nguyên style lật `flipped`.
 
-- [ ] **Step 5: Chuông khi số chưa đọc tăng**
+- [x] **Step 5: Chuông khi số chưa đọc tăng**
 
 Trong `NotificationBell`, sau `const unread = useUnreadCount();`:
 

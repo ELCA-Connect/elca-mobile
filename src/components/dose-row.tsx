@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -35,6 +36,8 @@ type DoseRowProps = {
 export function DoseRow({ intake, detail, onTaken, onSkip, busy = false, overview = false }: DoseRowProps) {
   const theme = useTheme();
   const { status } = intake;
+  // Recorded while this row was on screen: the check plays as it appears.
+  const [openAtMount] = useState(status !== 'TAKEN');
   // A MISSED dose can still be recorded as taken late or skipped.
   const open = status === 'PENDING' || status === 'MISSED';
   const taken = status === 'MISSED' ? 'Đã uống muộn' : 'Đã uống';
@@ -83,7 +86,7 @@ export function DoseRow({ intake, detail, onTaken, onSkip, busy = false, overvie
         </View>
         {status === 'TAKEN' ? (
           <View style={styles.taken}>
-            <Icon name="check-circle" size={18} color={theme.onSuccessSoft} />
+            <Icon name="check-circle" size={18} color={theme.onSuccessSoft} playOnMount={openAtMount} />
             <ThemedText type="caption" themeColor="onSuccessSoft" style={styles.takenText}>
               Đã uống
             </ThemedText>

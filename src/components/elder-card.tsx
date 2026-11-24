@@ -78,7 +78,7 @@ export function ElderCard({ elder, userId, expanded, onToggle }: ElderCardProps)
       </View>
       {onToggle ? (
         <View style={expanded && styles.flipped}>
-          <Icon name="expand-more" size={24} color={theme.textSecondary} />
+          <Icon name="expand-more" size={24} color={theme.textSecondary} play={expanded} />
         </View>
       ) : null}
     </View>
