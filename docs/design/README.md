@@ -62,7 +62,7 @@ Mascot chính của ELCA Connect (bông sen trắng, áo choàng teal, huy hiệ
 - **Tab bar sáng có khấc** (đổi 02/11/2026, theo ảnh tham chiếu thanh tab sáng có chấm teal): thanh nổi `#F1F3F4` rộng 358 (cách mép trái phải 16, đáy 10 cộng safe area), cao 64, bo 24, đổ bóng teal nhạt `drop-shadow(0 10px 24px rgba(0,104,93,0.14))` cộng một lớp `0 1px 2px rgba(0,27,60,0.06)` để tách thanh khỏi nền. Nội dung cuộn chạy bên dưới thanh, nên cuối mỗi tab chừa khoảng trống bằng chiều cao thanh.
   - **Khấc:** mép trên thanh lõm nhẹ ở tab đang mở, sâu 11, rộng 68, phần khoét được tô bằng màu nền màn (`background`), nên nội dung cuộn dưới thanh không lộ qua khấc. Đường khoét quanh tâm tab `cx`: `M cx-34 -2 C cx-20 -2 cx-19 11 cx 11 C cx+19 11 cx+20 -2 cx+34 -2 Z`, dùng làm mask cắt khỏi thanh. Tâm tab thứ i (0–4): `cx = 35.8 + 71.6 × i`.
   - **Chấm:** tròn bán kính 6, teal `#0F9A86` (3,15:1 trên nền thanh; `#14B8A0` cũ chỉ đạt 2,3:1), tâm cao hơn mép trên thanh 4 px (lơ lửng trên khấc), có quầng sáng `drop-shadow(0 3px 6px rgba(20,184,160,0.45))`.
-  - **Icon:** nét 1,8, cỡ 26, không chữ. Tab thường `#858C91` (3,1:1 trên nền thanh), tab đang mở teal `#00685D` nét 2,3 (6,0:1) có quầng sáng `drop-shadow(0 0 6px rgba(20,184,160,0.45))`; tab đang mở khác tab thường về độ sáng và độ dày nét, không chỉ về màu. Tối: tab thường `#8193AD` (4,2:1), tab đang mở `#6FD8C8` (7,7:1). Đổi 04/11/2026 sau đánh giá trên emulator (giá trị cũ `#00897A` / `#6B7378` chỉ khác nhau về sắc).
+  - **Icon:** hình Tabler Icons (đổi 24/11/2026), nét 1,8, cỡ 26, không chữ. Tab thường `#858C91` (3,1:1 trên nền thanh), tab đang mở teal `#00685D` nét 2,3 (6,0:1) có quầng sáng `drop-shadow(0 0 6px rgba(20,184,160,0.45))`; tab đang mở khác tab thường về độ sáng và độ dày nét, không chỉ về màu. Tối: tab thường `#8193AD` (4,2:1), tab đang mở `#6FD8C8` (7,7:1). Đổi 04/11/2026 sau đánh giá trên emulator (giá trị cũ `#00897A` / `#6B7378` chỉ khác nhau về sắc).
   - **Chuyển động khi đổi tab** (0,5 s, `cubic-bezier(.3,1.25,.5,1)`, có nảy nhẹ):
     1. Khấc trượt ngang từ tab cũ sang tab mới.
     2. Chấm đi cùng khấc nhưng nhảy vòng cung: lên cao 16 px ở giữa đường rồi rơi vào khấc mới.
@@ -165,7 +165,7 @@ Route theo Expo Router, tính từ `src/app/(app)/`: mọi file trong thư mục
 | `Schedule` | Lịch trình: Thuốc | `(tabs)/schedule.tsx` (segment Thuốc) | medications, schedules, medication-intakes, members | Có |
 | `Appointments` | Lịch trình: Lịch khám | `(tabs)/schedule.tsx` (segment Lịch khám) | `GET /appointments` | Có |
 | `Care` | Chăm sóc | `(tabs)/care.tsx` | thẻ AI đếm `GET /ai/conversations` → `totalElements` | Đã dựng Care và entry Elly |
-| `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đã nối API, kỳ7/30 ngày cuộn dọc |
+| `Reports` | Báo cáo | `(tabs)/reports.tsx` | medication-intakes, appointments | Đã nối API; redesign tuân thủ 23/11 |
 | `Profile` | Hồ sơ | `(tabs)/profile.tsx` | users/me, elder-profiles, members | Có hàng thành viên, chi tiết, chuông và link thiết bị kèm số ACTIVE |
 | `EditProfile` | Thông tin cá nhân | `edit-profile.tsx` | `GET/PATCH /users/me` | Có bố cục Họ/Tên cùng hàng; chờ đối chiếu visual |
 | `ElderNew` | Thêm người thân | `elder/new.tsx` | `POST /elder-profiles` | Có progress, icon/badge section, BMI và avatar; chờ đối chiếu visual |
@@ -223,9 +223,9 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 - Lý do đặt ở đây: tab bar đã đủ 5 tab, và Trợ lý AI không gắn với người thân đang chọn nên không nằm trong `ElderTab`.
 
 ### Báo cáo (`Reports`)
-- Segment 7 ngày / 30 ngày. Tuân thủ = TAKEN / (TAKEN + MISSED + SKIPPED), không tính PENDING.
-- Lưới từng liều theo ngày, theo từng thuốc (thanh ngang, cam khi dưới 80%), liều lỡ và bỏ qua gom theo thuốc (đổi 04/11/2026 sau đánh giá trên emulator: mỗi thuốc một dòng "n lần bị lỡ, m lần bỏ qua • gần nhất dd/MM HH:mm • ghi chú gần nhất", thuốc lỡ nhiều nhất lên đầu, bấm mở Chi tiết thuốc; phía trên là một câu tóm tắt, ví dụ "26 liều bị lỡ và 1 liều bỏ qua trong kỳ, phần lớn vào buổi sáng", chỉ nêu buổi khi có từ 3 liều và một buổi chiếm quá nửa; `exceptionsByMedication` trong `utils/reports.ts`), đếm lịch khám theo trạng thái.
-- Quyết định Reports ngày03/11/2026: đã chốt warning dưới80%; kỳ7/30 gồm hôm nay theo giờ thiết bị. Tỷ lệ TAKEN/(TAKEN+MISSED+SKIPPED), mẫu số0 hiện “Chưa có dữ liệu”. Kỳ30 dùng các nhóm tối đa7 ngày xếp dọc trong màn, không cuộn ngang. Count lịch khám theo ngày hẹn trong kỳ; “Sắp tới” chỉ SCHEDULED tương lai trong kỳ. Chi tiết tại D3–D6 của plan redesign.
+- Redesign 23/11/2026 (`docs/superpowers/plans/2026-11-23-reports-adherence.md`, mockup `docs/design/proposals/reports-adherence.html`): segment trượt 7/30 ngày; thẻ tóm tắt có donut (cam dưới 80%), "x/y liều đã uống", câu trạng thái, lưới Đã uống / Bị lỡ / Bỏ qua / Đang chờ (token `pending`); lịch sử 7 ngày là dải 7 cột với dấu tóm tắt ngày (lỡ → bỏ qua → còn chờ → uống đủ), 30 ngày là biểu đồ cột có vạch 80%, chạm chọn ngày, "Xem chi tiết" mở sheet; sheet chi tiết ngày chỉ đọc, kéo phần đầu sheet để đóng. Đọc liều 30 ngày một lần, kỳ 7 ngày tính từ đó. Tuân thủ = TAKEN / (TAKEN + MISSED + SKIPPED), không tính PENDING.
+- Bên dưới giữ: theo từng thuốc (thanh ngang, cam khi dưới 80%), liều lỡ và bỏ qua gom theo thuốc (đổi 04/11/2026 sau đánh giá trên emulator: mỗi thuốc một dòng "n lần bị lỡ, m lần bỏ qua • gần nhất dd/MM HH:mm • ghi chú gần nhất", thuốc lỡ nhiều nhất lên đầu, bấm mở Chi tiết thuốc; phía trên là một câu tóm tắt, ví dụ "26 liều bị lỡ và 1 liều bỏ qua trong kỳ, phần lớn vào buổi sáng", chỉ nêu buổi khi có từ 3 liều và một buổi chiếm quá nửa; `exceptionsByMedication` trong `utils/reports.ts`), đếm lịch khám theo trạng thái.
+- Quyết định Reports ngày03/11/2026: đã chốt warning dưới80%; kỳ7/30 gồm hôm nay theo giờ thiết bị. Tỷ lệ TAKEN/(TAKEN+MISSED+SKIPPED), mẫu số0 hiện “Chưa có dữ liệu”. Count lịch khám theo ngày hẹn trong kỳ; “Sắp tới” chỉ SCHEDULED tương lai trong kỳ. Chi tiết tại D3–D6 của plan redesign.
 
 ### Hồ sơ (`Profile`)
 Giữ như `profile.tsx` hiện tại, thêm:
@@ -355,6 +355,7 @@ Ngày hiện `dd/MM/yyyy`, giờ `HH:mm`, gửi API dạng ISO. Số thập phâ
   - Ảnh trang trí, ẩn khỏi trình đọc màn hình.
   - Muốn mascot thật sự trồi lên từ sau sóng thì cần đầu và hai tay là hai lớp ảnh riêng (đầu sau sóng, tay trước sóng). Ảnh tham chiếu là một khối nên hiện tại chỉ nảy lên tại chỗ.
 - Lỗi field: rung ngang một lần như `TextField` hiện tại.
+- Icon: bộ Tabler Icons, đứng yên. Chỉ chuyển động một lượt sau tương tác: tick của chip và liều vừa uống nảy (`pop`, 300 ms), mắt hiện/ẩn mật khẩu nháy (`blink`, 240 ms), mũi tên mở dropdown nhích theo hướng nó chỉ (`nudge`, 240 ms), chuông lắc khi có thông báo mới (`wiggle`, 500 ms). Token `IconMotion`; tắt khi giảm chuyển động.
 
 ## Trợ năng
 - Vùng chạm tối thiểu 44 px (thiết kế dùng 44–56).

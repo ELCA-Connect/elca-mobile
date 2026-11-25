@@ -66,6 +66,10 @@ export const Colors = {
     emergencySoft: '#FDE8EA',
     onEmergencySoft: '#B3202D',
     neutralSoft: '#EEF1F0',
+    // "Đang chờ" in the report: a dose not yet recorded, which is not a missed one.
+    pending: '#667D89',
+    pendingSoft: '#E9EFF2',
+    onPendingSoft: '#3F5562',
     shadow: 'rgba(29,53,87,0.06)',
     // Dims the screen behind a sheet or dialog.
     scrim: 'rgba(0,27,60,0.4)',
@@ -108,6 +112,9 @@ export const Colors = {
     emergencySoft: '#4A1E2A',
     onEmergencySoft: '#FFB3B8',
     neutralSoft: '#22364F',
+    pending: '#A3B8C4',
+    pendingSoft: '#24394F',
+    onPendingSoft: '#CFDDE6',
     shadow: Palette.darkShadow,
     scrim: 'rgba(0,0,0,0.6)',
   },
@@ -142,7 +149,21 @@ export const Header = { height: 64 } as const;
 export const RoleCard = { iconSize: 40, avatarSize: 44 } as const;
 export const MedicationLayout = { avatarSize: 36 } as const;
 export const DeviceLayout = { tileSize: 44, iconSize: 22, touchTarget: 44 } as const;
-export const ReportLayout = { cellHeight: 14, cellRadius: 4, touchTarget: 44, metricSize: 44, metricLine: 52 } as const;
+/** The Reports tab (docs/superpowers/plans/2026-11-23-reports-adherence.md). Durations are ms. */
+export const ReportLayout = {
+  touchTarget: 44,
+  donut: 128, donutStroke: 14, donutValue: 32, donutValueLine: 38,
+  statMinHeight: 72, statMark: 10, statMarkRadius: 3, statValue: 24, statValueLine: 30,
+  dayMark: 32, dayMarkIcon: 18, legendMark: 18, legendIcon: 12, todayDot: 4, pressedScale: 0.98, pressedOpacity: 0.85,
+  chartHeight: 132, barGap: 3, barRadius: 3, emptyBar: 4, target: 80, targetDash: 4, dimmed: 0.42, ring: 2,
+  skeletonWeek: 96, skeletonMonth: 200, sheetMaxHeight: '82%' as const, dismissDistance: 110, dismissVelocity: 0.6,
+  countDuration: 420, donutDuration: 700, pressDuration: 120, paneDuration: 180, heightDuration: 300,
+  dayStagger: 35, dayDuration: 220, dayRise: 5, barStagger: 8, barDuration: 400, selectDuration: 160,
+  sheetOpen: 340, sheetClose: 240,
+} as const;
+
+/** The sliding thumb of SegmentedControl. Durations are ms. */
+export const Segmented = { duration: 220, labelDuration: 180 } as const;
 export const AiLayout = {
   avatar: 36, wave: 132, heart: 72, care: 120, preview: 64,
   attachmentWidth: 180, attachmentHeight: 220, touchTarget: 44,
@@ -210,6 +231,19 @@ export const TabBar = {
   notchOuterControl: 20,
   notchInnerControl: 19,
   easing: [0.3, 1.25, 0.5, 1] as const,
+} as const;
+
+/** One-off icon motions after a tap (Icon's `play`). Durations are milliseconds, angles degrees. */
+export const IconMotion = {
+  popDuration: 300,
+  popFrom: 0.8,
+  popPeak: 1.12,
+  wiggleDuration: 500,
+  wiggleAngle: 14,
+  blinkDuration: 240,
+  blinkScale: 0.1,
+  nudgeDuration: 240,
+  nudgeDistance: 3,
 } as const;
 
 /** Welcome illustration and its timeline after the splash hides. */

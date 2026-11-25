@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELCA Tabler preview</title>
+<style>
+  :root { --bg:#F4FAF9; --card:#fff; --line:rgba(42,157,143,.12); --ink:#001b3c; --muted:#4a5d75; --teal:#00685d; --sel:#e7f4f2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1a24; --card:#10232f; --line:rgba(111,216,200,.16); --ink:#e6f1f5; --muted:#9fb3c2; --teal:#6FD8C8; --sel:#16343a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; padding:24px 16px 120px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:28px 0 8px; }
+  p.lead { color:var(--muted); margin:0 0 8px; max-width:820px; }
+  .row { display:flex; align-items:center; gap:16px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 14px; margin-bottom:8px; flex-wrap:wrap; }
+  .meta { width:240px; flex:none; }
+  .meta b { display:block; font-family:ui-monospace, monospace; font-size:13px; }
+  .meta span { color:var(--muted); font-size:13px; }
+  .meta em { display:inline-block; margin-top:2px; font-style:normal; font-size:12px; color:var(--teal); }
+  .opts { display:flex; gap:10px; flex-wrap:wrap; }
+  .opt { border:2px solid transparent; border-radius:12px; padding:8px 6px 6px; background:transparent; cursor:pointer; text-align:center; width:96px; color:var(--ink); font:inherit; }
+  .opt .ic { width:32px; height:32px; margin:0 auto 4px; color:var(--teal); }
+  .opt .ic svg { width:32px; height:32px; display:block; }
+  .opt small { display:block; font-size:11px; color:var(--muted); line-height:1.25; word-break:break-all; }
+  .opt.sel { border-color:var(--teal); background:var(--sel); }
+  .play .ic { animation: var(--motion) both; }
+  @keyframes pop { 0% { transform:scale(.8) } 60% { transform:scale(1.12) } 100% { transform:scale(1) } }
+  @keyframes wiggle { 0%,100% { transform:rotate(0) } 20% { transform:rotate(-14deg) } 45% { transform:rotate(12deg) } 70% { transform:rotate(-8deg) } }
+  @keyframes blink { 0%,100% { transform:scaleY(1) } 45% { transform:scaleY(.1) } }
+  @keyframes nudge { 0%,100% { transform:translateY(0) } 50% { transform:translateY(3px) } }
+  #out { position:fixed; left:0; right:0; bottom:0; background:#001b3c; color:#fff; padding:10px 16px; display:flex; gap:12px; align-items:center; }
+  #out textarea { flex:1; height:56px; font:12px ui-monospace, monospace; border-radius:8px; border:0; padding:6px; }
+  #out button { background:#00685d; color:#fff; border:0; border-radius:12px; padding:10px 16px; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>Đề xuất icon Tabler cho ELCA</h1>
+<p class="lead"><b>Tabler Icons</b> (MIT, nét 2px bo tròn, khung 24). Ô viền xanh là đề xuất; bấm ô khác để đổi. Dòng có nhãn chuyển động (pop, wiggle, blink, nudge) là 6 chỗ icon chạy khi tương tác: bấm vào icon để xem thử. Các icon còn lại đứng yên. Khung dưới ghi lại lựa chọn, bấm “Sao chép” rồi dán lại cho mình.</p>
+<p class="lead">Bản đề xuất; thời lượng chốt trong app nằm ở token <code>IconMotion</code> (pop 300 ms, wiggle 500 ms, blink 240 ms, nudge 240 ms).</p>
+<div id="list"></div>
+<div id="out"><textarea id="txt" readonly></textarea><button id="copy">Sao chép</button></div>
+<script>
+const MOTION = { pop: 'pop 400ms ease-out', wiggle: 'wiggle 600ms ease-in-out', blink: 'blink 300ms ease-in-out', nudge: 'nudge 300ms ease-in-out' };
+const G = [
+  ['Tab bar (giữ hiệu ứng nảy, notch và quầng sáng hiện có)', [
+    ['home', 'Tab Trang chủ', ['home'], 'pop'],
+    ['calendar-month', 'Tab Lịch trình, lịch hẹn', ['calendar', 'calendar-event'], 'pop'],
+    ['health-and-safety', 'Tab Chăm sóc', ['shield-heart', 'heart-plus', 'first-aid-kit', 'stethoscope'], 'pop'],
+    ['assessment', 'Tab Báo cáo', ['chart-bar', 'report-analytics'], 'pop'],
+    ['person', 'Tab Hồ sơ, người dùng', ['user'], 'pop'],
+  ]],
+  ['Chạy khi tương tác', [
+    ['check', 'Chip vừa được chọn', ['check'], 'pop'],
+    ['check-circle', 'Liều vừa ghi đã uống', ['circle-check'], 'pop'],
+    ['visibility', 'Bấm hiện mật khẩu', ['eye'], 'blink'],
+    ['expand-more', 'Mở dropdown / thẻ / sheet', ['chevron-down'], 'nudge'],
+    ['notifications', 'Số chưa đọc tăng', ['bell', 'bell-ringing'], 'wiggle'],
+  ]],
+  ['Sức khỏe', [
+    ['medication', 'Thuốc', ['pill', 'pills']],
+    ['medical-information', 'Thông tin y tế', ['report-medical', 'clipboard-heart']],
+    ['monitor-heart', 'Bệnh nền / sinh hiệu', ['heart-rate-monitor', 'activity-heartbeat', 'heartbeat']],
+    ['directions-walk', 'Khả năng đi lại', ['walk']],
+    ['contact-emergency', 'Liên hệ khẩn cấp', ['ambulance', 'urgent', 'emergency-bed']],
+  ]],
+  ['Trạng thái', [
+    ['warning', 'Cảnh báo', ['alert-triangle']],
+    ['priority-high', 'Dấu chấm than (timeline)', ['exclamation-mark']],
+    ['remove', 'Dấu trừ (timeline)', ['minus']],
+    ['schedule', 'Giờ uống thuốc', ['clock']],
+    ['history', 'Lịch sử trò chuyện', ['history']],
+  ]],
+  ['Hành động', [
+    ['add', 'Thêm', ['plus']],
+    ['edit', 'Sửa', ['pencil', 'edit']],
+    ['close', 'Đóng', ['x']],
+    ['arrow-forward', 'Gửi tin (AI composer)', ['send', 'arrow-right']],
+    ['photo-camera', 'Chụp / chọn ảnh', ['camera']],
+    ['open-in-full', 'Mở rộng sheet Elly', ['arrows-maximize']],
+    ['more', 'Thêm tùy chọn', ['dots']],
+    ['visibility-off', 'Ẩn mật khẩu', ['eye-off']],
+  ]],
+  ['Điều hướng, liên lạc, thiết bị', [
+    ['chevron-right', 'Mũi tên vào dòng', ['chevron-right']],
+    ['call', 'Số điện thoại', ['phone']],
+    ['mail', 'Email lời mời', ['mail']],
+    ['chat', 'Trò chuyện AI', ['message-circle', 'messages']],
+    ['group', 'Thành viên gia đình', ['users', 'users-group']],
+    ['location-on', 'Địa chỉ', ['map-pin']],
+    ['notes', 'Ghi chú', ['notes']],
+    ['lock', 'Bảo mật', ['lock']],
+    ['smartphone', 'Thiết bị điện thoại', ['device-mobile']],
+    ['desktop', 'Thiết bị máy tính', ['device-desktop']],
+  ]],
+];
+const CDN = 'https://cdn.jsdelivr.net/npm/@tabler/icons@3.52.0/icons/outline/';
+const cache = {};
+const svgOf = (n) => (cache[n] ??= fetch(CDN + n + '.svg').then((r) => r.text()));
+const pick = {};
+const list = document.getElementById('list');
+for (const [title, rows] of G) {
+  const h = document.createElement('h2'); h.textContent = title; list.append(h);
+  for (const [name, use, ids, motion] of rows) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<div class="meta"><b>${name}</b><span>${use}</span>${motion ? `<br><em>chuyển động: ${motion}</em>` : ''}</div><div class="opts"></div>`;
+    const opts = row.querySelector('.opts');
+    ids.forEach((id, i) => {
+      const o = document.createElement('button'); o.className = 'opt' + (i ? '' : ' sel');
+      o.innerHTML = `<div class="ic"></div><small>${i ? 'phương án ' + (i + 1) : 'đề xuất'}</small><small>${id}</small>`;
+      svgOf(id).then((s) => { o.querySelector('.ic').innerHTML = s; });
+      if (motion) o.style.setProperty('--motion', MOTION[motion]);
+      o.onclick = () => {
+        opts.querySelectorAll('.opt').forEach((x) => x.classList.remove('sel'));
+        o.classList.add('sel'); pick[name] = id; render();
+        if (motion) { o.classList.remove('play'); void o.offsetWidth; o.classList.add('play'); }
+      };
+      opts.append(o);
+    });
+    pick[name] = ids[0];
+    list.append(row);
+  }
+}
+function render() { document.getElementById('txt').value = Object.entries(pick).map(([k, v]) => `${k}=${v}`).join(', '); }
+render();
+document.getElementById('copy').onclick = () => { const t = document.getElementById('txt'); t.select(); navigator.clipboard?.writeText(t.value); };
+</script>
+</body>
+</html>

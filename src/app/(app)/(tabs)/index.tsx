@@ -195,7 +195,7 @@ function Overview({ elder, day }: { elder: ElderProfile; day: Day }) {
             <SectionHeading title="Liều tiếp theo" label="Lịch trình" onPress={schedule} />
             {actionError ? <ThemedText type="caption" themeColor="error" accessibilityRole="alert">{actionError}</ThemedText> : null}
             {next ? (
-              <DoseRow overview intake={next} detail={instructions ?? undefined} busy={busy || today.loading}
+              <DoseRow key={next.intakeId} overview intake={next} detail={instructions ?? undefined} busy={busy || today.loading}
                 onTaken={canRecord ? () => take(next) : undefined}
                 onSkip={canRecord ? () => { setNote(''); setSkipError(undefined); setSkipping(next); } : undefined} />
             ) : summary.total > 0 ? (

@@ -4,7 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export type PillTone = 'primary' | 'secondary' | 'success' | 'warning' | 'emergency' | 'neutral';
+export type PillTone = 'primary' | 'secondary' | 'success' | 'warning' | 'emergency' | 'neutral' | 'pending';
 
 const TONES: Record<PillTone, { background: ThemeColor; text: ThemeColor }> = {
   primary: { background: 'backgroundSelected', text: 'primary' },
@@ -14,6 +14,7 @@ const TONES: Record<PillTone, { background: ThemeColor; text: ThemeColor }> = {
   // Falls, SOS and abnormal vitals only. A missed dose or an allergy is `warning`.
   emergency: { background: 'emergencySoft', text: 'onEmergencySoft' },
   neutral: { background: 'neutralSoft', text: 'textSecondary' },
+  pending: { background: 'pendingSoft', text: 'onPendingSoft' },
 };
 
 type StatusPillProps = {

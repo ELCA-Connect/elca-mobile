@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/design/proposals/reports-adherence.html"
+        ],
+        "createdAt": "2026-11-23T03:19:47.058Z",
+        "reason": "Project rule: AGENTS.md Design section mandates the faint navy card shadow rgba(29,53,87,0.06) via cardShadow(); dark theme uses neutral rgba(0,0,0,0.32)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "docs/design/proposals/reports-adherence.html"
+        ],
+        "createdAt": "2026-11-23T03:20:57.408Z",
+        "reason": "Skeleton shimmer, not scrolling content: mirrors src/components/skeleton.tsx loading loop (AGENTS.md: loading is a skeleton) and stops under reduce motion"
+      }
+    ]
+  }
+}

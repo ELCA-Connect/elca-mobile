@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -36,6 +37,8 @@ export function ChoiceChips({
   icons,
 }: ChoiceChipsProps) {
   const theme = useTheme();
+  // Ticks that appear because of a tap play; ticks already there when the form opens do not.
+  const [touched, setTouched] = useState(false);
   const stacked = options.some((option) => option.description);
 
   return (
@@ -52,7 +55,10 @@ export function ChoiceChips({
               accessibilityState={{ checked: selected, disabled }}
               aria-checked={selected}
               disabled={disabled}
-              onPress={() => onChange(selected && allowClear ? '' : option.value)}
+              onPress={() => {
+                setTouched(true);
+                onChange(selected && allowClear ? '' : option.value);
+              }}
               style={({ pressed }) => [
                 stacked ? styles.row : styles.chip,
                 {
@@ -67,7 +73,7 @@ export function ChoiceChips({
                   <Icon name={icon} color={selected ? theme.onPrimary : theme.textSecondary} />
                 </View>
               ) : null}
-              {!icon && selected ? <Icon name="check" size={18} color={theme.primary} /> : null}
+              {!icon && selected ? <Icon name="check" size={18} color={theme.primary} playOnMount={touched} /> : null}
               <View style={stacked && styles.rowText}>
                 <ThemedText type="label" themeColor={selected ? 'primary' : 'text'}>
                   {option.label}
@@ -78,7 +84,7 @@ export function ChoiceChips({
                   </ThemedText>
                 ) : null}
               </View>
-              {icon && selected ? <Icon name="check" size={18} color={theme.primary} /> : null}
+              {icon && selected ? <Icon name="check" size={18} color={theme.primary} playOnMount={touched} /> : null}
             </Pressable>
           );
         })}
@@ -106,6 +112,8 @@ export function CheckChips({
   disabled = false,
 }: CheckChipsProps) {
   const theme = useTheme();
+  // Ticks that appear because of a tap play; ticks already there when the form opens do not.
+  const [touched, setTouched] = useState(false);
 
   return (
     <View style={styles.field}>
@@ -120,11 +128,12 @@ export function CheckChips({
               accessibilityState={{ checked, disabled }}
               aria-checked={checked}
               disabled={disabled}
-              onPress={() =>
+              onPress={() => {
+                setTouched(true);
                 onChange(
                   checked ? value.filter((item) => item !== option.value) : [...value, option.value],
-                )
-              }
+                );
+              }}
               style={({ pressed }) => [
                 styles.chip,
                 {
@@ -134,7 +143,7 @@ export function CheckChips({
                 },
               ]}>
               {/* The check marks the choice without relying on colour alone. */}
-              {checked ? <Icon name="check" size={18} color={theme.primary} /> : null}
+              {checked ? <Icon name="check" size={18} color={theme.primary} playOnMount={touched} /> : null}
               <ThemedText type="label" themeColor={checked ? 'primary' : 'text'}>
                 {option.label}
               </ThemedText>
