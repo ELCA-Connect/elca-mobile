@@ -1,12 +1,8 @@
-const DAY = 86_400_000;
-const PERIOD_MS = { '24h': DAY, '7d': 7 * DAY, '30d': 30 * DAY, '90d': 90 * DAY };
-export type MetricPeriod = keyof typeof PERIOD_MS;
-
 export const HEALTH_METRICS = {
-  heart: { intervalMs: 3000, unit: 'bpm', periods: ['24h', '7d', '30d'], baseline: [76], swing: 2.4 },
-  oxygen: { intervalMs: 5000, unit: '%', periods: ['24h', '7d', '30d'], baseline: [98], swing: 0.75 },
-  pressure: { intervalMs: 15000, unit: 'mmHg', periods: ['7d', '30d', '90d'], baseline: [120, 80], swing: 2.6 },
-  glucose: { intervalMs: 30000, unit: 'mg/dL', periods: ['7d', '30d', '90d'], baseline: [104], swing: 2.6 },
+  heart: { intervalMs: 3000, unit: 'bpm', baseline: [76], swing: 2.4 },
+  oxygen: { intervalMs: 5000, unit: '%', baseline: [98], swing: 0.75 },
+  pressure: { intervalMs: 15000, unit: 'mmHg', baseline: [120, 80], swing: 2.6 },
+  glucose: { intervalMs: 30000, unit: 'mg/dL', baseline: [104], swing: 2.6 },
 } as const;
 
 export type MetricId = keyof typeof HEALTH_METRICS;
@@ -36,17 +32,4 @@ export function readingAt(elderId: string, metricId: MetricId, nowMs: number): M
     values: baseline.map((center, line) =>
       Math.round(center + swing * (line === 0 ? wave : wave * 0.75) + swing * 0.22 * drift)),
   };
-}
-
-export function historyAt(elderId: string, metricId: MetricId, period: MetricPeriod, nowMs: number): MetricReading[] {
-  const { intervalMs } = HEALTH_METRICS[metricId];
-  const start = Math.ceil((nowMs - PERIOD_MS[period]) / intervalMs);
-  const end = sampleSlot(nowMs, intervalMs);
-  const span = end - start;
-  // ponytail: evenly spaced demo points can miss peaks; replace with backend buckets for real history.
-  const steps = Math.min(span, 119);
-  return Array.from({ length: steps + 1 }, (_, index) => {
-    const slot = start + Math.round(index * span / steps);
-    return readingAt(elderId, metricId, slot * intervalMs);
-  });
 }

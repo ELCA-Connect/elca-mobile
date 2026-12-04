@@ -1,5 +1,7 @@
 # Kế hoạch triển khai chỉ số sức khỏe mô phỏng trên mobile
 
+> Bản mobile hiện tập trung vào số đo mới nhất. Phần lịch sử đã được bỏ theo yêu cầu review. Thiết kế vòng theo màu và hiệu ứng vẽ nét được mô tả trong [ghi chú Trang chủ](../../design/README.md#trang-chủ-home). Tài liệu bên dưới ghi lại phạm vi của đợt triển khai trước đó.
+
 **Mục tiêu.** Khi người nhà mở Trang chủ, simulator tự sinh số đo mới cho cả bốn chỉ số. Chạm vào vòng để xem lịch sử tiếp tục cập nhật. Lần review đầu trên Android cần thể hiện được một lần đổi số trên vòng, một lần có điểm mới khi đang xem biểu đồ và thao tác quay lại.
 
 **Thiết kế tham chiếu.** [Trang chủ và dữ liệu mẫu](../../design/artboards/Home.dc.html), [quy ước thiết kế](../../design/README.md), [mẫu cảnh báo té ngã](../../design/artboards/FallAlert.dc.html). Bố cục và nội dung đã được duyệt. Chuyển động dưới đây là đề xuất để thử trên máy. Prototype hiện dùng cùng hiệu ứng mờ dần và dịch lên 8 px cho cả vòng chỉ số, hộp thoại và biểu đồ.
