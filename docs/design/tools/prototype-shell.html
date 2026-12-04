@@ -227,6 +227,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font); }
   }
 
   viewport.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
     const choice = event.target.closest('[role="radio"], [role="tab"]');
     if (choice) {
       const group = choice.closest('[role="radiogroup"], [role="tablist"]');

@@ -8,6 +8,7 @@ import { DoseRow } from '@/components/dose-row';
 import { ElderTab } from '@/components/elder-tab';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorNotice } from '@/components/error-notice';
+import { HealthMetrics } from '@/components/health-metrics';
 import { Icon } from '@/components/icon';
 import { ListCard } from '@/components/list-card';
 import { Skeleton } from '@/components/skeleton';
@@ -15,6 +16,7 @@ import { StatusPill } from '@/components/status-pill';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { healthDemoEnabled } from '@/constants/env';
 import { Fonts, HomeLayout, Radius, Spacing, cardShadow, type ThemeColor } from '@/constants/theme';
 import { useTabContentInset } from '@/hooks/use-tab-content-inset';
 import { useTheme } from '@/hooks/use-theme';
@@ -61,6 +63,7 @@ export default function HomeScreen() {
     <ElderTab>
       {(elder) => (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom }]}>
+          {healthDemoEnabled && <HealthMetrics elderId={elder.id} />}
           <Overview key={day.start} elder={elder} day={day} />
         </ScrollView>
       )}

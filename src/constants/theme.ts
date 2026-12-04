@@ -32,6 +32,7 @@ export const Colors = {
     textSecondary: '#3D4947',
     surface: '#FFFFFF',
     primary: '#00685D',
+    healthHeart: '#7045A0',
     onPrimary: '#FFFFFF',
     outline: '#6D7A77',
     border: 'rgba(42,157,143,0.12)',
@@ -82,6 +83,7 @@ export const Colors = {
     textSecondary: Palette.darkSecondaryText,
     surface: Palette.darkSurface,
     primary: Palette.darkPrimary,
+    healthHeart: '#D0AFF5',
     onPrimary: '#00201C',
     outline: '#879391',
     border: 'rgba(111,216,200,0.16)',
@@ -170,6 +172,14 @@ export const AiLayout = {
   bubbleRadius: 18, bubbleWidth: '88%' as const, composerRadius: 22,
   composerMaxHeight: 160, sheetMaxHeight: '90%' as const, pollInterval: 3000,
 } as const;
+export const HealthLayout = {
+  ring: 100, ringStroke: 3, icon: 22, trackOpacity: 0.15,
+} as const;
+
+export const HealthMotion = {
+  traceMs: 430, staggerMs: 45, revealDelayMs: 180, revealMs: 260,
+} as const;
+
 export const HomeLayout = {
   cardPadding: 20,
   progressHeight: 12,
