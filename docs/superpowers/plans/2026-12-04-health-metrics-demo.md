@@ -62,11 +62,13 @@ Khi bật giảm chuyển động, hiển thị ngay trạng thái cuối, kể 
 
 ## Task 2 — Làm trọn luồng nhịp tim để duyệt motion trước
 
-- [ ] Trong bản demo, gắn một vòng nhịp tim ở đúng ô đầu của lưới. Dùng token trong theme, ThemedText, Icon `monitor-heart` và Modal native chứa khung lịch sử. Chỉ mở một modal khi bấm nhanh nhiều lần. Cả OWNER, EDITOR và VIEWER đều xem được.
-- [ ] Dựng đủ vòng → lịch sử → đổi kỳ → đóng cho nhịp tim. Mở ở kỳ 24 giờ. Dùng một nguồn dữ liệu cho đường vẽ, giá trị, đơn vị và danh sách. Thực hiện các chuyển động trong bảng bằng token dùng chung cho bốn chỉ số. Đóng bằng nút, Android Back hoặc đổi người thân đều dọn trạng thái và animation đang chạy.
+- [x] Trong bản demo, gắn một vòng nhịp tim ở đúng ô đầu của lưới. Dùng token trong theme, ThemedText, Icon `monitor-heart` và Modal native chứa khung lịch sử. Chỉ mở một modal khi bấm nhanh nhiều lần. Cả OWNER, EDITOR và VIEWER đều xem được.
+- [x] Dựng đủ vòng → lịch sử → đổi kỳ → đóng cho nhịp tim. Mở ở kỳ 24 giờ. Dùng một nguồn dữ liệu cho đường vẽ, giá trị, đơn vị và danh sách. Thực hiện các chuyển động trong bảng bằng token dùng chung cho bốn chỉ số. Đóng bằng nút, Android Back hoặc đổi người thân đều dọn trạng thái và animation đang chạy.
 - [ ] Trên Android development build đã đăng nhập, quay luồng ở tốc độ thật. Để vòng nhịp tim chạy ít nhất ba lượt, mở lịch sử qua hai lượt đo rồi đóng. Đối chiếu giá trị và giờ mới nhất ở cùng thời điểm. Thử kéo để cuộn, đổi kỳ nhanh và Back giữa chuyển cảnh. Bật giảm chuyển động, khởi động lại app và xác nhận số vẫn cập nhật khi hiệu ứng đã tắt.
 
 **Điểm duyệt** — xem bản quay để quyết định nhịp vào, phản hồi chạm và tốc độ vẽ nét trước khi áp dụng cho ba chỉ số còn lại. **Kiểm tra** — lint, typecheck, `check:home`, `check:health-metrics` và thao tác trên máy. Commit gợi ý `feat(home): add interactive heart rate history to the demo`.
+
+Metro đã đóng gói Android và mở app đến màn đăng nhập. Lint, typecheck, `check:home` và `check:health-metrics` đạt. Bản quay motion cần phiên Keycloak có hồ sơ người thân.
 
 ## Task 3 — Hoàn thiện bốn chỉ số
 

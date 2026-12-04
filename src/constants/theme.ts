@@ -170,6 +170,17 @@ export const AiLayout = {
   bubbleRadius: 18, bubbleWidth: '88%' as const, composerRadius: 22,
   composerMaxHeight: 160, sheetMaxHeight: '90%' as const, pollInterval: 3000,
 } as const;
+export const HealthLayout = {
+  ring: 100, ringStroke: 3, icon: 22, touchTarget: 44, dialogWidth: 420,
+  chartHeight: 136, chartWidth: 300, chartInset: 10, chartStroke: 2,
+} as const;
+
+export const HealthMotion = {
+  ringDuration: 180, ringStagger: 25, ringStart: 0.94, pressed: 0.97, pressDuration: 100,
+  cardStart: 0.98, cardDuration: 180, scrimDuration: 150, closeDuration: 140,
+  revealDuration: 240, periodDuration: 150,
+} as const;
+
 export const HomeLayout = {
   cardPadding: 20,
   progressHeight: 12,
