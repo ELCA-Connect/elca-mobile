@@ -22,3 +22,5 @@ export const keycloakClientId = required(
   'EXPO_PUBLIC_KEYCLOAK_CLIENT_ID',
   process.env.EXPO_PUBLIC_KEYCLOAK_CLIENT_ID,
 );
+
+export const healthDemoEnabled = process.env.EXPO_PUBLIC_HEALTH_DEMO === 'true';
