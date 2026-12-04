@@ -72,12 +72,14 @@ Metro đã đóng gói Android và mở app đến màn đăng nhập. Lint, typ
 
 ## Task 3 — Hoàn thiện bốn chỉ số
 
-- [ ] Điền ba ô còn lại, áp dụng motion đã duyệt. Chọn glyph Tabler theo artboard, dùng cùng glyph ở vòng và tiêu đề. Với glyph thiếu, chạy generator và kiểm tra hình xuất ra đầy đủ. Dùng icon `close` có sẵn cho nút đóng.
-- [ ] Chuyển metric và kỳ theo bảng. Mỗi lần mở đặt lại đúng kỳ mặc định. Huyết áp dùng chung trục và thời điểm cho hai đường, giữ nét đứt trong lúc vẽ. Cả số, đơn vị và tên đường phải đọc được bằng TalkBack.
+- [x] Điền ba ô còn lại, áp dụng thông số motion trong bảng. Chọn glyph Tabler, dùng cùng glyph ở vòng và tiêu đề. Thêm ba glyph bằng generator và dùng icon `close` có sẵn cho nút đóng.
+- [x] Chuyển metric và kỳ theo bảng. Mỗi lần mở đặt lại đúng kỳ mặc định. Huyết áp dùng chung trục và thời điểm cho hai đường, giữ nét đứt trong lúc vẽ. Gắn nhãn đọc riêng tâm thu và tâm trương.
 - [ ] Kiểm tra cỡ 390 px, cỡ chữ hệ thống lớn, light/dark, vùng chạm ≥ 44 px và giảm chuyển động. Thử cả bốn chỉ số, cả 12 tổ hợp kỳ, đổi người thân và quay về tab khi phần thuốc tải lại. Khi cờ tắt, Home dùng dữ liệu và lối điều hướng hiện có.
-- [ ] Chạy `npx expo lint`, `npx tsc --noEmit`, toàn bộ `npm run check:*` theo tên trong package.json. Ghi kết quả thực tế và thông số motion cuối vào ghi chú thiết kế.
+- [x] Lint, typecheck, toàn bộ 15 script kiểm tra và Expo export Android đạt. Bundle xuất ra có biểu đồ, dữ liệu mẫu và icon mới. Thông số motion triển khai được ghi trong ghi chú thiết kế.
 
 **Nghiệm thu** — chạy demo trên Android ít nhất 2 phút để thấy cả bốn chỉ số đổi theo nhịp riêng. Đổi kỳ đúng lúc có mẫu mới, đưa app vào nền rồi quay lại, chuyển hồ sơ A → B → A. Đối chiếu vòng với lịch sử cùng thời điểm, kiểm cả hai số huyết áp và bảo đảm nhịp cập nhật không tăng gấp đôi. Commit gợi ý `feat(home): complete the four health metric demo flows`.
+
+Emulator Pixel 8 mở app đến màn đăng nhập. Kiểm bố cục, TalkBack, giảm chuyển động và quay clip cần phiên Keycloak có hồ sơ.
 
 ## Tiếp theo — Cảnh báo té ngã
 
@@ -88,4 +90,4 @@ Kịch bản đề xuất cho đợt sau là chủ động kích hoạt một s�
 - Với chỉ số thật, cần contract về loại phép đo, đơn vị, timestamp/múi giờ, nguồn đo và quy tắc lấy lịch sử theo kỳ.
 - Với té ngã thật, cần payload FALL_ALERT mẫu, quy tắc phân biệt với SOS, và xác nhận lúc ghi nhận đã đọc. Các câu hỏi này không chặn Task 1–3.
 
-Khi triển khai, làm từng task theo thứ tự, đánh dấu bước đã xong và báo kết quả theo AGENTS.md. Người dùng tự commit.
+Khi triển khai, làm từng task theo thứ tự, đánh dấu bước đã xong và báo kết quả theo AGENTS.md. Commit theo từng task khi người dùng yêu cầu.

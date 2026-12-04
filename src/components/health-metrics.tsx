@@ -11,8 +11,11 @@ import { useHealthSimulator } from '@/hooks/use-health-simulator';
 import { useTheme } from '@/hooks/use-theme';
 import { HEALTH_METRICS, readingAt, type MetricId } from '@/utils/health-metrics';
 
-const DISPLAY: Partial<Record<MetricId, { name: string; icon: IconName; source: string }>> = {
+const DISPLAY: Record<MetricId, { name: string; icon: IconName; source: string }> = {
   heart: { name: 'Nhịp tim', icon: 'monitor-heart', source: 'Vòng đeo' },
+  oxygen: { name: 'SpO₂', icon: 'droplet', source: 'Vòng đeo' },
+  pressure: { name: 'Huyết áp', icon: 'pulse', source: 'Cập nhật' },
+  glucose: { name: 'Đường huyết', icon: 'droplet-check', source: 'Cập nhật' },
 };
 const METRICS = Object.keys(DISPLAY) as MetricId[];
 type RingView = ComponentRef<typeof View>;
@@ -20,14 +23,12 @@ type RingView = ComponentRef<typeof View>;
 export function HealthMetrics({ elderId }: { elderId: string }) {
   const now = useHealthSimulator(elderId);
   const focused = useIsFocused();
-  const [selected, setSelected] = useState<MetricId>();
+  const [selected, setSelected] = useState<{ id: MetricId; trigger: RingView | null }>();
   const [previousFocus, setPreviousFocus] = useState(focused);
   if (previousFocus !== focused) {
     setPreviousFocus(focused);
     if (!focused) setSelected(undefined);
   }
-  const trigger = useRef<RingView | null>(null);
-  const selectedMetric = selected && DISPLAY[selected];
 
   return (
     <View style={styles.section}>
@@ -38,18 +39,15 @@ export function HealthMetrics({ elderId }: { elderId: string }) {
       <View style={styles.grid}>
         {METRICS.map((id, index) => (
           <MetricRing key={id} id={id} index={index} elderId={elderId} now={now}
-            onOpen={(view) => {
-              trigger.current = view;
-              setSelected((current) => current ?? id);
-            }} />
+            onOpen={(trigger) => setSelected((current) => current ?? { id, trigger })} />
         ))}
       </View>
-      {focused && selected && selectedMetric && (
-        <HealthMetricHistory id={selected} elderId={elderId} now={now} {...selectedMetric}
+      {focused && selected && (
+        <HealthMetricHistory id={selected.id} elderId={elderId} now={now} {...DISPLAY[selected.id]}
           onClose={() => {
             setSelected(undefined);
             requestAnimationFrame(() => {
-              if (trigger.current) AccessibilityInfo.sendAccessibilityEvent(trigger.current, 'focus');
+              if (selected.trigger) AccessibilityInfo.sendAccessibilityEvent(selected.trigger, 'focus');
             });
           }} />
       )}
@@ -65,7 +63,7 @@ function MetricRing({ id, elderId, index, now, onOpen }: {
   const view = useRef<RingView>(null);
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
-  const { name, icon, source } = DISPLAY[id]!;
+  const { name, icon, source } = DISPLAY[id];
   const data = readingAt(elderId, id, now);
   const value = data.values.join('/');
   const unit = HEALTH_METRICS[id].unit;

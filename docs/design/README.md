@@ -202,7 +202,8 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 - **Lịch khám sắp tới:** lịch SCHEDULED gần nhất, bấm sang Chi tiết lịch khám. Không có thì ẩn cả khối.
 - **Thông báo gần đây:** 3 thông báo mới nhất; chấm teal = `read=false`; màu theo `severity` (CRITICAL dùng emergency), không theo `type`.
 - Badge chuông: `GET /notifications/unread-count`, ẩn khi 0, hiện "9+" khi lớn hơn 9.
-- Không có nút SOS và không có chỉ số sinh tồn: backend chưa có API.
+- **Chỉ số sức khỏe (bản demo mobile):** đặt `EXPO_PUBLIC_HEALTH_DEMO=true` rồi khởi động lại Metro, đăng nhập và chọn người thân. Bốn vòng hiện số mới theo nhịp 3, 5, 15 và 30 giây. Nhịp tim và SpO₂ có kỳ 24 giờ, 7 ngày, 30 ngày. Huyết áp và đường huyết có kỳ 7 ngày, 30 ngày, 90 ngày. Biểu đồ huyết áp tách tâm thu và tâm trương. Vòng và biểu đồ dùng chung mẫu mới nhất.
+- **Chuyển động bản demo:** viền vòng vào trong 180 ms, cách nhau 25 ms. Khung lịch sử mở trong 180 ms, nét biểu đồ hé trong 240 ms, đổi kỳ trong 150 ms và đóng trong 140 ms. Cài đặt giảm chuyển động chỉ tắt hiệu ứng. Số đo vẫn tiếp tục cập nhật.
 
 ### Lịch trình: Thuốc (`Schedule`)
 - Thẻ cảnh báo cam khi hôm nay có MISSED.

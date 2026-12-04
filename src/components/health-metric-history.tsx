@@ -84,7 +84,9 @@ export function HealthMetricHistory({ id, elderId, now, name, icon, source, onCl
               </Pressable>
             </View>
             <View>
-              <ThemedText type="subheading" style={styles.number}>{latest.values.join('/')} {unit}</ThemedText>
+              <ThemedText type="subheading" style={styles.number} accessibilityLabel={spokenValue(latest.values, unit)}>
+                {latest.values.join('/')} {unit}
+              </ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">{source} • {new Date(latest.at).toLocaleTimeString('vi-VN')}</ThemedText>
             </View>
             <SegmentedControl label="Khoảng thời gian" options={periods.map((value) => ({ value, label: LABELS[value] }))}
@@ -108,7 +110,7 @@ export function HealthMetricHistory({ id, elderId, now, name, icon, source, onCl
             {expanded && points.slice().reverse().map(({ at, values }) => (
               <View key={at} style={styles.reading}>
                 <ThemedText type="caption" themeColor="textSecondary">{formatAt(at, period)}</ThemedText>
-                <ThemedText type="label" style={styles.number}>{values.join('/')} {unit}</ThemedText>
+                <ThemedText type="label" style={styles.number} accessibilityLabel={spokenValue(values, unit)}>{values.join('/')} {unit}</ThemedText>
               </View>
             ))}
           </ScrollView>
@@ -116,6 +118,10 @@ export function HealthMetricHistory({ id, elderId, now, name, icon, source, onCl
       </View>
     </Modal>
   );
+}
+
+function spokenValue(values: readonly number[], unit: string) {
+  return values.length === 2 ? `Tâm thu ${values[0]}, tâm trương ${values[1]} ${unit}` : `${values[0]} ${unit}`;
 }
 
 function HistoryChart({ points, scale, period, shown, reveal }: {

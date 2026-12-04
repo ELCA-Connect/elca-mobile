@@ -3,15 +3,14 @@ import { readFileSync } from 'node:fs';
 
 import { ICON_PATHS } from '../src/components/icon-paths.ts';
 
-// The 38 icons the app draws (docs/superpowers/specs/2026-11-24-animated-icons-design.md, decision 10).
+// The icons the app draws, including the health metrics demo.
 const NAMES = [
   'add', 'arrow-forward', 'assessment', 'calendar-month', 'call', 'chat', 'check', 'check-circle',
-  'chevron-right', 'close', 'contact-emergency', 'desktop', 'directions-walk', 'edit', 'expand-more',
+  'chevron-right', 'close', 'contact-emergency', 'desktop', 'directions-walk', 'droplet', 'droplet-check', 'edit', 'expand-more',
   'group', 'health-and-safety', 'history', 'home', 'location-on', 'lock', 'mail', 'medical-information',
   'medication', 'monitor-heart', 'more', 'notes', 'notifications', 'open-in-full', 'person', 'photo-camera',
-  'priority-high', 'remove', 'schedule', 'smartphone', 'visibility', 'visibility-off', 'warning',
+  'priority-high', 'pulse', 'remove', 'schedule', 'smartphone', 'visibility', 'visibility-off', 'warning',
 ];
-assert.equal(NAMES.length, 38);
 assert.deepEqual(Object.keys(ICON_PATHS).sort(), [...NAMES].sort());
 
 // Every icon is a few stroked paths on Tabler's 24 px grid, without the invisible frame path.
