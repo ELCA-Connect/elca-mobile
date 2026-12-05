@@ -85,10 +85,12 @@ export async function enablePush() {
 
 // A push that launched the app is opened once per run, even if the user signs out and in again.
 let launchChecked = false;
+let launchRequest: ReturnType<typeof getInitialNotification> | undefined;
 
 /** A push that launched the app while signed out is ignored: call this once the session is known to be signed out. */
 export function skipLaunchNotification() {
   launchChecked = true;
+  launchRequest = undefined;
 }
 
 /**
@@ -98,51 +100,27 @@ export function skipLaunchNotification() {
 export function startPush({ onForeground, onOpen }: PushHandlers) {
   if (!pushSupported) return () => {};
   const messaging = getMessaging();
+  let listening = true;
   const stops = [
     onRegistered(messaging, (fid) => {
-      console.log('[FCM] Registered FID:', fid);
-
-      sendFid(fid)
-        .then(() => {
-          console.log('[FCM] FID sent to backend successfully');
-        })
-        .catch((error) => {
-          console.error('[FCM] Failed to send FID:', error);
-        });
+      void sendFid(fid).catch(() => {});
     }),
-
-    onMessage(messaging, (message) => {
-      console.log(
-        '🔥 [FCM RECEIVED - FOREGROUND]',
-        JSON.stringify(message, null, 2)
-      );
-
-      onForeground(message);
-    }),
-
-    onNotificationOpenedApp(messaging, (message) => {
-      console.log(
-        '[FCM OPENED - BACKGROUND]',
-        JSON.stringify(message.data, null, 2)
-      );
-
-      onOpen(message.data);
-    }),
+    onMessage(messaging, onForeground),
+    onNotificationOpenedApp(messaging, (message) => onOpen(message.data)),
   ];
   if (!launchChecked) {
-    launchChecked = true;
-    getInitialNotification(messaging).then((message) => {
+    launchRequest ??= getInitialNotification(messaging);
+    launchRequest.catch(() => null).then((message) => {
+      if (!listening || launchChecked) return;
+      skipLaunchNotification();
       if (message) onOpen(message.data);
-    }, () => {});
-  }
-  enablePush()
-    .then(() => {
-      console.log('[FCM] enablePush completed');
-    })
-    .catch((error) => {
-      console.error('[FCM] enablePush failed:', error);
     });
-  return () => stops.forEach((stop) => stop());
+  }
+  void enablePush().catch(() => {});
+  return () => {
+    listening = false;
+    stops.forEach((stop) => stop());
+  };
 }
 
 const STEP_MS = 5000;

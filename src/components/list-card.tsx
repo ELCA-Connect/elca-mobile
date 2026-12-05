@@ -31,7 +31,7 @@ type ListRowProps = {
   divided?: boolean;
   /** Defaults to "button" when the row is pressable. */
   accessibilityRole?: AccessibilityRole;
-  accessibilityState?: { checked?: boolean; selected?: boolean };
+  accessibilityState?: { checked?: boolean; selected?: boolean; expanded?: boolean };
 };
 
 export function ListRow({

@@ -151,6 +151,7 @@ export const Header = { height: 64 } as const;
 export const RoleCard = { iconSize: 40, avatarSize: 44 } as const;
 export const MedicationLayout = { avatarSize: 36 } as const;
 export const DeviceLayout = { tileSize: 44, iconSize: 22, touchTarget: 44 } as const;
+export const DeviceAlertLayout = { badge: 72, icon: 36 } as const;
 /** The Reports tab (docs/superpowers/plans/2026-11-23-reports-adherence.md). Durations are ms. */
 export const ReportLayout = {
   touchTarget: 44,
@@ -174,6 +175,8 @@ export const AiLayout = {
 } as const;
 export const HealthLayout = {
   ring: 100, ringStroke: 3, icon: 22, trackOpacity: 0.15,
+  historyWidth: 358, touchTarget: 44, chartWidth: 292, chartHeight: 124,
+  chartTop: 16, chartLeft: 32, chartRight: 10, chartLabel: 10, chartStroke: 2, chartMarker: 3,
 } as const;
 
 export const HealthMotion = {

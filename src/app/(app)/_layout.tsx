@@ -1,19 +1,22 @@
-import { Stack } from 'expo-router';
+import { Stack, useRootNavigationState } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { NotificationBanner, type BannerMessage } from '@/components/notification-banner';
+import { WearableDemoProvider } from '@/components/wearable-demo';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { openFromPush } from '@/services/notification-links';
 import { resetAiDraft } from '@/services/ai-draft';
 import { startPush } from '@/services/push';
 import { refreshUnread } from '@/services/unread';
+import { notificationTarget } from '@/utils/notifications';
 
 // Every signed-in route lives in this folder, and the root layout guards the folder as a whole,
 // so a new screen here cannot be opened while signed out. Only header options are listed below.
 export default function AppLayout() {
   const theme = useTheme();
+  const navigationReady = Boolean(useRootNavigationState()?.key);
 
   const formHeader = {
     headerShown: true,
@@ -28,6 +31,7 @@ export default function AppLayout() {
 
   // The bell's count, read now and on every return to the foreground; and the pushes.
   useEffect(() => {
+    if (!navigationReady) return;
     refreshUnread();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') refreshUnread();
@@ -36,7 +40,10 @@ export default function AppLayout() {
       // Android shows nothing for a push while the app is open, so the app does.
       onForeground: (message) => {
         refreshUnread();
-        const title = message.notification?.title;
+        const emergency = notificationTarget(message.data).kind === 'emergencyAlert';
+        const dataTitle = message.data?.title;
+        const title = message.notification?.title || (emergency && (typeof dataTitle === 'string' && dataTitle.trim()
+          ? dataTitle : message.data?.type === 'SOS_ALERT' ? 'Cảnh báo SOS' : 'Cảnh báo té ngã'));
         if (title) {
           setBanner({ id: Date.now(), title, body: message.notification?.body, data: message.data });
         }
@@ -48,9 +55,10 @@ export default function AppLayout() {
       stopPush();
       resetAiDraft();
     };
-  }, []);
+  }, [navigationReady]);
 
   return (
+    <WearableDemoProvider>
     <View style={styles.flex}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
@@ -114,6 +122,11 @@ export default function AppLayout() {
         />
         {/* "Đọc tất cả" in the header is set by the screen, which knows the unread count. */}
         <Stack.Screen name="notifications" options={{ ...formHeader, title: 'Thông báo', headerBackTitle: 'Quay lại' }} />
+        <Stack.Screen name="elder/[id]/wearables/index" options={{ ...formHeader, title: 'Vòng tay', headerBackTitle: 'Quay lại' }} />
+        <Stack.Screen name="elder/[id]/wearables/new" options={{ ...formHeader, title: 'Đăng ký vòng tay', headerBackTitle: 'Vòng tay' }} />
+        <Stack.Screen name="elder/[id]/wearables/device/[deviceId]" options={{ ...formHeader, title: 'Chi tiết vòng tay', headerBackTitle: 'Vòng tay' }} />
+        <Stack.Screen name="elder/[id]/device-alerts/index" options={{ ...formHeader, title: 'Cảnh báo thiết bị', headerBackTitle: 'Quay lại' }} />
+        <Stack.Screen name="elder/[id]/device-alerts/[alertId]" options={{ ...formHeader, title: 'Chi tiết cảnh báo', headerBackTitle: 'Cảnh báo thiết bị' }} />
       </Stack>
       {banner ? (
         <NotificationBanner
@@ -126,6 +139,7 @@ export default function AppLayout() {
         />
       ) : null}
     </View>
+    </WearableDemoProvider>
   );
 }
 

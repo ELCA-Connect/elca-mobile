@@ -124,6 +124,17 @@ assert.deepEqual(notificationTarget({ type: 'APPOINTMENT_REMINDER', sourceId: 'r
 assert.deepEqual(notificationTarget({ type: 'MEDICATION_REMINDER' }), { kind: 'inbox' });
 assert.deepEqual(notificationTarget({ type: 'MEDICATION_REMINDER', sourceId: '' }), { kind: 'inbox' });
 assert.deepEqual(notificationTarget({ type: 'FALL_ALERT', sourceId: 'x' }), { kind: 'inbox' });
+const elderId = '0d90b0c2-2a5c-4eaf-bac8-032c63729cff';
+const alertId = '4f593dc4-393a-4cbf-b10e-797db62bf866';
+for (const type of ['FALL_ALERT', 'SOS_ALERT']) {
+  assert.deepEqual(notificationTarget({ type, elderProfileId: elderId, alertId }), { kind: 'emergencyAlert', elderId, alertId });
+  assert.deepEqual(notificationTarget(inboxSource({ ...item, type, elderProfileId: elderId, data: { alertId } })),
+    { kind: 'emergencyAlert', elderId, alertId });
+  assert.deepEqual(notificationTarget({ type, elderProfileId: elderId, sourceId: alertId }), { kind: 'inbox' });
+  assert.deepEqual(notificationTarget({ type, elderProfileId: elderId, alertId: 'sos' }), { kind: 'inbox' });
+}
+assert.deepEqual(notificationTarget({ type: 'SYSTEM', elderProfileId: elderId, alertId }), { kind: 'inbox' });
+assert.deepEqual(notificationTarget({ type: 'SOS_ALERT', elderProfileId: 'invalid', alertId }), { kind: 'inbox' });
 assert.deepEqual(notificationTarget(undefined), { kind: 'inbox' });
 assert.deepEqual(notificationTarget({ type: 42 }), { kind: 'inbox' });
 // The item's own fields win over data; null fields do not erase data's keys.
