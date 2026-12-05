@@ -25,6 +25,7 @@ export function usePagedList<T>(key: string, fetchPage: (page: number) => Promis
     loading: state.loading,
     done: state.done,
     error: state.error === undefined ? undefined : errorMessage(state.error),
+    cause: state.error,
     more: pager.more,
   };
 }

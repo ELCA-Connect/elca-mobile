@@ -59,6 +59,10 @@
     "check:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-notifications.mjs",
     "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs",
     "check:health-metrics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-health-metrics.mjs",
+    "check:wearable-demo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-wearable-demo.mjs",
+    "check:wearable-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-wearable-form.mjs",
+    "check:emergency-alerts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-emergency-alerts.mjs",
+    "check:wearable-health": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-wearable-health.mjs",
     "check:reports": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-reports.mjs",
     "check:ai-chat": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-ai-chat.mjs",
     "check:icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-icons.mjs"

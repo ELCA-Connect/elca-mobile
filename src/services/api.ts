@@ -5,6 +5,7 @@ import { authorizedFetch, multipartForm, query, unwrap, type ApiInit } from '@/u
 import type { AvatarFile } from '@/utils/avatar';
 import type { ElderBody, ElderSaved, InviteValues } from '@/utils/elder-form';
 import type { Page, PageQuery } from '@/utils/pager';
+import type { WearableBody } from '@/utils/wearable-form';
 
 const session = { getAccessToken, refresh, signOut };
 
@@ -438,12 +439,109 @@ export const replaceReminders = (appointmentId: string, offsetMinutes: number[])
 export const cancelReminders = (appointmentId: string) =>
   api<void>(`${appointmentPath(appointmentId)}/reminders`, DELETE);
 
+export type WearableDeviceStatus = 'PENDING_ACTIVATION' | 'ACTIVE' | 'INACTIVE' | 'REVOKED';
+
+export type WearableDevice = {
+  deviceId: string;
+  elderProfileId: string;
+  hardwareUid: string;
+  displayName: string;
+  status: WearableDeviceStatus;
+  firmwareVersion: string | null;
+  lastSeenAt: DateTime | null;
+  activatedAt: DateTime | null;
+  revokedAt: DateTime | null;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+};
+
+export type WearableRegistration = Omit<WearableDevice, 'lastSeenAt' | 'activatedAt' | 'revokedAt' | 'updatedAt'> & {
+  deviceToken: string;
+};
+
+const wearablesPath = (elderId: string) => `${V1}/elder-profiles/${elderId}/devices`;
+const wearablePath = (elderId: string, deviceId: string) => `${wearablesPath(elderId)}/${deviceId}`;
+
+export const listWearableDevices = (elderId: string, status?: WearableDeviceStatus) =>
+  api<WearableDevice[]>(`${wearablesPath(elderId)}${query({ status })}`);
+export const getWearableDevice = (elderId: string, deviceId: string) =>
+  api<WearableDevice>(wearablePath(elderId, deviceId));
+export const registerWearableDevice = (elderId: string, body: WearableBody) =>
+  api<WearableRegistration>(wearablesPath(elderId), json('POST', body));
+export const deactivateWearableDevice = (elderId: string, deviceId: string) =>
+  api<WearableDevice>(`${wearablePath(elderId, deviceId)}/deactivate`, { method: 'PATCH' });
+export const rotateWearableCredential = (elderId: string, deviceId: string) =>
+  api<WearableRegistration>(`${wearablePath(elderId, deviceId)}/credentials/rotate`, { method: 'POST' });
+export const revokeWearableDevice = (elderId: string, deviceId: string) =>
+  api<WearableDevice>(wearablePath(elderId, deviceId), DELETE);
+
+export type EmergencyAlertStatus = 'ACTIVE' | 'ACKNOWLEDGED' | 'RESOLVED' | 'DISMISSED';
+export type EmergencyEventType = 'FALL_DETECTED' | 'MANUAL_SOS';
+export type EmergencyAlert = {
+  alertId: string;
+  eventId: string;
+  deviceId: string;
+  elderProfileId: string;
+  eventType: EmergencyEventType;
+  reason: string;
+  status: EmergencyAlertStatus;
+  deviceWorn: boolean;
+  lastHeartRate: number | null;
+  lastSpO2: number | null;
+  healthDataAgeMs: number | null;
+  peakAccelerationG: number | null;
+  orientationChangeDegrees: number | null;
+  postImpactStillnessMs: number | null;
+  deviceUptimeMs: number | null;
+  receivedAt: DateTime;
+  acknowledgedByUserId: string | null;
+  acknowledgedAt: DateTime | null;
+  closedByUserId: string | null;
+  closedAt: DateTime | null;
+  resolutionNote: string | null;
+  createdAt: DateTime;
+};
+
+const emergencyAlertsPath = (elderId: string) => `${V1}/elder-profiles/${elderId}/emergency-alerts`;
+const emergencyAlertPath = (elderId: string, alertId: string) => `${emergencyAlertsPath(elderId)}/${alertId}`;
+
+export const listEmergencyAlerts = (elderId: string, params: PageQuery & { status?: EmergencyAlertStatus; eventType?: EmergencyEventType }) =>
+  api<Page<EmergencyAlert>>(`${emergencyAlertsPath(elderId)}${query(params)}`);
+export const getEmergencyAlert = (elderId: string, alertId: string) =>
+  api<EmergencyAlert>(emergencyAlertPath(elderId, alertId));
+export const acknowledgeEmergencyAlert = (elderId: string, alertId: string) =>
+  api<EmergencyAlert>(`${emergencyAlertPath(elderId, alertId)}/acknowledge`, { method: 'PATCH' });
+export const resolveEmergencyAlert = (elderId: string, alertId: string, body: { resolutionNote?: string }) =>
+  api<EmergencyAlert>(`${emergencyAlertPath(elderId, alertId)}/resolve`, json('PATCH', body));
+export const dismissEmergencyAlert = (elderId: string, alertId: string, body: { reason: string }) =>
+  api<EmergencyAlert>(`${emergencyAlertPath(elderId, alertId)}/dismiss`, json('PATCH', body));
+
+export type HealthMeasurement = {
+  measurementId: string;
+  sampleId: string;
+  deviceId: string;
+  elderProfileId: string;
+  heartRateBpm: number;
+  spo2Percent: number;
+  measuredAt: DateTime;
+  receivedAt: DateTime;
+  deviceUptimeMs: number;
+  createdAt: DateTime;
+};
+
+const healthMeasurementsPath = (elderId: string) => `${V1}/elder-profiles/${elderId}/health-measurements`;
+export const listHealthMeasurements = (elderId: string, params: PageQuery & { from?: DateTime; to?: DateTime }) =>
+  api<Page<HealthMeasurement>>(`${healthMeasurementsPath(elderId)}${query(params)}`);
+export const getLatestHealthMeasurement = (elderId: string) =>
+  api<HealthMeasurement>(`${healthMeasurementsPath(elderId)}/latest`);
+
 export type NotificationType =
   | 'APPOINTMENT_REMINDER'
   | 'MEDICATION_REMINDER'
   | 'FALL_ALERT'
   | 'SOS_ALERT'
   | 'DEVICE_STATUS'
+  | 'EMERGENCY_ALERT'
   | 'SYSTEM';
 
 // NotificationResponse.
@@ -459,11 +557,12 @@ export type AppNotification = {
     | 'FALL_EVENT'
     | 'SOS_EVENT'
     | 'DEVICE_EVENT'
+    | 'EMERGENCY_ALERT'
     | 'SYSTEM';
   sourceId: string | null;
   title: string;
   body: string | null;
-  /** No schema in the Swagger yet (BE-07). */
+  /** A type-specific object, also carried by push notifications. */
   data: Record<string, unknown> | null;
   occurredAt: DateTime;
   createdAt: DateTime;

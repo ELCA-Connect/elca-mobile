@@ -8,9 +8,9 @@ import { DoseRow } from '@/components/dose-row';
 import { ElderTab } from '@/components/elder-tab';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorNotice } from '@/components/error-notice';
-import { HealthMetrics } from '@/components/health-metrics';
+import { HealthMetrics, WearableHealth } from '@/components/health-metrics';
 import { Icon } from '@/components/icon';
-import { ListCard } from '@/components/list-card';
+import { ListCard, ListRow } from '@/components/list-card';
 import { Skeleton } from '@/components/skeleton';
 import { StatusPill } from '@/components/status-pill';
 import { TextField } from '@/components/text-field';
@@ -37,6 +37,7 @@ type Remote<T> = { data?: T; error?: string; loading: boolean };
 type Today = { medications: Medication[]; intakes: MedicationIntake[] };
 
 export default function HomeScreen() {
+  const theme = useTheme();
   const bottom = useTabContentInset();
   const focused = useIsFocused();
   const [day, setDay] = useState<Day>(() => ({ ...dayBounds(), revision: 0 }));
@@ -63,7 +64,15 @@ export default function HomeScreen() {
     <ElderTab>
       {(elder) => (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom }]}>
-          {healthDemoEnabled && <HealthMetrics elderId={elder.id} />}
+          {healthDemoEnabled ? <HealthMetrics elderId={elder.id} /> : <WearableHealth elderId={elder.id} />}
+          <ListCard>
+            <ListRow title="Vòng tay" leading={<Icon name="pulse" color={theme.primary} />}
+              trailing={<Icon name="chevron-right" color={theme.textSecondary} />}
+              onPress={() => router.push({ pathname: '/elder/[id]/wearables', params: { id: elder.id } })} />
+            <ListRow divided title="Cảnh báo thiết bị" leading={<Icon name="notifications" color={theme.primary} />}
+              trailing={<Icon name="chevron-right" color={theme.textSecondary} />}
+              onPress={() => router.push({ pathname: '/elder/[id]/device-alerts', params: { id: elder.id } })} />
+          </ListCard>
           <Overview key={day.start} elder={elder} day={day} />
         </ScrollView>
       )}

@@ -202,7 +202,7 @@ Field dưới đây là tên trong Swagger. Giới hạn ký tự lấy từ sch
 - **Lịch khám sắp tới:** lịch SCHEDULED gần nhất, bấm sang Chi tiết lịch khám. Không có thì ẩn cả khối.
 - **Thông báo gần đây:** 3 thông báo mới nhất; chấm teal = `read=false`; màu theo `severity` (CRITICAL dùng emergency), không theo `type`.
 - Badge chuông: `GET /notifications/unread-count`, ẩn khi 0, hiện "9+" khi lớn hơn 9.
-- **Chỉ số sức khỏe (bản demo mobile):** đặt `EXPO_PUBLIC_HEALTH_DEMO=true` rồi khởi động lại Metro, đăng nhập và chọn người thân. Lưới hiển thị số đo mới nhất. Nhịp tim dùng màu tím và cập nhật mỗi 3 giây. SpO₂ dùng xanh dương mỗi 5 giây, huyết áp dùng cam hổ phách mỗi 15 giây và đường huyết dùng xanh teal mỗi 30 giây. Mỗi vòng có icon và nhãn riêng.
+- **Vòng tay, cảnh báo và sức khỏe:** lối vào ở Trang chủ luôn theo hồ sơ đang chọn. Chế độ mặc định lấy nhịp tim, SpO₂ và lịch sử từ API. `EXPO_PUBLIC_HEALTH_DEMO=true` bật dữ liệu mẫu, gồm cả huyết áp và đường huyết. Chạm một vòng để xem biểu đồ theo kỳ. [Kế hoạch API](../superpowers/plans/2026-12-05-wearables-api-integration.md) · [Kịch bản trình diễn](../superpowers/plans/2026-12-05-wearables-alerts-demo.md#kịch-bản-trình-diễn)
 - **Chuyển động bản demo:** nét viền vẽ một vòng theo chiều kim đồng hồ trong 430 ms, lệch nhau 45 ms. Icon, số đo và nhãn bắt đầu hiện sau 180 ms và rõ dần trong 260 ms. Khi bật giảm chuyển động, vòng hiện đầy đủ ngay. Số đo vẫn tiếp tục cập nhật.
 
 ### Lịch trình: Thuốc (`Schedule`)
@@ -254,7 +254,7 @@ Giữ như `profile.tsx` hiện tại, thêm:
 `memberRole` VIEWER / EDITOR + `relationshipType`, gửi kèm `version`. "Thu hồi quyền truy cập": xác nhận rồi `DELETE ...?version=`. Chỉ OWNER vào được.
 
 ### Thông báo (`Notifications`)
-- Lọc: Tất cả, Chưa đọc (`read=false`), Thuốc (`MEDICATION_REMINDER`), Lịch khám (`APPOINTMENT_REMINDER`). Đã bỏ chip "Khẩn cấp" (`FALL_ALERT`, `SOS_ALERT`) vì app chưa có SOS hay cảnh báo té ngã; thông báo loại này vẫn hiện trong "Tất cả" và "Chưa đọc"; màu theo `severity` (CRITICAL dùng emergency), không theo `type`. Nhóm Hôm nay / Hôm qua / Trước đó theo `occurredAt`. Phân trang bằng `page` + "Xem thông báo cũ hơn".
+- Lọc: Tất cả, Chưa đọc (`read=false`), Thuốc (`MEDICATION_REMINDER`), Lịch khám (`APPOINTMENT_REMINDER`). SOS và té ngã xuất hiện trong “Tất cả” và “Chưa đọc”, mở chi tiết **Cảnh báo thiết bị** khi có `elderProfileId` và `alertId`. Màu theo `severity` (CRITICAL dùng emergency). Nhóm Hôm nay / Hôm qua / Trước đó theo `occurredAt`. Phân trang bằng `page` và “Xem thông báo cũ hơn”.
 - Màu icon theo `severity`: INFO teal/xanh, WARNING cam, CRITICAL đỏ. Mở một thông báo thì gọi `PATCH /notifications/{id}/read` rồi đi tới màn liên quan (`sourceType` + `sourceId`).
 
 ### Cảnh báo té ngã (`FallAlert`)

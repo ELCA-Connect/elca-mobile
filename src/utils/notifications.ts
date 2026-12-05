@@ -65,7 +65,7 @@ export function typeIcon(type: NotificationType) {
 
 export type Filter = 'ALL' | 'UNREAD' | 'MEDICATION_REMINDER' | 'APPOINTMENT_REMINDER';
 
-/** The inbox chips. No "Khẩn cấp": the backend sends no FALL/SOS yet and filters one type at a time. */
+/** The inbox filters one type at a time; the device alert list covers both emergency types. */
 export const FILTERS: { value: Filter; label: string }[] = [
   { value: 'ALL', label: 'Tất cả' },
   { value: 'UNREAD', label: 'Chưa đọc' },
@@ -97,7 +97,10 @@ export const notificationLabel = (item: Row, read: boolean, now = new Date()) =>
 export type NotificationTarget =
   | { kind: 'appointment'; elderId: string; appointmentId: string }
   | { kind: 'intake'; intakeId: string }
+  | { kind: 'emergencyAlert'; elderId: string; alertId: string }
   | { kind: 'inbox' };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Where a notification opens. `source` is a push's `data` (every value a string) or an inbox item
@@ -118,6 +121,11 @@ export function notificationTarget(source: Record<string, unknown> | undefined):
   if (type === 'MEDICATION_REMINDER') {
     const intakeId = text('sourceId');
     if (intakeId) return { kind: 'intake', intakeId };
+  }
+  if (type === 'FALL_ALERT' || type === 'SOS_ALERT') {
+    const elderId = text('elderProfileId');
+    const alertId = text('alertId');
+    if (elderId && alertId && UUID.test(elderId) && UUID.test(alertId)) return { kind: 'emergencyAlert', elderId, alertId };
   }
   return { kind: 'inbox' };
 }
